@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mein Hof</title>
+<title>Burahof Zimmermann</title>
 <meta name="theme-color" content="#1f4d2b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -18,14 +18,16 @@ button,input,select{font:inherit}
 #bgImg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 #app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 14px 90px}
-h1{margin:10px 0 2px;font-size:30px;color:var(--g1);text-shadow:0 0 6px #fff,0 1px 0 #fff}
+h1{margin:10px 0 6px;font-size:27px;line-height:1.15;color:var(--g1);text-shadow:0 0 6px #fff,0 1px 0 #fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;border:0;border-radius:18px;background:var(--card);color:var(--g1);font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.18);cursor:pointer;text-align:center;padding:10px}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;border:1px solid rgba(255,255,255,.55);border-radius:18px;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:var(--g1);font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.18);cursor:pointer;text-align:center;padding:10px}
 .big:active{transform:scale(.97)}
 .big .ic{font-size:36px;line-height:1}
 .big small{font-weight:400;color:#456;font-size:12px}
-.big.wide{grid-column:span 2;flex-direction:row;min-height:84px;gap:14px;background:var(--g1);color:#fff}
-.status{display:inline-block;margin:4px 0 0;padding:6px 12px;border-radius:99px;background:var(--card);font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.big.wide{grid-column:span 2;flex-direction:row;min-height:84px;gap:14px;background:rgba(31,77,43,.68);border-color:rgba(255,255,255,.35);color:#fff}
+.statusrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gear{border:0;width:38px;height:38px;border-radius:50%;background:var(--card);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.status{display:inline-block;margin:0;padding:6px 12px;border-radius:99px;background:var(--card);font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .status.ok{color:var(--g2)}.status.bad{color:var(--warn)}.status.wait{color:#8a6100}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .back{border:0;background:var(--card);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer}
@@ -54,6 +56,11 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
 .e .s{font-size:13px;color:#456}
 .e .p{font-size:12px;color:#8a6100;font-weight:700}
 .hint{font-size:13px;color:#456;margin:6px 0 0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--ink)}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--g2);flex:none}
+#lock{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,45,28,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#lock .card{width:100%;max-width:380px;text-align:center}
+#lock h2{margin:0 0 4px;color:var(--g1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -69,22 +76,30 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
 </svg>
 <div id="bgImg" hidden></div>
 
+<div id="lock" hidden>
+  <div class="card"><h2>🔒 Burahof Zimmermann</h2><p class="hint" style="margin:0 0 12px">Bitte Zugangscode eingeben</p>
+    <input type="password" id="lockCode" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="save" id="lockOk" style="margin-top:12px">Entsperren</button>
+    <p class="msg bad" id="lockMsg" role="status"></p></div>
+</div>
+
 <main id="app">
 
 <section id="v-home">
-  <h1>🌾 Mein Hof</h1>
-  <div class="status" id="status" role="status"></div>
+  <h1>🌾 Burahof Zimmermann</h1>
+  <div class="statusrow"><div class="status" id="status" role="status"></div><button class="gear" data-go="set" aria-label="Einstellungen" title="Einstellungen">⚙️</button></div>
   <div class="grid">
     <a class="big wide" id="eama" href="https://www.eama.at" target="_blank" rel="noopener"><span class="ic">🌐</span><span>eAMA öffnen</span></a>
     <button class="big" data-go="lohn"><span class="ic">🚜</span>Lohnarbeiten<small>erfassen</small></button>
     <button class="big" data-go="liste"><span class="ic">📋</span>Einträge<small id="cnt">letzte Einsätze</small></button>
-    <button class="big wide" data-go="set" style="background:var(--card);color:var(--g1)"><span class="ic">⚙️</span><span>Einstellungen</span></button>
   </div>
 </section>
 
 <section id="v-lohn" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Lohnarbeiten</h2><button class="back" id="reload" aria-label="Aktualisieren">↻</button></div>
-  <div class="card"><h3>Maschine</h3><div class="chips" id="maschinen"></div></div>
+  <div class="card"><h3>Maschine</h3><div class="chips" id="maschinen"></div>
+    <div class="inl" id="neuMBox" hidden><input type="text" id="neuMName" placeholder="Name der Maschine" maxlength="80"><input type="text" id="neuMSatz" placeholder="€/h" inputmode="decimal" style="max-width:96px"><button class="ghost" id="neuMOk">OK</button></div>
+  </div>
   <div class="card"><h3>Kunde</h3><div class="chips" id="kunden"></div>
     <div class="inl" id="neuBox" hidden><input type="text" id="neuKunde" placeholder="Name des neuen Kunden" maxlength="80"><button class="ghost" id="neuOk">OK</button></div>
   </div>
@@ -109,7 +124,8 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
     <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:10px">
     <label for="cfgCode">Zugangscode</label>
     <input type="password" id="cfgCode" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <p class="hint">Beides bleibt nur auf diesem Handy gespeichert.</p>
+    <label class="chk"><input type="checkbox" id="cfgAsk" checked><span>Zugangscode bei jedem Öffnen der App abfragen (empfohlen). Der Code selbst wird dann nicht auf dem Handy gespeichert.</span></label>
+    <p class="hint">Die URL bleibt nur auf diesem Handy gespeichert.</p>
   </div>
   <div class="card"><h3>eAMA-Link</h3><input type="url" id="cfgEama" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <button class="save" id="cfgSave">Speichern und testen</button>
@@ -142,16 +158,25 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
   var cfg = rd(LS.cfg, { url: '', code: '', eama: 'https://www.eama.at' });
   var cache = rd(LS.cache, { maschinen: [], kunden: [], lohn: [] });
   var queue = rd(LS.queue, []);
+  var secret = '', hiddenAt = 0;
   var lastErr = '', syncing = false, selM = null, selK = null;
 
-  function configured() { return URL_OK.test(cfg.url || '') && !!cfg.code; }
+  function getCode() { return cfg.ask ? secret : (cfg.code || ''); }
+  function configured() { return URL_OK.test(cfg.url || '') && !!getCode(); }
+  function sha256(t) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function hasCrypto() { return !!(window.crypto && crypto.subtle); }
+  function locked() { return !!(cfg.ask && cfg.hash && !secret); }
   function eamaUrl() { return /^https:\/\//.test(cfg.eama || '') ? cfg.eama : 'https://www.eama.at'; }
 
   /* ---------- Verbindung ---------- */
   function post(body) {
     var ctl = new AbortController();
     var t = setTimeout(function () { ctl.abort(); }, 25000);
-    body.code = cfg.code;
+    body.code = getCode();
     return fetch(cfg.url, { method: 'POST', body: JSON.stringify(body), signal: ctl.signal })
       .then(function (r) { clearTimeout(t); return r.json(); })
       .then(function (j) {
@@ -168,7 +193,9 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
     function next() {
       if (!queue.length) return Promise.resolve();
       var q = queue[0];
-      var body = q.type === 'kunde' ? { action: 'kunde', name: q.name } : { action: 'lohnarbeit', eintrag: q.eintrag };
+      var body = q.type === 'kunde' ? { action: 'kunde', name: q.name }
+        : q.type === 'maschine' ? { action: 'maschine', name: q.name, satz: q.satz }
+        : { action: 'lohnarbeit', eintrag: q.eintrag };
       return post(body).then(function () { queue.shift(); wr(LS.queue, queue); return next(); },
         function (e) {
           if (e.final) { queue.shift(); wr(LS.queue, queue); lastErr = 'Ein Eintrag wurde abgelehnt: ' + e.message; return next(); }
@@ -198,7 +225,7 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
   var views = ['home', 'lohn', 'liste', 'set'];
   function go(v) {
     views.forEach(function (x) { $('v-' + x).hidden = (x !== v); });
-    if (v === 'set') { $('cfgUrl').value = cfg.url || ''; $('cfgCode').value = cfg.code || ''; $('cfgEama').value = cfg.eama || ''; $('cfgMsg').textContent = ''; }
+    if (v === 'set') { $('cfgUrl').value = cfg.url || ''; $('cfgCode').value = getCode(); $('cfgAsk').checked = (cfg.ask === undefined) ? true : !!cfg.ask; $('cfgEama').value = cfg.eama || ''; $('cfgMsg').textContent = ''; }
     renderAll(); window.scrollTo(0, 0);
     if (v === 'lohn' || v === 'liste') sync();
   }
@@ -209,28 +236,32 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
     var cm = $('maschinen'); cm.textContent = '';
     if (!cache.maschinen.length) cm.appendChild(el('p', 'hint', 'Noch keine Maschinen. Trage sie in der Tabelle im Blatt „Maschinen“ ein und tippe oben auf ↻.'));
     cache.maschinen.forEach(function (m, i) {
-      var b = el('button', 'chip' + (selM === i ? ' on' : ''), m.name); b.type = 'button';
+      var b = el('button', 'chip' + (selM === m.name ? ' on' : ''), m.name); b.type = 'button';
       b.appendChild(el('small', null, fmt(m.satz, 2) + ' €/h'));
-      b.onclick = function () { selM = i; renderChips(); calc(); };
+      b.onclick = function () { selM = m.name; renderChips(); calc(); };
       cm.appendChild(b);
     });
+    var nm = el('button', 'chip', '＋ Neue Maschine'); nm.type = 'button';
+    nm.onclick = function () { $('neuMBox').hidden = false; $('neuMName').focus(); };
+    cm.appendChild(nm);
     var ck = $('kunden'); ck.textContent = '';
     cache.kunden.forEach(function (k, i) {
-      var b = el('button', 'chip' + (selK === i ? ' on' : ''), k); b.type = 'button';
-      b.onclick = function () { selK = i; renderChips(); };
+      var b = el('button', 'chip' + (selK === k ? ' on' : ''), k); b.type = 'button';
+      b.onclick = function () { selK = k; renderChips(); };
       ck.appendChild(b);
     });
     var nb = el('button', 'chip', '＋ Neukunde'); nb.type = 'button';
     nb.onclick = function () { $('neuBox').hidden = false; $('neuKunde').focus(); };
     ck.appendChild(nb);
   }
+  function findM(n) { for (var i = 0; i < cache.maschinen.length; i++) if (cache.maschinen[i].name === n) return cache.maschinen[i]; return null; }
   function mins() {
     var a = $('beginn').value, b = $('ende').value; if (!a || !b) return 0;
     var x = a.split(':'), y = b.split(':'); var d = (+y[0] * 60 + +y[1]) - (+x[0] * 60 + +x[1]); if (d < 0) d += 1440; return d;
   }
   function calc() {
     var h = mins() / 60; $('dauer').textContent = fmt(h, 2) + ' h';
-    var r = selM != null && cache.maschinen[selM] ? cache.maschinen[selM].satz : 0;
+    var cm = findM(selM), r = cm ? cm.satz : 0;
     $('betrag').textContent = fmt(h * r, 2) + ' €';
   }
   $('beginn').addEventListener('input', calc); $('ende').addEventListener('input', calc);
@@ -240,15 +271,31 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
     var low = v.toLowerCase(), idx = -1;
     cache.kunden.forEach(function (k, i) { if (k.toLowerCase() === low) idx = i; });
     if (idx < 0) { cache.kunden.push(v); idx = cache.kunden.length - 1; queue.push({ type: 'kunde', name: v }); wr(LS.queue, queue); wr(LS.cache, cache); }
-    selK = idx; $('neuKunde').value = ''; $('neuBox').hidden = true; renderChips(); setStatus(); sync();
+    selK = cache.kunden[idx]; $('neuKunde').value = ''; $('neuBox').hidden = true; renderChips(); setStatus(); sync();
+  };
+
+  $('neuMOk').onclick = function () {
+    var v = $('neuMName').value.trim();
+    var satz = parseFloat($('neuMSatz').value.replace(',', '.'));
+    if (!v) return;
+    if (!(satz >= 0 && satz < 100000)) { showMsg('msg', 'Bitte einen Stundensatz in € eingeben (z. B. 48 oder 48,50).', false); return; }
+    var low = v.toLowerCase(), idx = -1;
+    cache.maschinen.forEach(function (m, i) { if (m.name.toLowerCase() === low) idx = i; });
+    if (idx < 0) {
+      cache.maschinen.push({ name: v, satz: satz }); idx = cache.maschinen.length - 1;
+      queue.push({ type: 'maschine', name: v, satz: satz }); wr(LS.queue, queue); wr(LS.cache, cache);
+    }
+    selM = cache.maschinen[idx].name; $('neuMName').value = ''; $('neuMSatz').value = ''; $('neuMBox').hidden = true; $('msg').textContent = '';
+    renderChips(); calc(); setStatus(); sync();
   };
 
   function showMsg(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad'); }
 
   $('saveBtn').onclick = function () {
     if (selM == null || selK == null || !$('datum').value || mins() === 0) { showMsg('msg', 'Bitte Maschine, Kunde, Datum und Zeit angeben.', false); return; }
-    var m = cache.maschinen[selM], h = mins() / 60;
-    var eintrag = { id: uid(), datum: $('datum').value, maschine: m.name, kunde: cache.kunden[selK], beginn: $('beginn').value, ende: $('ende').value,
+    var m = findM(selM), h = mins() / 60;
+    if (!m || cache.kunden.indexOf(selK) < 0) { showMsg('msg', 'Auswahl nicht mehr vorhanden, bitte neu wählen.', false); selM = null; selK = null; renderChips(); calc(); return; }
+    var eintrag = { id: uid(), datum: $('datum').value, maschine: m.name, kunde: selK, beginn: $('beginn').value, ende: $('ende').value,
       satz: m.satz, stunden: Math.round(h * 100) / 100, betrag: Math.round(h * m.satz * 100) / 100 };
     queue.push({ type: 'lohn', eintrag: eintrag });
     if (!wr(LS.queue, queue)) { queue.pop(); showMsg('msg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
@@ -287,15 +334,22 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
 
   /* ---------- Einstellungen ---------- */
   $('cfgSave').onclick = function () {
-    var u = $('cfgUrl').value.trim(), c = $('cfgCode').value.trim(), ea = $('cfgEama').value.trim();
+    var u = $('cfgUrl').value.trim(), c = $('cfgCode').value.trim(), ea = $('cfgEama').value.trim(), ask = $('cfgAsk').checked;
     if (u && !URL_OK.test(u)) { showMsg('cfgMsg', 'Die URL muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden.', false); return; }
     if (ea && !/^https:\/\//.test(ea)) { showMsg('cfgMsg', 'Der eAMA-Link muss mit https:// beginnen.', false); return; }
-    cfg = { url: u, code: c, eama: ea || 'https://www.eama.at' }; wr(LS.cfg, cfg); applyCfg();
-    if (!configured()) { showMsg('cfgMsg', 'Gespeichert. URL und Zugangscode fehlen noch.', false); setStatus(); return; }
-    showMsg('cfgMsg', 'Teste Verbindung …', true);
-    sync().then(function () {
-      if (lastErr) showMsg('cfgMsg', 'Fehler: ' + lastErr, false); else showMsg('cfgMsg', '✓ Verbindung funktioniert', true);
-    });
+    if (ask && !c) { showMsg('cfgMsg', 'Bitte den Zugangscode eingeben.', false); return; }
+    if (ask && !hasCrypto()) { showMsg('cfgMsg', 'Die Abfrage bei jedem Öffnen geht nur über eine https-Adresse.', false); return; }
+    function done(hash) {
+      cfg = { url: u, eama: ea || 'https://www.eama.at', ask: ask, hash: ask ? hash : '', code: ask ? '' : c };
+      secret = ask ? c : '';
+      wr(LS.cfg, cfg); applyCfg();
+      if (!configured()) { showMsg('cfgMsg', 'Gespeichert. URL und Zugangscode fehlen noch.', false); setStatus(); return; }
+      showMsg('cfgMsg', 'Teste Verbindung …', true);
+      sync().then(function () {
+        if (lastErr) showMsg('cfgMsg', 'Fehler: ' + lastErr, false); else showMsg('cfgMsg', '✓ Verbindung funktioniert', true);
+      });
+    }
+    if (ask) sha256(c).then(done); else done('');
   };
   function applyCfg() { $('eama').href = eamaUrl(); }
 
@@ -321,12 +375,38 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
   };
   $('bgReset').onclick = function () { try { localStorage.removeItem(LS.bg); } catch (e) {} applyBg(); showMsg('bgMsg', 'Zurückgesetzt', true); };
 
+  /* ---------- Sperre ---------- */
+  function showLock() { $('lock').hidden = false; $('app').hidden = true; $('lockCode').value = ''; $('lockMsg').textContent = ''; setTimeout(function () { $('lockCode').focus(); }, 50); }
+  function hideLock() { $('lock').hidden = true; $('app').hidden = false; }
+  function tryUnlock() {
+    var v = $('lockCode').value; if (!v) return;
+    sha256(v).then(function (h) {
+      if (h === cfg.hash) { secret = v; hideLock(); go('home'); sync(); }
+      else { $('lockMsg').textContent = 'Zugangscode falsch'; $('lockCode').value = ''; }
+    });
+  }
+  $('lockOk').onclick = tryUnlock;
+  $('lockCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+
   /* ---------- Start ---------- */
   function renderAll() { renderChips(); renderListe(); calc(); }
-  $('datum').value = today();
-  applyCfg(); applyBg(); setStatus(); renderAll(); sync();
+  function begin() { setStatus(); renderAll(); sync(); }
+  function boot() {
+    $('datum').value = today(); applyCfg(); applyBg();
+    if (cfg.code && cfg.ask === undefined && hasCrypto()) {
+      var c = cfg.code;
+      sha256(c).then(function (h) { secret = c; cfg = { url: cfg.url, eama: cfg.eama, ask: true, hash: h, code: '' }; wr(LS.cfg, cfg); begin(); });
+      return;
+    }
+    if (locked()) { setStatus(); renderAll(); showLock(); } else begin();
+  }
+  boot();
   window.addEventListener('online', function () { sync(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (cfg.ask && cfg.hash && secret && hiddenAt && Date.now() - hiddenAt > 300000) { secret = ''; go('home'); showLock(); return; }
+    sync();
+  });
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
