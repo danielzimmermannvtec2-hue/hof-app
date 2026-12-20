@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Hof</title>
+<meta name="theme-color" content="#1f4d2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--g1:#1f4d2b;--g2:#2f7a40;--ink:#1d2a1f;--card:rgba(255,255,255,.94);--warn:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;background:#cfe6c4;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+[hidden]{display:none!important}
+#bgImg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 14px 90px}
+h1{margin:10px 0 2px;font-size:30px;color:var(--g1);text-shadow:0 0 6px #fff,0 1px 0 #fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;border:0;border-radius:18px;background:var(--card);color:var(--g1);font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.18);cursor:pointer;text-align:center;padding:10px}
+.big:active{transform:scale(.97)}
+.big .ic{font-size:36px;line-height:1}
+.big small{font-weight:400;color:#456;font-size:12px}
+.big.wide{grid-column:span 2;flex-direction:row;min-height:84px;gap:14px;background:var(--g1);color:#fff}
+.status{display:inline-block;margin:4px 0 0;padding:6px 12px;border-radius:99px;background:var(--card);font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.status.ok{color:var(--g2)}.status.bad{color:var(--warn)}.status.wait{color:#8a6100}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{border:0;background:var(--card);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer}
+.top h2{margin:0;font-size:22px;color:var(--g1);text-shadow:0 0 6px #fff,0 1px 0 #fff;flex:1}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.card h3{margin:0 0 8px;font-size:14px;color:#456;text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--g2);background:#fff;color:var(--g1);border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer;text-align:left}
+.chip small{display:block;font-weight:400;color:#456}
+.chip.on{background:var(--g2);color:#fff}
+.chip.on small{color:#dfe}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:#456;margin-bottom:4px}
+input[type=date],input[type=time],input[type=text],input[type=password],input[type=url]{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;background:#fff;color:var(--ink)}
+.sum{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;color:var(--g1)}
+.sum span:last-child{font-size:24px}
+.save{width:100%;border:0;border-radius:14px;padding:16px;background:var(--g1);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.save:disabled{opacity:.45}
+.ghost{border:2px solid var(--g2);background:#fff;color:var(--g1);border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer}
+.msg{margin:8px 0 0;font-weight:700;min-height:1.2em}
+.msg.ok{color:var(--g2)}.msg.bad{color:var(--warn)}
+.inl{display:flex;gap:8px;margin-top:8px}
+.e{padding:10px 0;border-bottom:1px solid #dde6d9;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.e:last-child{border:0}
+.e b{color:var(--g1)}
+.e .s{font-size:13px;color:#456}
+.e .p{font-size:12px;color:#8a6100;font-weight:700}
+.hint{font-size:13px;color:#456;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="bg" aria-hidden="true" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f0"/><stop offset="1" stop-color="#e9f6d8"/></linearGradient></defs>
+  <rect width="400" height="800" fill="url(#sky)"/>
+  <circle cx="320" cy="110" r="38" fill="#ffe27a"/>
+  <path d="M0 420 Q100 380 200 410 T400 400 V800 H0Z" fill="#8fc46a"/>
+  <path d="M0 500 Q120 450 240 490 T400 480 V800 H0Z" fill="#6fb04f"/>
+  <path d="M0 600 Q150 540 300 590 T400 580 V800 H0Z" fill="#4f9a3d"/>
+  <g stroke="#3f8232" stroke-width="3" fill="none" opacity=".7"><path d="M-20 800 L120 560"/><path d="M60 800 L170 570"/><path d="M160 800 L230 580"/><path d="M280 800 L290 585"/><path d="M380 800 L350 580"/></g>
+</svg>
+<div id="bgImg" hidden></div>
+
+<main id="app">
+
+<section id="v-home">
+  <h1>🌾 Mein Hof</h1>
+  <div class="status" id="status" role="status"></div>
+  <div class="grid">
+    <a class="big wide" id="eama" href="https://www.eama.at" target="_blank" rel="noopener"><span class="ic">🌐</span><span>eAMA öffnen</span></a>
+    <button class="big" data-go="lohn"><span class="ic">🚜</span>Lohnarbeiten<small>erfassen</small></button>
+    <button class="big" data-go="liste"><span class="ic">📋</span>Einträge<small id="cnt">letzte Einsätze</small></button>
+    <button class="big wide" data-go="set" style="background:var(--card);color:var(--g1)"><span class="ic">⚙️</span><span>Einstellungen</span></button>
+  </div>
+</section>
+
+<section id="v-lohn" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Lohnarbeiten</h2><button class="back" id="reload" aria-label="Aktualisieren">↻</button></div>
+  <div class="card"><h3>Maschine</h3><div class="chips" id="maschinen"></div></div>
+  <div class="card"><h3>Kunde</h3><div class="chips" id="kunden"></div>
+    <div class="inl" id="neuBox" hidden><input type="text" id="neuKunde" placeholder="Name des neuen Kunden" maxlength="80"><button class="ghost" id="neuOk">OK</button></div>
+  </div>
+  <div class="card"><h3>Zeit</h3>
+    <label for="datum">Datum</label><input type="date" id="datum" style="margin-bottom:10px">
+    <div class="row2"><div><label for="beginn">Beginn</label><input type="time" id="beginn" value="08:00"></div><div><label for="ende">Ende</label><input type="time" id="ende" value="12:00"></div></div>
+  </div>
+  <div class="card"><div class="sum"><span id="dauer">0,00 h</span><span id="betrag">0,00 €</span></div></div>
+  <button class="save" id="saveBtn">Einsatz speichern</button>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+
+<section id="v-liste" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Einträge</h2><button class="back" id="reload2" aria-label="Aktualisieren">↻</button></div>
+  <div class="card"><h3>Letzte Einsätze</h3><div id="einListe"></div></div>
+</section>
+
+<section id="v-set" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Einstellungen</h2></div>
+  <div class="card"><h3>Verbindung zur Tabelle</h3>
+    <label for="cfgUrl">Web-App-URL (aus Google Apps Script)</label>
+    <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:10px">
+    <label for="cfgCode">Zugangscode</label>
+    <input type="password" id="cfgCode" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="hint">Beides bleibt nur auf diesem Handy gespeichert.</p>
+  </div>
+  <div class="card"><h3>eAMA-Link</h3><input type="url" id="cfgEama" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <button class="save" id="cfgSave">Speichern und testen</button>
+  <p class="msg" id="cfgMsg" role="status"></p>
+  <div class="card" style="margin-top:12px"><h3>Hintergrundbild</h3>
+    <input type="file" id="bgFile" accept="image/*" hidden>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="bgPick">Bild wählen</button><button class="ghost" id="bgReset">Zurücksetzen</button></div>
+    <p class="msg" id="bgMsg" role="status"></p>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
+  var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+
+  function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
+  function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function $(i) { return document.getElementById(i); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function fmt(n, d) { return Number(n).toLocaleString('de-AT', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function deDate(s) { return String(s).split('-').reverse().join('.'); }
+
+  var cfg = rd(LS.cfg, { url: '', code: '', eama: 'https://www.eama.at' });
+  var cache = rd(LS.cache, { maschinen: [], kunden: [], lohn: [] });
+  var queue = rd(LS.queue, []);
+  var lastErr = '', syncing = false, selM = null, selK = null;
+
+  function configured() { return URL_OK.test(cfg.url || '') && !!cfg.code; }
+  function eamaUrl() { return /^https:\/\//.test(cfg.eama || '') ? cfg.eama : 'https://www.eama.at'; }
+
+  /* ---------- Verbindung ---------- */
+  function post(body) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, 25000);
+    body.code = cfg.code;
+    return fetch(cfg.url, { method: 'POST', body: JSON.stringify(body), signal: ctl.signal })
+      .then(function (r) { clearTimeout(t); return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { var e = new Error(j.fehler || 'Fehler'); e.final = !!j.endgueltig; throw e; }
+        return j;
+      })
+      .catch(function (e) { clearTimeout(t); throw e; });
+  }
+
+  function sync() {
+    if (syncing) return Promise.resolve();
+    if (!configured()) { setStatus(); return Promise.resolve(); }
+    syncing = true; lastErr = ''; setStatus();
+    function next() {
+      if (!queue.length) return Promise.resolve();
+      var q = queue[0];
+      var body = q.type === 'kunde' ? { action: 'kunde', name: q.name } : { action: 'lohnarbeit', eintrag: q.eintrag };
+      return post(body).then(function () { queue.shift(); wr(LS.queue, queue); return next(); },
+        function (e) {
+          if (e.final) { queue.shift(); wr(LS.queue, queue); lastErr = 'Ein Eintrag wurde abgelehnt: ' + e.message; return next(); }
+          throw e;
+        });
+    }
+    var rej = '';
+    return next().then(function () { rej = lastErr; return post({ action: 'daten' }); })
+      .then(function (j) {
+        cache = { maschinen: j.maschinen || [], kunden: j.kunden || [], lohn: j.lohn || [] };
+        wr(LS.cache, cache); lastErr = rej;
+      })
+      .catch(function (e) { lastErr = (e && e.name === 'AbortError') ? 'Keine Verbindung' : (e && e.message === 'Failed to fetch') ? 'Keine Verbindung' : ((e && e.message) || 'Fehler'); })
+      .then(function () { syncing = false; setStatus(); renderAll(); });
+  }
+
+  function setStatus() {
+    var s = $('status'); s.className = 'status';
+    if (!configured()) { s.textContent = '⚙ Bitte zuerst in den Einstellungen verbinden'; s.classList.add('bad'); return; }
+    if (syncing) { s.textContent = '⏳ Synchronisiere …'; s.classList.add('wait'); return; }
+    if (lastErr) { s.textContent = '⚠ ' + lastErr + (queue.length ? ' · ' + queue.length + ' ausstehend' : ''); s.classList.add('bad'); return; }
+    if (queue.length) { s.textContent = '⏳ ' + queue.length + ' ausstehend'; s.classList.add('wait'); return; }
+    s.textContent = '✓ Synchronisiert'; s.classList.add('ok');
+  }
+
+  /* ---------- Navigation ---------- */
+  var views = ['home', 'lohn', 'liste', 'set'];
+  function go(v) {
+    views.forEach(function (x) { $('v-' + x).hidden = (x !== v); });
+    if (v === 'set') { $('cfgUrl').value = cfg.url || ''; $('cfgCode').value = cfg.code || ''; $('cfgEama').value = cfg.eama || ''; $('cfgMsg').textContent = ''; }
+    renderAll(); window.scrollTo(0, 0);
+    if (v === 'lohn' || v === 'liste') sync();
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
+
+  /* ---------- Lohnarbeiten ---------- */
+  function renderChips() {
+    var cm = $('maschinen'); cm.textContent = '';
+    if (!cache.maschinen.length) cm.appendChild(el('p', 'hint', 'Noch keine Maschinen. Trage sie in der Tabelle im Blatt „Maschinen“ ein und tippe oben auf ↻.'));
+    cache.maschinen.forEach(function (m, i) {
+      var b = el('button', 'chip' + (selM === i ? ' on' : ''), m.name); b.type = 'button';
+      b.appendChild(el('small', null, fmt(m.satz, 2) + ' €/h'));
+      b.onclick = function () { selM = i; renderChips(); calc(); };
+      cm.appendChild(b);
+    });
+    var ck = $('kunden'); ck.textContent = '';
+    cache.kunden.forEach(function (k, i) {
+      var b = el('button', 'chip' + (selK === i ? ' on' : ''), k); b.type = 'button';
+      b.onclick = function () { selK = i; renderChips(); };
+      ck.appendChild(b);
+    });
+    var nb = el('button', 'chip', '＋ Neukunde'); nb.type = 'button';
+    nb.onclick = function () { $('neuBox').hidden = false; $('neuKunde').focus(); };
+    ck.appendChild(nb);
+  }
+  function mins() {
+    var a = $('beginn').value, b = $('ende').value; if (!a || !b) return 0;
+    var x = a.split(':'), y = b.split(':'); var d = (+y[0] * 60 + +y[1]) - (+x[0] * 60 + +x[1]); if (d < 0) d += 1440; return d;
+  }
+  function calc() {
+    var h = mins() / 60; $('dauer').textContent = fmt(h, 2) + ' h';
+    var r = selM != null && cache.maschinen[selM] ? cache.maschinen[selM].satz : 0;
+    $('betrag').textContent = fmt(h * r, 2) + ' €';
+  }
+  $('beginn').addEventListener('input', calc); $('ende').addEventListener('input', calc);
+
+  $('neuOk').onclick = function () {
+    var v = $('neuKunde').value.trim(); if (!v) return;
+    var low = v.toLowerCase(), idx = -1;
+    cache.kunden.forEach(function (k, i) { if (k.toLowerCase() === low) idx = i; });
+    if (idx < 0) { cache.kunden.push(v); idx = cache.kunden.length - 1; queue.push({ type: 'kunde', name: v }); wr(LS.queue, queue); wr(LS.cache, cache); }
+    selK = idx; $('neuKunde').value = ''; $('neuBox').hidden = true; renderChips(); setStatus(); sync();
+  };
+
+  function showMsg(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+
+  $('saveBtn').onclick = function () {
+    if (selM == null || selK == null || !$('datum').value || mins() === 0) { showMsg('msg', 'Bitte Maschine, Kunde, Datum und Zeit angeben.', false); return; }
+    var m = cache.maschinen[selM], h = mins() / 60;
+    var eintrag = { id: uid(), datum: $('datum').value, maschine: m.name, kunde: cache.kunden[selK], beginn: $('beginn').value, ende: $('ende').value,
+      satz: m.satz, stunden: Math.round(h * 100) / 100, betrag: Math.round(h * m.satz * 100) / 100 };
+    queue.push({ type: 'lohn', eintrag: eintrag });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('msg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    selM = null; selK = null; renderChips(); calc(); setStatus();
+    showMsg('msg', configured() ? '✓ Gespeichert, wird gesendet …' : '✓ Gespeichert (noch nicht verbunden)', true);
+    sync().then(function () {
+      if (!queue.length) showMsg('msg', '✓ Gesendet und gespeichert', true);
+      else showMsg('msg', '✓ Gespeichert, wird gesendet sobald Netz da ist', true);
+    });
+    setTimeout(function () { $('msg').textContent = ''; }, 6000);
+  };
+  $('reload').onclick = function () { sync(); }; $('reload2').onclick = function () { sync(); };
+
+  /* ---------- Einträge ---------- */
+  function renderListe() {
+    var c = $('einListe'); c.textContent = '';
+    var any = false;
+    queue.forEach(function (q) {
+      if (q.type !== 'lohn') return; any = true; var e = q.eintrag;
+      c.appendChild(row(e, true));
+    });
+    cache.lohn.forEach(function (e) { any = true; c.appendChild(row(e, false)); });
+    if (!any) c.appendChild(el('p', 'hint', 'Noch keine Einsätze.'));
+    var n = queue.filter(function (q) { return q.type === 'lohn'; }).length;
+    $('cnt').textContent = n ? n + ' ausstehend' : 'letzte Einsätze';
+  }
+  function row(e, pending) {
+    var r = el('div', 'e'); var a = el('div');
+    a.appendChild(el('b', null, e.maschine + ' · ' + e.kunde));
+    a.appendChild(el('div', 's', deDate(e.datum) + ', ' + e.beginn + '–' + e.ende + ' (' + fmt(e.stunden, 2) + ' h)'));
+    r.appendChild(a);
+    var b = el('div'); b.appendChild(el('b', null, fmt(e.betrag, 2) + ' €'));
+    if (pending) b.appendChild(el('div', 'p', 'ausstehend'));
+    r.appendChild(b); return r;
+  }
+
+  /* ---------- Einstellungen ---------- */
+  $('cfgSave').onclick = function () {
+    var u = $('cfgUrl').value.trim(), c = $('cfgCode').value.trim(), ea = $('cfgEama').value.trim();
+    if (u && !URL_OK.test(u)) { showMsg('cfgMsg', 'Die URL muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden.', false); return; }
+    if (ea && !/^https:\/\//.test(ea)) { showMsg('cfgMsg', 'Der eAMA-Link muss mit https:// beginnen.', false); return; }
+    cfg = { url: u, code: c, eama: ea || 'https://www.eama.at' }; wr(LS.cfg, cfg); applyCfg();
+    if (!configured()) { showMsg('cfgMsg', 'Gespeichert. URL und Zugangscode fehlen noch.', false); setStatus(); return; }
+    showMsg('cfgMsg', 'Teste Verbindung …', true);
+    sync().then(function () {
+      if (lastErr) showMsg('cfgMsg', 'Fehler: ' + lastErr, false); else showMsg('cfgMsg', '✓ Verbindung funktioniert', true);
+    });
+  };
+  function applyCfg() { $('eama').href = eamaUrl(); }
+
+  /* ---------- Hintergrund ---------- */
+  function applyBg() {
+    var d = null; try { d = localStorage.getItem(LS.bg); } catch (e) {}
+    if (d && /^data:image\/jpeg;base64,/.test(d)) { $('bgImg').style.backgroundImage = 'url("' + d + '")'; $('bgImg').hidden = false; $('bg').style.display = 'none'; }
+    else { $('bgImg').hidden = true; $('bg').style.display = ''; }
+  }
+  $('bgPick').onclick = function () { $('bgFile').click(); };
+  $('bgFile').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var img = new Image(), u = URL.createObjectURL(f);
+    img.onload = function () {
+      var s = Math.min(1, 1400 / Math.max(img.width, img.height));
+      var cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+      try { localStorage.setItem(LS.bg, cv.toDataURL('image/jpeg', 0.8)); applyBg(); showMsg('bgMsg', '✓ Hintergrund gesetzt', true); }
+      catch (e) { showMsg('bgMsg', 'Bild zu groß oder Speicher voll.', false); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(u); showMsg('bgMsg', 'Bild konnte nicht gelesen werden.', false); };
+    img.src = u; this.value = '';
+  };
+  $('bgReset').onclick = function () { try { localStorage.removeItem(LS.bg); } catch (e) {} applyBg(); showMsg('bgMsg', 'Zurückgesetzt', true); };
+
+  /* ---------- Start ---------- */
+  function renderAll() { renderChips(); renderListe(); calc(); }
+  $('datum').value = today();
+  applyCfg(); applyBg(); setStatus(); renderAll(); sync();
+  window.addEventListener('online', function () { sync(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
