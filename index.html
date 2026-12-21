@@ -117,12 +117,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="card"><h3>Kunde</h3><div class="chips" id="kunden"></div>
     <div class="inl" id="neuBox" hidden><input type="text" id="neuKunde" placeholder="Name des neuen Kunden" maxlength="80"><button class="ghost" id="neuOk">OK</button></div>
   </div>
-  <div class="card"><h3>Zeit</h3>
-    <label for="datum">Datum</label><input type="date" id="datum" style="margin-bottom:10px">
-    <div class="row2"><div><label for="beginn">Beginn</label><input type="time" id="beginn" value="08:00"></div><div><label for="ende">Ende</label><input type="time" id="ende" value="12:00"></div></div>
+  <div class="card"><h3>Arbeitszeit in Stunden (Pflichtangabe)</h3><div class="chips" id="stdChips"></div>
+    <div class="inl"><input type="text" id="stdCustom" inputmode="decimal" placeholder="andere Stunden, z. B. 2,75" autocomplete="off"></div>
   </div>
+  <div class="card"><h3>Datum</h3><input type="date" id="datum"></div>
   <div class="card">
-    <div class="sr"><span>Einsatzdauer</span><span id="dauer">0,00 h</span></div>
+    <div class="sr"><span>Arbeitszeit</span><span id="dauer">0,00 h</span></div>
     <div class="sr"><span>Maschine</span><span id="mbetrag">0,00 €</span></div>
     <div class="sr"><span>Anfahrt</span><span id="abetrag">0,00 €</span></div>
     <div class="sr tot"><span>Gesamt</span><span id="betrag">0,00 €</span></div>
@@ -172,7 +172,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function $(i) { return document.getElementById(i); }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  function fmt(n, d) { return Number(n).toLocaleString('de-AT', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function fmt(n, d) { var x = Number(n); if (!isFinite(x)) return '–'; return x.toLocaleString('de-AT', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -182,7 +182,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var cache = rd(LS.cache, { maschinen: [], kunden: [], lohn: [], anfSatz: 40 });
   var queue = rd(LS.queue, []);
   var secret = '', hiddenAt = 0;
-  var lastErr = '', syncing = false, selM = null, selK = null, selA = null;
+  var lastErr = '', syncing = false, selM = null, selK = null, selA = null, selS = null;
   var editId = null, editOrig = null, launchEdit = false, selJahr = null, openK = {};
 
   function getCode() { return cfg.ask ? secret : (cfg.code || ''); }
@@ -210,6 +210,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       .catch(function (e) { clearTimeout(t); throw e; });
   }
 
+  var MIN_VERSION = 3;
   function norm(e) {
     e.anfStd = Number(e.anfStd) || 0; e.anfahrt = Number(e.anfahrt) || 0;
     e.gesamt = (e.gesamt != null) ? Number(e.gesamt) : Math.round(((Number(e.betrag) || 0) + e.anfahrt) * 100) / 100;
@@ -235,7 +236,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         });
     }
     var rej = '';
-    return next().then(function () { rej = lastErr; return post({ action: 'daten' }); })
+    return post({ action: 'daten' }).then(function (j) {
+      if (!(j.version >= MIN_VERSION)) throw new Error('Google-Skript veraltet: bitte neue Version bereitstellen');
+      if (!queue.length) return j;
+      return next().then(function () { rej = lastErr; return post({ action: 'daten' }); });
+    })
       .then(function (j) {
         cache = { maschinen: j.maschinen || [], kunden: j.kunden || [], lohn: (j.lohn || []).map(norm), anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40 };
         wr(LS.cache, cache); lastErr = rej;
@@ -266,6 +271,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   /* ---------- Lohnarbeiten ---------- */
   var ANF = [0, 0.5, 1, 1.5, 2, 3];
+  var STD = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8];
+  function lbl(v) { return fmt(v, v % 1 ? 1 : 0) + ' h'; }
   function anfSatz() { return (typeof cache.anfSatz === 'number' && cache.anfSatz >= 0) ? cache.anfSatz : 40; }
   function machineObj(n) {
     if (editOrig && editOrig.maschine === n) return { name: n, satz: editOrig.satz };
@@ -298,13 +305,21 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var nb = el('button', 'chip', '＋ Neukunde'); nb.type = 'button';
     nb.onclick = function () { $('neuBox').hidden = false; $('neuKunde').focus(); };
     ck.appendChild(nb);
-    renderAnf();
+    renderAnf(); renderStd();
   }
   function renderAnf() {
     var c = $('anfChips'); c.textContent = '';
     ANF.forEach(function (v) {
-      var b = el('button', 'chip' + (selA === v ? ' on' : ''), v === 0 ? 'Keine Anfahrt' : fmt(v, v % 1 ? 1 : 0) + ' h'); b.type = 'button';
+      var b = el('button', 'chip' + (selA === v ? ' on' : ''), v === 0 ? 'Keine Anfahrt' : lbl(v)); b.type = 'button';
       b.onclick = function () { selA = v; $('anfCustom').value = ''; renderAnf(); calc(); };
+      c.appendChild(b);
+    });
+  }
+  function renderStd() {
+    var c = $('stdChips'); c.textContent = '';
+    STD.forEach(function (v) {
+      var b = el('button', 'chip' + (selS === v ? ' on' : ''), lbl(v)); b.type = 'button';
+      b.onclick = function () { selS = v; $('stdCustom').value = ''; renderStd(); calc(); };
       c.appendChild(b);
     });
   }
@@ -314,23 +329,24 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     else { var v = parseFloat(t); selA = (v >= 0 && v <= 24) ? v : null; }
     renderAnf(); calc();
   });
-  function mins() {
-    var a = $('beginn').value, b = $('ende').value; if (!a || !b) return 0;
-    var x = a.split(':'), y = b.split(':'); var d = (+y[0] * 60 + +y[1]) - (+x[0] * 60 + +x[1]); if (d < 0) d += 1440; return d;
-  }
+  $('stdCustom').addEventListener('input', function () {
+    var t = this.value.trim().replace(',', '.');
+    if (t === '') { selS = null; }
+    else { var v = parseFloat(t); selS = (v > 0 && v <= 99) ? v : null; }
+    renderStd(); calc();
+  });
   function r2(n) { return Math.round(n * 100) / 100; }
   function calc() {
-    var h = r2(mins() / 60), m = machineObj(selM), r = m ? m.satz : 0;
+    var h = selS != null ? r2(selS) : 0, m = machineObj(selM), r = m ? m.satz : 0;
     var mb = r2(h * r), ab = selA != null ? r2(selA * anfSatz()) : 0;
     $('dauer').textContent = fmt(h, 2) + ' h'; $('mbetrag').textContent = fmt(mb, 2) + ' €';
     $('abetrag').textContent = fmt(ab, 2) + ' €'; $('betrag').textContent = fmt(r2(mb + ab), 2) + ' €';
     $('anfInfo').textContent = selA == null ? 'Bitte Anfahrt wählen (auch „Keine Anfahrt“).' : 'Anfahrt: ' + fmt(selA, 2) + ' h × ' + fmt(anfSatz(), 2) + ' €/h';
   }
-  $('beginn').addEventListener('input', calc); $('ende').addEventListener('input', calc);
 
   function clearForm() {
-    selM = null; selK = null; selA = null; editId = null; editOrig = null;
-    $('anfCustom').value = ''; $('beginn').value = '08:00'; $('ende').value = '12:00'; $('datum').value = today();
+    selM = null; selK = null; selA = null; selS = null; editId = null; editOrig = null;
+    $('anfCustom').value = ''; $('stdCustom').value = ''; $('datum').value = today();
     $('neuBox').hidden = true; $('neuMBox').hidden = true; $('msg').textContent = '';
   }
   function lohnMode() {
@@ -341,12 +357,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   $('backLohn').onclick = function () { if (editId) { clearForm(); go('liste'); } else go('home'); };
   $('cancelEdit').onclick = function () { clearForm(); go('liste'); };
-  function fixT(t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? pad(+m[1]) + ':' + m[2] : ''; }
   function openEdit(e) {
     editOrig = JSON.parse(JSON.stringify(e)); delete editOrig.pending; editId = e.id;
-    selM = e.maschine; selK = e.kunde; selA = Number(e.anfStd) || 0;
-    $('datum').value = e.datum; $('beginn').value = fixT(e.beginn) || '08:00'; $('ende').value = fixT(e.ende) || '12:00';
+    selM = e.maschine; selK = e.kunde; selA = Number(e.anfStd) || 0; selS = Number(e.stunden) > 0 ? Number(e.stunden) : null;
+    $('datum').value = e.datum;
     $('anfCustom').value = ANF.indexOf(selA) >= 0 ? '' : String(selA).replace('.', ',');
+    $('stdCustom').value = (selS === null || STD.indexOf(selS) >= 0) ? '' : String(selS).replace('.', ',');
     $('msg').textContent = ''; launchEdit = true; go('lohn');
   }
 
@@ -376,9 +392,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function showMsg(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad'); }
 
   function buildEintrag(id) {
-    var h = r2(mins() / 60), m = machineObj(selM), betrag = r2(h * m.satz);
+    var h = r2(selS), m = machineObj(selM), betrag = r2(h * m.satz);
     var anf = (editOrig && Number(editOrig.anfStd) === selA) ? Number(editOrig.anfahrt) : r2(selA * anfSatz());
-    return { id: id, datum: $('datum').value, maschine: m.name, kunde: selK, beginn: $('beginn').value, ende: $('ende').value,
+    return { id: id, datum: $('datum').value, maschine: m.name, kunde: selK,
       satz: m.satz, stunden: h, betrag: betrag, anfStd: selA, anfahrt: anf, gesamt: r2(betrag + anf) };
   }
   function applyEdit(e) {
@@ -392,7 +408,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   $('saveBtn').onclick = function () {
-    if (selM == null || selK == null || selA == null || !$('datum').value || mins() === 0) { showMsg('msg', 'Bitte Maschine, Anfahrt, Kunde, Datum und Zeit angeben.', false); return; }
+    if (selM == null || selK == null || selA == null || selS == null || !$('datum').value) { showMsg('msg', 'Bitte Maschine, Anfahrt, Kunde, Arbeitszeit und Datum angeben.', false); return; }
     if (!machineObj(selM) || (cache.kunden.indexOf(selK) < 0 && !(editOrig && editOrig.kunde === selK))) {
       showMsg('msg', 'Auswahl nicht mehr vorhanden, bitte neu wählen.', false); selM = null; selK = null; renderChips(); calc(); return;
     }
@@ -402,11 +418,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (wasEdit) applyEdit(eintrag); else queue.push({ type: 'lohn', eintrag: eintrag });
     if (!wr(LS.queue, queue)) { if (!wasEdit) queue.pop(); showMsg('msg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
     if (wasEdit) { clearForm(); go('liste'); return; }
-    selM = null; selK = null; selA = null; $('anfCustom').value = ''; renderChips(); calc(); setStatus();
+    selM = null; selK = null; selA = null; selS = null; $('anfCustom').value = ''; $('stdCustom').value = ''; renderChips(); calc(); setStatus();
     showMsg('msg', configured() ? '✓ Gespeichert, wird gesendet …' : '✓ Gespeichert (noch nicht verbunden)', true);
     sync().then(function () {
       if (!queue.length) showMsg('msg', '✓ Gesendet und gespeichert', true);
-      else showMsg('msg', '✓ Gespeichert, wird gesendet sobald Netz da ist', true);
+      else showMsg('msg', '✓ Gespeichert, wird gesendet sobald das Skript aktuell ist und Netz da ist', true);
     });
     setTimeout(function () { $('msg').textContent = ''; }, 6000);
   };
@@ -466,7 +482,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function row(e) {
     var r = el('div', 'e'); var a = el('div');
     a.appendChild(el('b', null, e.maschine + ' · ' + deDate(e.datum)));
-    a.appendChild(el('div', 's', e.beginn + '–' + e.ende + ' (' + fmt(e.stunden, 2) + ' h) × ' + fmt(e.satz, 2) + ' €/h = ' + fmt(e.betrag, 2) + ' €'));
+    a.appendChild(el('div', 's', fmt(e.stunden, 2) + ' h' + (e.satz > 0 ? ' × ' + fmt(e.satz, 2) + ' €/h' : '') + ' = ' + fmt(e.betrag, 2) + ' €'));
     a.appendChild(el('div', 's', (e.anfStd > 0 || e.anfahrt > 0) ? 'Anfahrt ' + fmt(e.anfStd, 2) + ' h = ' + fmt(e.anfahrt, 2) + ' €' : 'Keine Anfahrt'));
     r.appendChild(a);
     var b = el('div'); b.style.textAlign = 'right'; b.appendChild(el('b', null, fmt(e.gesamt, 2) + ' €'));
