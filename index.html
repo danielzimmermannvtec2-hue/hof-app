@@ -102,7 +102,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <div id="lock" hidden>
   <div class="card"><h2>🔒 Burahof Zimmermann</h2><p class="hint" style="margin:0 0 12px">Bitte Zugangscode eingeben</p>
-    <input type="password" id="lockCode" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input type="text" id="lockCode" name="zc-lock" data-lpignore="true" data-1p-ignore autocomplete="off" inputmode="text" style="-webkit-text-security:disc;text-security:disc" autocapitalize="off" spellcheck="false">
     <button class="save" id="lockOk" style="margin-top:12px">Entsperren</button>
     <p class="msg bad" id="lockMsg" role="status"></p></div>
 </div>
@@ -282,7 +282,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <label for="cfgUrl">Web-App-URL (aus Google Apps Script)</label>
     <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:10px">
     <label for="cfgCode">Zugangscode</label>
-    <input type="password" id="cfgCode" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input type="text" id="cfgCode" name="zc-cfg" data-lpignore="true" data-1p-ignore autocomplete="off" inputmode="text" style="-webkit-text-security:disc;text-security:disc" autocapitalize="off" spellcheck="false">
     <label class="chk"><input type="checkbox" id="cfgAsk" checked><span>Zugangscode bei jedem Öffnen der App abfragen (empfohlen). Der Code selbst wird dann nicht auf dem Handy gespeichert.</span></label>
     <p class="hint">Die URL bleibt nur auf diesem Handy gespeichert.</p>
   </div>
