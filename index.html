@@ -40,7 +40,7 @@ h1{margin:10px 0 6px;font-size:27px;line-height:1.15;color:var(--g1);text-shadow
 .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 .card h3{margin:0 0 8px;font-size:14px;color:#456;text-transform:uppercase;letter-spacing:.04em}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:2px solid var(--g2);background:#fff;color:var(--g1);border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer;text-align:left}
+.chip{touch-action:manipulation;border:2px solid var(--g2);background:#fff;color:var(--g1);border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer;text-align:left}
 .chip small{display:block;font-weight:400;color:#456}
 .chip.on{background:var(--g2);color:#fff}
 .chip.on small{color:#dfe}
@@ -139,10 +139,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <section id="v-ausg" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Ausgaben</h2></div>
   <div class="grid" style="margin-top:0">
+    <button class="big" data-go="aform:lohna"><span class="ic">🚜</span>Lohnarbeit<small>erfassen</small></button>
+    <button class="big" data-go="laliste"><span class="ic">📋</span>Lohnarbeit Einträge<small id="hLAListe">offen</small></button>
     <button class="big" data-go="aform:ausg"><span class="ic">🧾</span>Ausgabe<small>erfassen</small></button>
     <button class="big" data-go="aliste"><span class="ic">📋</span>Ausgabe Einträge<small id="hAListe">offen</small></button>
-    <button class="big" data-go="aform:lohna"><span class="ic">🚜</span>Lohnarbeiten<small>erfassen</small></button>
-    <button class="big" data-go="laliste"><span class="ic">📋</span>Lohnarbeiten Einträge<small id="hLAListe">offen</small></button>
   </div>
 </section>
 
@@ -150,7 +150,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <section id="v-lohn" hidden>
   <div class="top"><button class="back" id="backLohn" aria-label="Zurück">←</button><h2 id="lohnTitle">Lohnarbeit</h2><button class="back" id="reload" aria-label="Aktualisieren">↻</button></div>
   <div class="card"><h3>Maschine</h3><div class="chips" id="maschinen"></div>
-    <div class="inl" id="neuMBox" hidden><input type="text" id="neuMName" placeholder="Name der Maschine" maxlength="80"><input type="text" id="neuMSatz" placeholder="€/h" inputmode="decimal" style="max-width:96px"><button class="ghost" id="neuMOk">OK</button></div>
+    <div class="inl" id="neuMBox" hidden><input type="text" id="neuMName" placeholder="Name der Maschine" maxlength="80"><input type="text" id="neuMSatz" placeholder="€/h" inputmode="decimal" style="max-width:96px"><button class="ghost" id="neuMOk">OK</button><button class="ghost" id="neuMCancel" hidden>✕</button></div>
+    <p class="hint">Zum Ändern einer Maschine doppelt antippen.</p>
   </div>
   <div class="card"><h3>Anfahrt</h3><div class="chips" id="anfChips"></div>
     <div class="inl"><input type="text" id="anfCustom" inputmode="decimal" placeholder="andere Stunden, z. B. 1,25" autocomplete="off"></div>
@@ -186,7 +187,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <section id="v-aform" hidden>
   <div class="top"><button class="back" id="backA" aria-label="Zurück">←</button><h2 id="aTitle">Ausgabe</h2><button class="back" id="reloadA" aria-label="Aktualisieren">↻</button></div>
   <div class="card"><h3>Bezeichnung</h3><div class="chips" id="aArten"></div>
-    <div class="inl" id="aNeuArtBox" hidden><input type="text" id="aNeuArt" placeholder="Neuer Datensatz, z. B. Diesel" maxlength="80"><button class="ghost" id="aNeuArtOk">OK</button></div>
+    <div class="inl" id="aNeuArtBox" hidden><input type="text" id="aNeuArt" placeholder="Neuer Datensatz, z. B. Diesel" maxlength="80"><button class="ghost" id="aNeuArtOk">OK</button><button class="ghost" id="aNeuArtCancel" hidden>✕</button></div>
+    <p class="hint">Zum Umbenennen doppelt antippen.</p>
   </div>
   <div class="card"><h3 id="aNameH">Name (gleiche Liste wie Kunden)</h3><div class="chips" id="aNamen"></div>
     <div class="inl" id="aNeuBox" hidden><input type="text" id="aNeuName" placeholder="Neuer Name" maxlength="80"><button class="ghost" id="aNeuOk">OK</button></div>
@@ -303,7 +305,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 5;
+  var MIN_VERSION = 6;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -413,6 +415,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'bestellung': return { action: 'bestellung', eintrag: q.eintrag };
       case 'artikel': return { action: 'artikel', name: q.name };
       case 'vart': return { action: 'vart', name: q.name };
+      case 'maschineaendern': return { action: 'maschineaendern', alt: q.alt, name: q.name, satz: q.satz };
+      case 'artaendern': return { action: 'listeaendern', liste: q.liste, alt: q.alt, name: q.name };
       case 'bezahlt': return { action: 'bezahlt', art: q.art, ids: q.ids, bezahlt: q.bezahlt };
       default: return { action: 'lohnarbeit', eintrag: q.eintrag };
     }
@@ -435,6 +439,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       else if (q.type === 'art') { addTo(cache.arten, q.name); }
       else if (q.type === 'vart') { addTo(cache.varten, q.name); }
       else if (q.type === 'artikel') { addTo(cache.artikel, q.name); }
+      else if (q.type === 'maschineaendern') { cache.maschinen = cache.maschinen.map(function (m) { return m.name === q.alt ? { name: q.name, satz: q.satz } : m; }); }
+      else if (q.type === 'artaendern') {
+        var key = q.liste === 'Ausgabenarten' ? 'arten' : 'varten';
+        cache[key] = cache[key].map(function (k) { return k === q.alt ? q.name : k; });
+      }
       else if (q.type === 'maschine' && !cache.maschinen.some(function (m) { return m.name === q.name; })) { cache.maschinen.push({ name: q.name, satz: q.satz }); }
     });
   }
@@ -512,10 +521,16 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     for (var i = 0; i < cache.maschinen.length; i++) if (cache.maschinen[i].name === n) return cache.maschinen[i];
     return null;
   }
-  function chip(parent, text, on, fn, small) {
+  var lastTap = { k: '', t: 0 };
+  function chip(parent, text, on, fn, small, onDbl) {
     var b = el('button', 'chip' + (on ? ' on' : ''), text); b.type = 'button';
     if (small) b.appendChild(el('small', null, small));
-    b.onclick = fn; parent.appendChild(b); return b;
+    b.onclick = function () {
+      var key = parent.id + '|' + text, now = Date.now();
+      if (onDbl && lastTap.k === key && now - lastTap.t < 500) { lastTap = { k: '', t: 0 }; onDbl(); return; }
+      lastTap = { k: key, t: now }; fn();
+    };
+    parent.appendChild(b); return b;
   }
   function renderChips() {
     var cm = $('maschinen'); cm.textContent = '';
@@ -524,7 +539,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (!ms.length) cm.appendChild(el('p', 'hint', 'Noch keine Maschinen. Lege sie mit „＋ Neue Maschine“ an oder trage sie in der Tabelle im Blatt „Maschinen“ ein.'));
     ms.forEach(function (m) {
       var sz = (editOrig && editOrig.maschine === m.name) ? editOrig.satz : m.satz;
-      chip(cm, m.name, selM === m.name, function () { selM = m.name; renderChips(); calc(); }, fmt(sz, 2) + ' €/h');
+      chip(cm, m.name, selM === m.name, function () { selM = m.name; renderChips(); calc(); }, fmt(sz, 2) + ' €/h', function () { openMEdit(m.name, m.satz); });
     });
     chip(cm, '＋ Neue Maschine', false, function () { $('neuMBox').hidden = false; $('neuMName').focus(); });
     var ck = $('kunden'); ck.textContent = '';
@@ -589,11 +604,26 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var v = $('neuKunde').value.trim(); if (!v) return;
     selK = addName(v); $('neuKunde').value = ''; $('neuBox').hidden = true; renderAll(); setStatus(); sync();
   };
+  var editM = null;
+  function openMEdit(name, satz) {
+    editM = name; $('neuMBox').hidden = false; $('neuMName').value = name; $('neuMSatz').value = String(satz).replace('.', ',');
+    $('neuMOk').textContent = 'Speichern'; $('neuMCancel').hidden = false; $('neuMName').focus();
+  }
+  function closeMEdit() { editM = null; $('neuMBox').hidden = true; $('neuMName').value = ''; $('neuMSatz').value = ''; $('neuMOk').textContent = 'OK'; $('neuMCancel').hidden = true; }
+  $('neuMCancel').onclick = closeMEdit;
   $('neuMOk').onclick = function () {
     var v = $('neuMName').value.trim();
     var satz = parseFloat($('neuMSatz').value.replace(',', '.'));
     if (!v) return;
     if (!(satz >= 0 && satz < 100000)) { showMsg('msg', 'Bitte einen Stundensatz in € eingeben (z. B. 48 oder 48,50).', false); return; }
+    if (editM) {
+      var alt = editM, low0 = v.toLowerCase();
+      if (cache.maschinen.some(function (m) { return m.name !== alt && m.name.toLowerCase() === low0; })) { showMsg('msg', 'Diese Maschine gibt es schon.', false); return; }
+      cache.maschinen = cache.maschinen.map(function (m) { return m.name === alt ? { name: v, satz: satz } : m; });
+      queue.push({ type: 'maschineaendern', alt: alt, name: v, satz: satz }); wr(LS.queue, queue); wr(LS.cache, cache);
+      if (selM === alt) selM = v;
+      closeMEdit(); $('msg').textContent = ''; renderAll(); setStatus(); sync(); return;
+    }
     var low = v.toLowerCase(), idx = -1;
     cache.maschinen.forEach(function (m, i) { if (m.name.toLowerCase() === low) idx = i; });
     if (idx < 0) {
@@ -653,7 +683,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var ca = $('aArten'); ca.textContent = '';
     var as = sortDe(cache[F.arten]);
     if (editOrigA && as.indexOf(editOrigA.bez) < 0) as.unshift(editOrigA.bez);
-    as.forEach(function (a) { chip(ca, a, selAb === a, function () { selAb = a; renderChipsA(); }); });
+    as.forEach(function (a) { chip(ca, a, selAb === a, function () { selAb = a; renderChipsA(); }, null, function () { openArtEdit(a); }); });
     chip(ca, '＋ Neuer Datensatz', false, function () { $('aNeuArtBox').hidden = false; $('aNeuArt').focus(); });
     var cn = $('aNamen'); cn.textContent = '';
     var ns = sortDe(cache.kunden);
@@ -661,9 +691,22 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     ns.forEach(function (n) { chip(cn, n, selAN === n, function () { selAN = n; renderChipsA(); }); });
     chip(cn, '＋ Neuer Name', false, function () { $('aNeuBox').hidden = false; $('aNeuName').focus(); });
   }
+  var editArt = null;
+  function openArtEdit(name) { editArt = name; $('aNeuArtBox').hidden = false; $('aNeuArt').value = name; $('aNeuArtOk').textContent = 'Speichern'; $('aNeuArtCancel').hidden = false; $('aNeuArt').focus(); }
+  function closeArtEdit() { editArt = null; $('aNeuArtBox').hidden = true; $('aNeuArt').value = ''; $('aNeuArtOk').textContent = 'OK'; $('aNeuArtCancel').hidden = true; }
+  $('aNeuArtCancel').onclick = closeArtEdit;
   $('aNeuArtOk').onclick = function () {
     var v = $('aNeuArt').value.trim(); if (!v) return;
     var F = FK[fk], list = cache[F.arten], low = v.toLowerCase(), idx = -1;
+    if (editArt) {
+      var alt = editArt;
+      if (list.some(function (k) { return k !== alt && k.toLowerCase() === low; })) { showMsg('aMsg', 'Diesen Namen gibt es schon.', false); return; }
+      var liste = F.arten === 'arten' ? 'Ausgabenarten' : 'Verkaufsarten';
+      cache[F.arten] = list.map(function (k) { return k === alt ? v : k; });
+      queue.push({ type: 'artaendern', liste: liste, alt: alt, name: v }); wr(LS.queue, queue); wr(LS.cache, cache);
+      if (selAb === alt) selAb = v;
+      closeArtEdit(); $('aMsg').textContent = ''; renderAll(); setStatus(); sync(); return;
+    }
     list.forEach(function (k, i) { if (k.toLowerCase() === low) idx = i; });
     if (idx < 0) { list.push(v); idx = list.length - 1; queue.push({ type: F.qArt, name: v }); wr(LS.queue, queue); wr(LS.cache, cache); }
     selAb = list[idx]; $('aNeuArt').value = ''; $('aNeuArtBox').hidden = true; renderAll(); setStatus(); sync();
@@ -675,6 +718,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function clearFormA() {
     selAb = null; selAN = null; editIdA = null; editOrigA = null;
     $('aBetrag').value = ''; $('aDatum').value = today(); $('aNeuArtBox').hidden = true; $('aNeuBox').hidden = true; $('aMsg').textContent = '';
+    if (editArt) closeArtEdit();
   }
   function modeA() {
     var F = FK[fk], ed = !!editIdA;
