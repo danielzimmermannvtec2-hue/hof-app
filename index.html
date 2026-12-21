@@ -774,31 +774,42 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function belegData() {
     var von = $('bVon').value, bis = $('bBis').value;
-    var list = allLohn().filter(function (e) {
-      if (e.kunde !== belegName) return false;
+    function ok(e, who) {
+      if (who !== belegName) return false;
       if (von && e.datum < von) return false;
       if (bis && e.datum > bis) return false;
       if (belegStatus === 'offen' && e.bezahlt) return false;
       if (belegStatus === 'bezahlt' && !e.bezahlt) return false;
       return true;
-    });
-    list.sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
-    var off = 0, bez = 0; list.forEach(function (e) { if (e.bezahlt) bez += e.gesamt; else off += e.gesamt; });
-    return { list: list, von: von, bis: bis, off: r2(off), bez: r2(bez), tot: r2(off + bez) };
+    }
+    function cmp(a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; }
+    var list = allLohn().filter(function (e) { return ok(e, e.kunde); }).sort(cmp);
+    var ausg = allAusg().filter(function (e) { return ok(e, e.name); }).sort(cmp);
+    var off = 0, bez = 0, aoff = 0, abez = 0;
+    list.forEach(function (e) { if (e.bezahlt) bez += e.gesamt; else off += e.gesamt; });
+    ausg.forEach(function (e) { if (e.bezahlt) abez += e.betrag; else aoff += e.betrag; });
+    var einn = r2(off + bez), aus = r2(aoff + abez);
+    return { list: list, ausg: ausg, von: von, bis: bis, off: r2(off), bez: r2(bez), tot: einn, aus: aus, saldo: r2(einn - aus), saldoOff: r2(off - aoff) };
   }
   function zeitraumText(b) {
     return b.von || b.bis ? (b.von ? deDate(b.von) : 'Beginn') + ' – ' + (b.bis ? deDate(b.bis) : 'heute') : 'alle Zeiträume';
   }
+  function stTxt(e) { return belegStatus === 'beide' ? (e.bezahlt ? ' (bezahlt)' : ' (offen)') : ''; }
   function zeile(e) {
-    return deDate(e.datum) + '  ' + e.maschine + ', ' + fmt(e.stunden, 2) + ' h' + (e.anfStd > 0 ? ', Anfahrt ' + fmt(e.anfStd, 2) + ' h' : '') + (belegStatus === 'beide' ? (e.bezahlt ? ' (bezahlt)' : ' (offen)') : '') + ': ' + fmt(e.gesamt, 2) + ' €';
+    return deDate(e.datum) + '  ' + e.maschine + ', ' + fmt(e.stunden, 2) + ' h' + (e.anfStd > 0 ? ', Anfahrt ' + fmt(e.anfStd, 2) + ' h' : '') + stTxt(e) + ': ' + fmt(e.gesamt, 2) + ' €';
   }
+  function endLabel(b) { return b.saldo >= 0 ? 'Endbetrag (zu zahlen an Burahof Zimmermann)' : 'Guthaben von ' + belegName + ' (Burahof Zimmermann zahlt)'; }
   function belegText() {
     var b = belegData(), t = ['Burahof Zimmermann', 'Abrechnung für ' + belegName, 'Zeitraum: ' + zeitraumText(b), ''];
-    if (!b.list.length) t.push('Keine Leistungen im Zeitraum.');
-    b.list.forEach(function (e) { t.push(zeile(e)); });
-    t.push('');
-    if (belegStatus === 'beide') { t.push('Davon bezahlt: ' + fmt(b.bez, 2) + ' €'); t.push('Davon offen: ' + fmt(b.off, 2) + ' €'); }
-    t.push((belegStatus === 'offen' ? 'Offen gesamt: ' : belegStatus === 'bezahlt' ? 'Bezahlt gesamt: ' : 'Gesamt: ') + fmt(b.tot, 2) + ' €');
+    if (!b.list.length && !b.ausg.length) t.push('Keine Einträge im Zeitraum.');
+    if (b.list.length) { t.push('Leistungen:'); b.list.forEach(function (e) { t.push(zeile(e)); }); t.push('Summe Leistungen: ' + fmt(b.tot, 2) + ' €'); t.push(''); }
+    if (b.ausg.length) {
+      t.push('Abzüglich Ausgaben:');
+      b.ausg.forEach(function (e) { t.push(deDate(e.datum) + '  ' + e.bez + stTxt(e) + ': -' + fmt(e.betrag, 2) + ' €'); });
+      t.push('Summe Ausgaben: -' + fmt(b.aus, 2) + ' €'); t.push('');
+    }
+    if (belegStatus === 'beide') { t.push('Davon bereits bezahlt (Leistungen): ' + fmt(b.bez, 2) + ' €'); }
+    t.push(endLabel(b) + ': ' + fmt(Math.abs(b.saldo), 2) + ' €');
     return t.join('\n');
   }
   function renderBeleg() {
@@ -859,44 +870,54 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function b64bytes(url) { var b = atob(url.split(',')[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function belegPages() {
-    var b = belegData(), W = 1240, H = 1754, M = 100, RH = 46, perPage = 28, pages = [], idx = 0;
-    var showSt = belegStatus === 'beide';
+    var b = belegData(), W = 1240, H = 1754, M = 100, RH = 46, perPage = 26, pages = [], idx = 0;
+    var rows = [];
+    if (b.list.length) {
+      rows.push({ h: 'Leistungen' });
+      b.list.forEach(function (e) { rows.push({ d: e.datum, t: e.maschine + ', ' + fmt(e.stunden, 2) + ' h' + (e.anfStd > 0 ? ' + Anfahrt ' + fmt(e.anfStd, 2) + ' h' : '') + stTxt(e), v: fmt(e.gesamt, 2) + ' €' }); });
+      rows.push({ s: 'Summe Leistungen', v: fmt(b.tot, 2) + ' €' });
+    }
+    if (b.ausg.length) {
+      rows.push({ h: 'Abzüglich Ausgaben' });
+      b.ausg.forEach(function (e) { rows.push({ d: e.datum, t: e.bez + stTxt(e), v: '-' + fmt(e.betrag, 2) + ' €' }); });
+      rows.push({ s: 'Summe Ausgaben', v: '-' + fmt(b.aus, 2) + ' €' });
+    }
+    if (!rows.length) rows.push({ t: 'Keine Einträge im Zeitraum.' });
     do {
       var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#1d2a1f'; g.textBaseline = 'alphabetic';
+      var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
       var y = M + 20;
       g.font = 'bold 54px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText('Burahof Zimmermann', M, y); y += 62;
       g.font = '34px Arial, Helvetica, sans-serif'; g.fillStyle = '#1d2a1f';
       g.fillText('Abrechnung für ' + belegName, M, y); y += 46;
       g.fillStyle = '#456'; g.font = '28px Arial, Helvetica, sans-serif';
       g.fillText('Zeitraum: ' + zeitraumText(b) + '   ·   erstellt am ' + deDate(today()), M, y); y += 40;
-      g.fillStyle = '#1f4d2b'; g.fillRect(M, y, W - 2 * M, 3); y += 44;
-      g.fillStyle = '#456'; g.font = 'bold 24px Arial, Helvetica, sans-serif';
-      g.fillText('DATUM', M, y); g.fillText('LEISTUNG', M + 190, y); g.textAlign = 'right'; g.fillText('BETRAG', W - M, y); g.textAlign = 'left'; y += 14;
-      var chunk = b.list.slice(idx, idx + perPage);
-      g.font = '28px Arial, Helvetica, sans-serif';
-      chunk.forEach(function (e) {
-        y += RH; g.fillStyle = '#1d2a1f';
-        g.fillText(deDate(e.datum), M, y);
-        var txt = e.maschine + ', ' + fmt(e.stunden, 2) + ' h' + (e.anfStd > 0 ? ' + Anfahrt ' + fmt(e.anfStd, 2) + ' h' : '') + (showSt ? (e.bezahlt ? ' (bezahlt)' : ' (offen)') : '');
-        while (g.measureText(txt).width > W - 2 * M - 190 - 190 && txt.length > 4) txt = txt.slice(0, -2);
-        g.fillText(txt, M + 190, y);
-        g.textAlign = 'right'; g.fillText(fmt(e.gesamt, 2) + ' €', W - M, y); g.textAlign = 'left';
+      g.fillStyle = '#1f4d2b'; g.fillRect(M, y, W - 2 * M, 3); y += 20;
+      rows.slice(idx, idx + perPage).forEach(function (r) {
+        y += RH;
+        if (r.h) { g.font = 'bold 30px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(r.h, M, y); return; }
+        if (r.s) { g.font = 'bold 28px Arial, Helvetica, sans-serif'; g.fillStyle = '#1d2a1f'; g.textAlign = 'right'; g.fillText(r.s + ':  ' + r.v, W - M, y); g.textAlign = 'left'; return; }
+        g.font = '28px Arial, Helvetica, sans-serif'; g.fillStyle = '#1d2a1f';
+        var x0 = M;
+        if (r.d) { g.fillText(deDate(r.d), M, y); x0 = M + 190; }
+        var txt = r.t;
+        while (g.measureText(txt).width > W - M - x0 - 190 && txt.length > 4) txt = txt.slice(0, -2);
+        g.fillText(txt, x0, y);
+        if (r.v) { g.textAlign = 'right'; g.fillText(r.v, W - M, y); g.textAlign = 'left'; }
         g.fillStyle = '#dde6d9'; g.fillRect(M, y + 14, W - 2 * M, 1);
       });
-      if (!b.list.length) { y += RH; g.fillStyle = '#456'; g.fillText('Keine Leistungen im Zeitraum.', M, y); }
       idx += perPage;
-      var last = idx >= b.list.length;
-      if (last) {
-        y += 70; g.fillStyle = '#1d2a1f'; g.font = '30px Arial, Helvetica, sans-serif'; g.textAlign = 'right';
-        if (showSt) { g.fillText('Davon bezahlt: ' + fmt(b.bez, 2) + ' €', W - M, y); y += 44; g.fillText('Davon offen: ' + fmt(b.off, 2) + ' €', W - M, y); y += 54; }
-        g.font = 'bold 40px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b';
-        g.fillText((belegStatus === 'offen' ? 'Offen gesamt: ' : belegStatus === 'bezahlt' ? 'Bezahlt gesamt: ' : 'Gesamt: ') + fmt(b.tot, 2) + ' €', W - M, y);
+      if (idx >= rows.length) {
+        y += 80; g.fillStyle = '#1f4d2b'; g.fillRect(M, y - 50, W - 2 * M, 3);
+        g.textAlign = 'right';
+        if (belegStatus === 'beide' && b.list.length) { g.font = '28px Arial, Helvetica, sans-serif'; g.fillStyle = '#1d2a1f'; g.fillText('Davon bereits bezahlt (Leistungen): ' + fmt(b.bez, 2) + ' €', W - M, y); y += 56; }
+        g.font = 'bold 28px Arial, Helvetica, sans-serif'; g.fillStyle = '#456'; g.fillText(endLabel(b), W - M, y); y += 56;
+        g.font = 'bold 48px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(fmt(Math.abs(b.saldo), 2) + ' €', W - M, y);
         g.textAlign = 'left';
       }
       g.fillStyle = '#456'; g.font = '22px Arial, Helvetica, sans-serif'; g.fillText('Seite ' + (pages.length + 1), M, H - 60);
       pages.push(cv.toDataURL('image/jpeg', 0.92));
-    } while (idx < b.list.length);
+    } while (idx < rows.length);
     return { pages: pages, W: W, H: H };
   }
   $('bShare').onclick = function () {
