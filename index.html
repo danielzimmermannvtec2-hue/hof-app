@@ -26,6 +26,10 @@ h1{margin:10px 0 6px;font-size:27px;line-height:1.15;color:var(--g1);text-shadow
 .big small{font-weight:600;color:#1d3a25;font-size:12px}
 .big.wide{grid-column:span 2;flex-direction:row;min-height:84px;gap:14px;background:rgba(31,77,43,.38);border-color:rgba(255,255,255,.35);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.75)}
 .big.wide small{color:#fff}
+.gruppe{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:24px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:0 3px 12px rgba(0,0,0,.15)}
+.gruppe .big{box-shadow:none;background:rgba(255,255,255,.3);min-height:104px}
+.big.wide.light{min-height:70px;background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.45);color:#12331c;text-shadow:0 0 5px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9)}
+.big.wide.light small{color:#1d3a25}
 .statusrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .gear{border:0;width:38px;height:38px;border-radius:50%;background:var(--card);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .status{display:inline-block;margin:0;padding:6px 12px;border-radius:99px;background:var(--card);font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -111,10 +115,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="statusrow"><div class="status" id="status" role="status"></div><button class="gear" data-go="set" aria-label="Einstellungen" title="Einstellungen">⚙️</button></div>
   <div class="grid">
     <a class="big wide" id="eama" href="https://www.eama.at" target="_blank" rel="noopener"><span class="ic">🌐</span><span>eAMA öffnen</span></a>
-    <button class="big" data-go="einn"><span class="ic">💶</span>Einnahmen<small id="hEinn">Lohnarbeiten</small></button>
-    <button class="big" data-go="ausg"><span class="ic">🧾</span>Ausgaben<small id="hAusg">Rechnungen</small></button>
-    <button class="big" data-go="best"><span class="ic">🛒</span>Bestellungen<small id="hBest">Artikel bestellen</small></button>
-    <button class="big" data-go="ueb"><span class="ic">⚖️</span>Übersicht<small id="hUeb">wer schuldet wem</small></button>
+    <div class="gruppe">
+      <button class="big" data-go="einn"><span class="ic">💶</span>Einnahmen<small id="hEinn">Lohnarbeiten</small></button>
+      <button class="big" data-go="ausg"><span class="ic">🧾</span>Ausgaben<small id="hAusg">Rechnungen</small></button>
+      <button class="big wide light" data-go="ueb"><span class="ic">⚖️</span><span>Übersicht<br><small id="hUeb">wer schuldet wem</small></span></button>
+    </div>
+    <button class="big wide" data-go="best"><span class="ic">🛒</span><span>Bestellungen<br><small id="hBest">Artikel bestellen</small></span></button>
   </div>
 </section>
 
