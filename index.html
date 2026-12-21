@@ -56,6 +56,16 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
 .e .s{font-size:13px;color:#456}
 .e .p{font-size:12px;color:#8a6100;font-weight:700}
 .hint{font-size:13px;color:#456;margin:6px 0 0}
+select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;background:#fff;color:var(--ink)}
+.sr{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;font-size:15px}
+.sr.tot{font-size:21px;font-weight:700;color:var(--g1);border-top:1px solid #dde6d9;margin-top:4px;padding-top:6px}
+.grp{padding:0;overflow:hidden}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;padding:14px;text-align:left;cursor:pointer;color:var(--ink)}
+.gh .gn{font-weight:700;color:var(--g1);font-size:17px}
+.gh .gs{font-size:12px;color:#456;margin-top:2px}
+.gh .gsum{font-weight:700;font-size:18px;color:var(--g1);white-space:nowrap}
+.gb{padding:0 14px 10px;border-top:1px solid #dde6d9}
+.edit{border:2px solid var(--g2);background:#fff;color:var(--g1);border-radius:10px;padding:5px 10px;font-weight:600;font-size:13px;cursor:pointer;margin-top:6px}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--ink)}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--g2);flex:none}
 #lock{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,45,28,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -91,14 +101,18 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
   <div class="grid">
     <a class="big wide" id="eama" href="https://www.eama.at" target="_blank" rel="noopener"><span class="ic">🌐</span><span>eAMA öffnen</span></a>
     <button class="big" data-go="lohn"><span class="ic">🚜</span>Lohnarbeiten<small>erfassen</small></button>
-    <button class="big" data-go="liste"><span class="ic">📋</span>Einträge<small id="cnt">letzte Einsätze</small></button>
+    <button class="big" data-go="liste"><span class="ic">📋</span>Einträge<small id="cnt">nach Kunde</small></button>
   </div>
 </section>
 
 <section id="v-lohn" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Lohnarbeiten</h2><button class="back" id="reload" aria-label="Aktualisieren">↻</button></div>
+  <div class="top"><button class="back" id="backLohn" aria-label="Zurück">←</button><h2 id="lohnTitle">Lohnarbeiten</h2><button class="back" id="reload" aria-label="Aktualisieren">↻</button></div>
   <div class="card"><h3>Maschine</h3><div class="chips" id="maschinen"></div>
     <div class="inl" id="neuMBox" hidden><input type="text" id="neuMName" placeholder="Name der Maschine" maxlength="80"><input type="text" id="neuMSatz" placeholder="€/h" inputmode="decimal" style="max-width:96px"><button class="ghost" id="neuMOk">OK</button></div>
+  </div>
+  <div class="card"><h3>Anfahrt (Pflichtangabe)</h3><div class="chips" id="anfChips"></div>
+    <div class="inl"><input type="text" id="anfCustom" inputmode="decimal" placeholder="andere Stunden, z. B. 1,25" autocomplete="off"></div>
+    <p class="hint" id="anfInfo"></p>
   </div>
   <div class="card"><h3>Kunde</h3><div class="chips" id="kunden"></div>
     <div class="inl" id="neuBox" hidden><input type="text" id="neuKunde" placeholder="Name des neuen Kunden" maxlength="80"><button class="ghost" id="neuOk">OK</button></div>
@@ -107,14 +121,23 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
     <label for="datum">Datum</label><input type="date" id="datum" style="margin-bottom:10px">
     <div class="row2"><div><label for="beginn">Beginn</label><input type="time" id="beginn" value="08:00"></div><div><label for="ende">Ende</label><input type="time" id="ende" value="12:00"></div></div>
   </div>
-  <div class="card"><div class="sum"><span id="dauer">0,00 h</span><span id="betrag">0,00 €</span></div></div>
+  <div class="card">
+    <div class="sr"><span>Einsatzdauer</span><span id="dauer">0,00 h</span></div>
+    <div class="sr"><span>Maschine</span><span id="mbetrag">0,00 €</span></div>
+    <div class="sr"><span>Anfahrt</span><span id="abetrag">0,00 €</span></div>
+    <div class="sr tot"><span>Gesamt</span><span id="betrag">0,00 €</span></div>
+  </div>
   <button class="save" id="saveBtn">Einsatz speichern</button>
+  <button class="ghost" id="cancelEdit" hidden style="width:100%;margin-top:10px;padding:14px">Abbrechen</button>
   <p class="msg" id="msg" role="status"></p>
 </section>
 
 <section id="v-liste" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Einträge</h2><button class="back" id="reload2" aria-label="Aktualisieren">↻</button></div>
-  <div class="card"><h3>Letzte Einsätze</h3><div id="einListe"></div></div>
+  <div class="card"><label for="jahr">Zeitraum</label><select id="jahr" style="margin-bottom:12px"></select>
+    <div class="sum"><span id="totLabel">Gesamt</span><span id="totSum">0,00 €</span></div>
+    <p class="hint" id="totInfo"></p></div>
+  <div id="gruppen"></div>
 </section>
 
 <section id="v-set" hidden>
@@ -156,10 +179,11 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
   function deDate(s) { return String(s).split('-').reverse().join('.'); }
 
   var cfg = rd(LS.cfg, { url: '', code: '', eama: 'https://www.eama.at' });
-  var cache = rd(LS.cache, { maschinen: [], kunden: [], lohn: [] });
+  var cache = rd(LS.cache, { maschinen: [], kunden: [], lohn: [], anfSatz: 40 });
   var queue = rd(LS.queue, []);
   var secret = '', hiddenAt = 0;
-  var lastErr = '', syncing = false, selM = null, selK = null;
+  var lastErr = '', syncing = false, selM = null, selK = null, selA = null;
+  var editId = null, editOrig = null, launchEdit = false, selJahr = null, openK = {};
 
   function getCode() { return cfg.ask ? secret : (cfg.code || ''); }
   function configured() { return URL_OK.test(cfg.url || '') && !!getCode(); }
@@ -186,26 +210,34 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
       .catch(function (e) { clearTimeout(t); throw e; });
   }
 
+  function norm(e) {
+    e.anfStd = Number(e.anfStd) || 0; e.anfahrt = Number(e.anfahrt) || 0;
+    e.gesamt = (e.gesamt != null) ? Number(e.gesamt) : Math.round(((Number(e.betrag) || 0) + e.anfahrt) * 100) / 100;
+    return e;
+  }
+
   function sync() {
     if (syncing) return Promise.resolve();
     if (!configured()) { setStatus(); return Promise.resolve(); }
     syncing = true; lastErr = ''; setStatus();
+    function drop(q) { var i = queue.indexOf(q); if (i >= 0) queue.splice(i, 1); wr(LS.queue, queue); }
     function next() {
       if (!queue.length) return Promise.resolve();
       var q = queue[0];
       var body = q.type === 'kunde' ? { action: 'kunde', name: q.name }
         : q.type === 'maschine' ? { action: 'maschine', name: q.name, satz: q.satz }
+        : q.type === 'aendern' ? { action: 'lohnaendern', eintrag: q.eintrag }
         : { action: 'lohnarbeit', eintrag: q.eintrag };
-      return post(body).then(function () { queue.shift(); wr(LS.queue, queue); return next(); },
+      return post(body).then(function () { drop(q); return next(); },
         function (e) {
-          if (e.final) { queue.shift(); wr(LS.queue, queue); lastErr = 'Ein Eintrag wurde abgelehnt: ' + e.message; return next(); }
+          if (e.final) { drop(q); lastErr = 'Ein Eintrag wurde abgelehnt: ' + e.message; return next(); }
           throw e;
         });
     }
     var rej = '';
     return next().then(function () { rej = lastErr; return post({ action: 'daten' }); })
       .then(function (j) {
-        cache = { maschinen: j.maschinen || [], kunden: j.kunden || [], lohn: j.lohn || [] };
+        cache = { maschinen: j.maschinen || [], kunden: j.kunden || [], lohn: (j.lohn || []).map(norm), anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40 };
         wr(LS.cache, cache); lastErr = rej;
       })
       .catch(function (e) { lastErr = (e && e.name === 'AbortError') ? 'Keine Verbindung' : (e && e.message === 'Failed to fetch') ? 'Keine Verbindung' : ((e && e.message) || 'Fehler'); })
@@ -226,18 +258,29 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
   function go(v) {
     views.forEach(function (x) { $('v-' + x).hidden = (x !== v); });
     if (v === 'set') { $('cfgUrl').value = cfg.url || ''; $('cfgCode').value = getCode(); $('cfgAsk').checked = (cfg.ask === undefined) ? true : !!cfg.ask; $('cfgEama').value = cfg.eama || ''; $('cfgMsg').textContent = ''; }
+    if (v === 'lohn') { if (!launchEdit && editId) clearForm(); launchEdit = false; lohnMode(); }
     renderAll(); window.scrollTo(0, 0);
     if (v === 'lohn' || v === 'liste') sync();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
 
   /* ---------- Lohnarbeiten ---------- */
+  var ANF = [0, 0.5, 1, 1.5, 2, 3];
+  function anfSatz() { return (typeof cache.anfSatz === 'number' && cache.anfSatz >= 0) ? cache.anfSatz : 40; }
+  function machineObj(n) {
+    if (editOrig && editOrig.maschine === n) return { name: n, satz: editOrig.satz };
+    for (var i = 0; i < cache.maschinen.length; i++) if (cache.maschinen[i].name === n) return cache.maschinen[i];
+    return null;
+  }
   function renderChips() {
     var cm = $('maschinen'); cm.textContent = '';
-    if (!cache.maschinen.length) cm.appendChild(el('p', 'hint', 'Noch keine Maschinen. Trage sie in der Tabelle im Blatt „Maschinen“ ein und tippe oben auf ↻.'));
-    cache.maschinen.forEach(function (m, i) {
+    var ms = cache.maschinen.slice();
+    if (editOrig && !ms.some(function (m) { return m.name === editOrig.maschine; })) ms.unshift({ name: editOrig.maschine, satz: editOrig.satz });
+    if (!ms.length) cm.appendChild(el('p', 'hint', 'Noch keine Maschinen. Trage sie in der Tabelle im Blatt „Maschinen“ ein und tippe oben auf ↻.'));
+    ms.forEach(function (m) {
+      var sz = (editOrig && editOrig.maschine === m.name) ? editOrig.satz : m.satz;
       var b = el('button', 'chip' + (selM === m.name ? ' on' : ''), m.name); b.type = 'button';
-      b.appendChild(el('small', null, fmt(m.satz, 2) + ' €/h'));
+      b.appendChild(el('small', null, fmt(sz, 2) + ' €/h'));
       b.onclick = function () { selM = m.name; renderChips(); calc(); };
       cm.appendChild(b);
     });
@@ -245,7 +288,9 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
     nm.onclick = function () { $('neuMBox').hidden = false; $('neuMName').focus(); };
     cm.appendChild(nm);
     var ck = $('kunden'); ck.textContent = '';
-    cache.kunden.forEach(function (k, i) {
+    var ks = cache.kunden.slice();
+    if (editOrig && ks.indexOf(editOrig.kunde) < 0) ks.unshift(editOrig.kunde);
+    ks.forEach(function (k) {
       var b = el('button', 'chip' + (selK === k ? ' on' : ''), k); b.type = 'button';
       b.onclick = function () { selK = k; renderChips(); };
       ck.appendChild(b);
@@ -253,18 +298,57 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
     var nb = el('button', 'chip', '＋ Neukunde'); nb.type = 'button';
     nb.onclick = function () { $('neuBox').hidden = false; $('neuKunde').focus(); };
     ck.appendChild(nb);
+    renderAnf();
   }
-  function findM(n) { for (var i = 0; i < cache.maschinen.length; i++) if (cache.maschinen[i].name === n) return cache.maschinen[i]; return null; }
+  function renderAnf() {
+    var c = $('anfChips'); c.textContent = '';
+    ANF.forEach(function (v) {
+      var b = el('button', 'chip' + (selA === v ? ' on' : ''), v === 0 ? 'Keine Anfahrt' : fmt(v, v % 1 ? 1 : 0) + ' h'); b.type = 'button';
+      b.onclick = function () { selA = v; $('anfCustom').value = ''; renderAnf(); calc(); };
+      c.appendChild(b);
+    });
+  }
+  $('anfCustom').addEventListener('input', function () {
+    var t = this.value.trim().replace(',', '.');
+    if (t === '') { selA = null; }
+    else { var v = parseFloat(t); selA = (v >= 0 && v <= 24) ? v : null; }
+    renderAnf(); calc();
+  });
   function mins() {
     var a = $('beginn').value, b = $('ende').value; if (!a || !b) return 0;
     var x = a.split(':'), y = b.split(':'); var d = (+y[0] * 60 + +y[1]) - (+x[0] * 60 + +x[1]); if (d < 0) d += 1440; return d;
   }
+  function r2(n) { return Math.round(n * 100) / 100; }
   function calc() {
-    var h = mins() / 60; $('dauer').textContent = fmt(h, 2) + ' h';
-    var cm = findM(selM), r = cm ? cm.satz : 0;
-    $('betrag').textContent = fmt(h * r, 2) + ' €';
+    var h = r2(mins() / 60), m = machineObj(selM), r = m ? m.satz : 0;
+    var mb = r2(h * r), ab = selA != null ? r2(selA * anfSatz()) : 0;
+    $('dauer').textContent = fmt(h, 2) + ' h'; $('mbetrag').textContent = fmt(mb, 2) + ' €';
+    $('abetrag').textContent = fmt(ab, 2) + ' €'; $('betrag').textContent = fmt(r2(mb + ab), 2) + ' €';
+    $('anfInfo').textContent = selA == null ? 'Bitte Anfahrt wählen (auch „Keine Anfahrt“).' : 'Anfahrt: ' + fmt(selA, 2) + ' h × ' + fmt(anfSatz(), 2) + ' €/h';
   }
   $('beginn').addEventListener('input', calc); $('ende').addEventListener('input', calc);
+
+  function clearForm() {
+    selM = null; selK = null; selA = null; editId = null; editOrig = null;
+    $('anfCustom').value = ''; $('beginn').value = '08:00'; $('ende').value = '12:00'; $('datum').value = today();
+    $('neuBox').hidden = true; $('neuMBox').hidden = true; $('msg').textContent = '';
+  }
+  function lohnMode() {
+    var ed = !!editId;
+    $('lohnTitle').textContent = ed ? 'Einsatz ändern' : 'Lohnarbeiten';
+    $('saveBtn').textContent = ed ? 'Änderung speichern' : 'Einsatz speichern';
+    $('cancelEdit').hidden = !ed;
+  }
+  $('backLohn').onclick = function () { if (editId) { clearForm(); go('liste'); } else go('home'); };
+  $('cancelEdit').onclick = function () { clearForm(); go('liste'); };
+  function fixT(t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? pad(+m[1]) + ':' + m[2] : ''; }
+  function openEdit(e) {
+    editOrig = JSON.parse(JSON.stringify(e)); delete editOrig.pending; editId = e.id;
+    selM = e.maschine; selK = e.kunde; selA = Number(e.anfStd) || 0;
+    $('datum').value = e.datum; $('beginn').value = fixT(e.beginn) || '08:00'; $('ende').value = fixT(e.ende) || '12:00';
+    $('anfCustom').value = ANF.indexOf(selA) >= 0 ? '' : String(selA).replace('.', ',');
+    $('msg').textContent = ''; launchEdit = true; go('lohn');
+  }
 
   $('neuOk').onclick = function () {
     var v = $('neuKunde').value.trim(); if (!v) return;
@@ -291,15 +375,34 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
 
   function showMsg(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad'); }
 
+  function buildEintrag(id) {
+    var h = r2(mins() / 60), m = machineObj(selM), betrag = r2(h * m.satz);
+    var anf = (editOrig && Number(editOrig.anfStd) === selA) ? Number(editOrig.anfahrt) : r2(selA * anfSatz());
+    return { id: id, datum: $('datum').value, maschine: m.name, kunde: selK, beginn: $('beginn').value, ende: $('ende').value,
+      satz: m.satz, stunden: h, betrag: betrag, anfStd: selA, anfahrt: anf, gesamt: r2(betrag + anf) };
+  }
+  function applyEdit(e) {
+    for (var i = 0; i < queue.length; i++) {
+      if (queue[i].type === 'lohn' && queue[i].eintrag.id === e.id) { queue[i].eintrag = e; return; }
+    }
+    for (var j = queue.length - 1; j >= 0; j--) { if (queue[j].type === 'aendern' && queue[j].eintrag.id === e.id) queue.splice(j, 1); }
+    queue.push({ type: 'aendern', eintrag: e });
+    cache.lohn = cache.lohn.map(function (x) { return x.id === e.id ? norm(Object.assign({}, e)) : x; });
+    wr(LS.cache, cache);
+  }
+
   $('saveBtn').onclick = function () {
-    if (selM == null || selK == null || !$('datum').value || mins() === 0) { showMsg('msg', 'Bitte Maschine, Kunde, Datum und Zeit angeben.', false); return; }
-    var m = findM(selM), h = mins() / 60;
-    if (!m || cache.kunden.indexOf(selK) < 0) { showMsg('msg', 'Auswahl nicht mehr vorhanden, bitte neu wählen.', false); selM = null; selK = null; renderChips(); calc(); return; }
-    var eintrag = { id: uid(), datum: $('datum').value, maschine: m.name, kunde: selK, beginn: $('beginn').value, ende: $('ende').value,
-      satz: m.satz, stunden: Math.round(h * 100) / 100, betrag: Math.round(h * m.satz * 100) / 100 };
-    queue.push({ type: 'lohn', eintrag: eintrag });
-    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('msg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
-    selM = null; selK = null; renderChips(); calc(); setStatus();
+    if (selM == null || selK == null || selA == null || !$('datum').value || mins() === 0) { showMsg('msg', 'Bitte Maschine, Anfahrt, Kunde, Datum und Zeit angeben.', false); return; }
+    if (!machineObj(selM) || (cache.kunden.indexOf(selK) < 0 && !(editOrig && editOrig.kunde === selK))) {
+      showMsg('msg', 'Auswahl nicht mehr vorhanden, bitte neu wählen.', false); selM = null; selK = null; renderChips(); calc(); return;
+    }
+    var wasEdit = !!editId;
+    if (wasEdit && syncing) { showMsg('msg', 'Es wird gerade synchronisiert, bitte kurz warten und nochmals speichern.', false); return; }
+    var eintrag = buildEintrag(editId || uid());
+    if (wasEdit) applyEdit(eintrag); else queue.push({ type: 'lohn', eintrag: eintrag });
+    if (!wr(LS.queue, queue)) { if (!wasEdit) queue.pop(); showMsg('msg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    if (wasEdit) { clearForm(); go('liste'); return; }
+    selM = null; selK = null; selA = null; $('anfCustom').value = ''; renderChips(); calc(); setStatus();
     showMsg('msg', configured() ? '✓ Gespeichert, wird gesendet …' : '✓ Gespeichert (noch nicht verbunden)', true);
     sync().then(function () {
       if (!queue.length) showMsg('msg', '✓ Gesendet und gespeichert', true);
@@ -310,25 +413,65 @@ input[type=date],input[type=time],input[type=text],input[type=password],input[ty
   $('reload').onclick = function () { sync(); }; $('reload2').onclick = function () { sync(); };
 
   /* ---------- Einträge ---------- */
-  function renderListe() {
-    var c = $('einListe'); c.textContent = '';
-    var any = false;
-    queue.forEach(function (q) {
-      if (q.type !== 'lohn') return; any = true; var e = q.eintrag;
-      c.appendChild(row(e, true));
-    });
-    cache.lohn.forEach(function (e) { any = true; c.appendChild(row(e, false)); });
-    if (!any) c.appendChild(el('p', 'hint', 'Noch keine Einsätze.'));
-    var n = queue.filter(function (q) { return q.type === 'lohn'; }).length;
-    $('cnt').textContent = n ? n + ' ausstehend' : 'letzte Einsätze';
+  function allLohn() {
+    var chg = {}, out = [];
+    queue.forEach(function (q) { if (q.type === 'aendern') chg[q.eintrag.id] = 1; });
+    queue.forEach(function (q) { if (q.type === 'lohn') out.push(Object.assign({ pending: true }, norm(Object.assign({}, q.eintrag)))); });
+    cache.lohn.forEach(function (e) { out.push(Object.assign({}, norm(e), { pending: !!chg[e.id] })); });
+    return out;
   }
-  function row(e, pending) {
+  function renderListe() {
+    var all = allLohn(), years = {};
+    all.forEach(function (e) { years[String(e.datum).slice(0, 4)] = 1; });
+    var ys = Object.keys(years).sort().reverse(), cy = String(new Date().getFullYear());
+    if (selJahr === null) selJahr = years[cy] ? cy : 'alle';
+    if (selJahr !== 'alle' && !years[selJahr]) selJahr = 'alle';
+    var sel = $('jahr'); sel.textContent = '';
+    var o = el('option', null, 'Alle Jahre'); o.value = 'alle'; sel.appendChild(o);
+    ys.forEach(function (y) { var op = el('option', null, y); op.value = y; sel.appendChild(op); });
+    sel.value = selJahr;
+    var list = all.filter(function (e) { return selJahr === 'alle' || String(e.datum).slice(0, 4) === selJahr; });
+    var groups = {}, total = 0;
+    list.forEach(function (e) {
+      var g = groups[e.kunde] || (groups[e.kunde] = { name: e.kunde, sum: 0, msum: 0, asum: 0, items: [] });
+      g.sum += e.gesamt; g.msum += e.betrag; g.asum += e.anfahrt; g.items.push(e); total += e.gesamt;
+    });
+    var names = Object.keys(groups).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+    $('totLabel').textContent = 'Gesamt ' + (selJahr === 'alle' ? 'alle Jahre' : selJahr);
+    $('totSum').textContent = fmt(r2(total), 2) + ' €';
+    $('totInfo').textContent = list.length + (list.length === 1 ? ' Einsatz' : ' Einsätze') + ' bei ' + names.length + (names.length === 1 ? ' Kunde' : ' Kunden');
+    var c = $('gruppen'); c.textContent = '';
+    if (!list.length) { var em = el('div', 'card'); em.appendChild(el('p', 'hint', 'Noch keine Einsätze.')); c.appendChild(em); }
+    names.forEach(function (n) {
+      var g = groups[n], open = !!openK[n], card = el('div', 'card grp');
+      var h = el('button', 'gh'); h.type = 'button';
+      var l = el('div'); l.appendChild(el('div', 'gn', g.name));
+      l.appendChild(el('div', 'gs', g.items.length + (g.items.length === 1 ? ' Einsatz' : ' Einsätze') + (open ? ' · ▲ zuklappen' : ' · ▼ anzeigen')));
+      h.appendChild(l); h.appendChild(el('div', 'gsum', fmt(r2(g.sum), 2) + ' €'));
+      h.onclick = function () { openK[n] = !openK[n]; renderListe(); };
+      card.appendChild(h);
+      if (open) {
+        var body = el('div', 'gb');
+        g.items.sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
+        g.items.forEach(function (e) { body.appendChild(row(e)); });
+        var sm = el('div', 'sr'); sm.appendChild(el('span', null, 'Maschinen ' + fmt(r2(g.msum), 2) + ' € · Anfahrt ' + fmt(r2(g.asum), 2) + ' €')); body.appendChild(sm);
+        card.appendChild(body);
+      }
+      c.appendChild(card);
+    });
+    var n = queue.filter(function (q) { return q.type === 'lohn' || q.type === 'aendern'; }).length;
+    $('cnt').textContent = n ? n + ' ausstehend' : 'nach Kunde';
+  }
+  $('jahr').addEventListener('change', function () { selJahr = this.value; renderListe(); });
+  function row(e) {
     var r = el('div', 'e'); var a = el('div');
-    a.appendChild(el('b', null, e.maschine + ' · ' + e.kunde));
-    a.appendChild(el('div', 's', deDate(e.datum) + ', ' + e.beginn + '–' + e.ende + ' (' + fmt(e.stunden, 2) + ' h)'));
+    a.appendChild(el('b', null, e.maschine + ' · ' + deDate(e.datum)));
+    a.appendChild(el('div', 's', e.beginn + '–' + e.ende + ' (' + fmt(e.stunden, 2) + ' h) × ' + fmt(e.satz, 2) + ' €/h = ' + fmt(e.betrag, 2) + ' €'));
+    a.appendChild(el('div', 's', (e.anfStd > 0 || e.anfahrt > 0) ? 'Anfahrt ' + fmt(e.anfStd, 2) + ' h = ' + fmt(e.anfahrt, 2) + ' €' : 'Keine Anfahrt'));
     r.appendChild(a);
-    var b = el('div'); b.appendChild(el('b', null, fmt(e.betrag, 2) + ' €'));
-    if (pending) b.appendChild(el('div', 'p', 'ausstehend'));
+    var b = el('div'); b.style.textAlign = 'right'; b.appendChild(el('b', null, fmt(e.gesamt, 2) + ' €'));
+    if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
+    var ed = el('button', 'edit', '✎ Ändern'); ed.type = 'button'; ed.onclick = function () { openEdit(e); }; b.appendChild(ed);
     r.appendChild(b); return r;
   }
 
