@@ -205,6 +205,22 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div id="uGruppen"></div>
 </section>
 
+<!-- ABRECHNUNG / BELEG -->
+<section id="v-beleg" hidden>
+  <div class="top"><button class="back" data-go="ueb" aria-label="Zurück">←</button><h2>Abrechnung</h2></div>
+  <div class="card"><h3>Kunde</h3><div class="chips" id="bKunden"></div></div>
+  <div class="card"><h3>Zeitraum</h3>
+    <label for="bVon">von</label><input type="date" id="bVon" style="margin-bottom:10px">
+    <label for="bBis">bis</label><input type="date" id="bBis">
+    <div class="inl"><button class="ghost" id="bMonat">Dieser Monat</button><button class="ghost" id="bAlles">Alles</button></div>
+  </div>
+  <div class="card"><h3>Welche Leistungen</h3><div class="chips" id="bStatus"></div></div>
+  <div class="card"><h3>Vorschau</h3><pre id="bText" style="white-space:pre-wrap;word-break:break-word;margin:0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace"></pre></div>
+  <button class="save" id="bShare">📤 Als PDF teilen (WhatsApp)</button>
+  <div class="inl"><button class="ghost" id="bCopy" style="flex:1;padding:14px">Text kopieren</button><button class="ghost" id="bTextShare" style="flex:1;padding:14px">Text teilen</button></div>
+  <p class="msg" id="bMsg" role="status"></p>
+</section>
+
 <!-- EINSTELLUNGEN -->
 <section id="v-set" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Einstellungen</h2></div>
@@ -394,7 +410,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'einn', 'ausg', 'lohn', 'liste', 'aform', 'aliste', 'ueb', 'set'];
+  var views = ['home', 'einn', 'ausg', 'lohn', 'liste', 'aform', 'aliste', 'ueb', 'beleg', 'set'];
   function go(v) {
     views.forEach(function (x) { $('v-' + x).hidden = (x !== v); });
     if (v === 'set') { $('cfgUrl').value = cfg.url || ''; $('cfgCode').value = getCode(); $('cfgAsk').checked = (cfg.ask === undefined) ? true : !!cfg.ask; $('cfgEama').value = cfg.eama || ''; $('cfgMsg').textContent = ''; }
@@ -732,6 +748,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       card.appendChild(h);
       if (open) {
         var body = el('div', 'gb');
+        body.appendChild(btns([['📄 Abrechnung / Beleg', function () { belegName = x.n; go('beleg'); }]]));
         if (x.L.length) { body.appendChild(el('h4', null, 'Einnahmen (offen)')); x.L.sort(byDate).forEach(function (e) { body.appendChild(rowLohn(e)); }); }
         if (x.A.length) { body.appendChild(el('h4', null, 'Ausgaben (offen)')); x.A.sort(byDate).forEach(function (e) { body.appendChild(rowAusg(e)); }); }
         card.appendChild(body);
@@ -750,6 +767,152 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     $('hListe').textContent = nl ? nl + ' offen' : 'nichts offen';
     $('hAListe').textContent = na ? na + ' offen' : 'nichts offen';
   }
+
+
+  /* ============ Abrechnung / Beleg (Text + PDF) ============ */
+  var belegName = null, belegStatus = 'offen';
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function belegData() {
+    var von = $('bVon').value, bis = $('bBis').value;
+    var list = allLohn().filter(function (e) {
+      if (e.kunde !== belegName) return false;
+      if (von && e.datum < von) return false;
+      if (bis && e.datum > bis) return false;
+      if (belegStatus === 'offen' && e.bezahlt) return false;
+      if (belegStatus === 'bezahlt' && !e.bezahlt) return false;
+      return true;
+    });
+    list.sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
+    var off = 0, bez = 0; list.forEach(function (e) { if (e.bezahlt) bez += e.gesamt; else off += e.gesamt; });
+    return { list: list, von: von, bis: bis, off: r2(off), bez: r2(bez), tot: r2(off + bez) };
+  }
+  function zeitraumText(b) {
+    return b.von || b.bis ? (b.von ? deDate(b.von) : 'Beginn') + ' – ' + (b.bis ? deDate(b.bis) : 'heute') : 'alle Zeiträume';
+  }
+  function zeile(e) {
+    return deDate(e.datum) + '  ' + e.maschine + ', ' + fmt(e.stunden, 2) + ' h' + (e.anfStd > 0 ? ', Anfahrt ' + fmt(e.anfStd, 2) + ' h' : '') + (belegStatus === 'beide' ? (e.bezahlt ? ' (bezahlt)' : ' (offen)') : '') + ': ' + fmt(e.gesamt, 2) + ' €';
+  }
+  function belegText() {
+    var b = belegData(), t = ['Burahof Zimmermann', 'Abrechnung für ' + belegName, 'Zeitraum: ' + zeitraumText(b), ''];
+    if (!b.list.length) t.push('Keine Leistungen im Zeitraum.');
+    b.list.forEach(function (e) { t.push(zeile(e)); });
+    t.push('');
+    if (belegStatus === 'beide') { t.push('Davon bezahlt: ' + fmt(b.bez, 2) + ' €'); t.push('Davon offen: ' + fmt(b.off, 2) + ' €'); }
+    t.push((belegStatus === 'offen' ? 'Offen gesamt: ' : belegStatus === 'bezahlt' ? 'Bezahlt gesamt: ' : 'Gesamt: ') + fmt(b.tot, 2) + ' €');
+    return t.join('\n');
+  }
+  function renderBeleg() {
+    if ($('v-beleg').hidden) return;
+    var names = {}; allLohn().forEach(function (e) { names[e.kunde] = 1; });
+    var ns = Object.keys(names).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+    if (belegName && !names[belegName]) ns.unshift(belegName);
+    var c = $('bKunden'); c.textContent = '';
+    ns.forEach(function (n) { chip(c, n, belegName === n, function () { belegName = n; renderBeleg(); }); });
+    var cs = $('bStatus'); cs.textContent = '';
+    [['offen', 'Offene'], ['bezahlt', 'Bezahlte'], ['beide', 'Beide']].forEach(function (p) { chip(cs, p[1], belegStatus === p[0], function () { belegStatus = p[0]; renderBeleg(); }); });
+    $('bText').textContent = belegName ? belegText() : 'Bitte einen Kunden wählen.';
+  }
+  ['bVon', 'bBis'].forEach(function (i) { $(i).addEventListener('input', renderBeleg); });
+  $('bMonat').onclick = function () { var n = new Date(); $('bVon').value = ymd(new Date(n.getFullYear(), n.getMonth(), 1)); $('bBis').value = ymd(new Date(n.getFullYear(), n.getMonth() + 1, 0)); renderBeleg(); };
+  $('bAlles').onclick = function () { $('bVon').value = ''; $('bBis').value = ''; renderBeleg(); };
+  $('bCopy').onclick = function () {
+    if (!belegName) { showMsg('bMsg', 'Bitte einen Kunden wählen.', false); return; }
+    var t = belegText();
+    function fb() {
+      var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+      var okc = false; try { okc = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); showMsg('bMsg', okc ? '✓ Text kopiert' : 'Kopieren nicht möglich, bitte „Text teilen“ nutzen.', okc);
+    }
+    try { navigator.clipboard.writeText(t).then(function () { showMsg('bMsg', '✓ Text kopiert', true); }, fb); } catch (e) { fb(); }
+  };
+  $('bTextShare').onclick = function () {
+    if (!belegName) { showMsg('bMsg', 'Bitte einen Kunden wählen.', false); return; }
+    if (navigator.share) navigator.share({ text: belegText() }).catch(function () {});
+    else showMsg('bMsg', 'Teilen wird hier nicht unterstützt, bitte „Text kopieren“.', false);
+  };
+
+  // PDF: jede Seite wird als Bild gezeichnet und in eine PDF-Datei verpackt (keine Schriftprobleme, keine Fremdbibliothek)
+  function buildPdf(jpegs, W, H) {
+    var enc = new TextEncoder(), parts = [], offs = [], pos = 0;
+    function add(x) { var u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); pos += u.length; }
+    function obj(n, body) { offs[n] = pos; add(n + ' 0 obj\n'); body(); add('\nendobj\n'); }
+    var n = jpegs.length, kids = [];
+    for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    add('%PDF-1.4\n');
+    obj(1, function () { add('<< /Type /Catalog /Pages 2 0 R >>'); });
+    obj(2, function () { add('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>'); });
+    for (var p = 0; p < n; p++) {
+      var pg = 3 + p * 3, ct = pg + 1, im = pg + 2, name = 'Im' + p;
+      obj(pg, function () { add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /' + name + ' ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>'); });
+      obj(ct, function () { var c = 'q 595 0 0 842 0 0 cm /' + name + ' Do Q'; add('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream'); });
+      obj(im, function () {
+        add('<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegs[p].length + ' >>\nstream\n');
+        add(jpegs[p]); add('\nendstream');
+      });
+    }
+    var xr = pos, total = 3 + n * 3;
+    add('xref\n0 ' + total + '\n0000000000 65535 f \n');
+    for (var k = 1; k < total; k++) add(('0000000000' + offs[k]).slice(-10) + ' 00000 n \n');
+    add('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+    var out = new Uint8Array(pos), o = 0; parts.forEach(function (u) { out.set(u, o); o += u.length; });
+    return out;
+  }
+  function b64bytes(url) { var b = atob(url.split(',')[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function belegPages() {
+    var b = belegData(), W = 1240, H = 1754, M = 100, RH = 46, perPage = 28, pages = [], idx = 0;
+    var showSt = belegStatus === 'beide';
+    do {
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#1d2a1f'; g.textBaseline = 'alphabetic';
+      var y = M + 20;
+      g.font = 'bold 54px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText('Burahof Zimmermann', M, y); y += 62;
+      g.font = '34px Arial, Helvetica, sans-serif'; g.fillStyle = '#1d2a1f';
+      g.fillText('Abrechnung für ' + belegName, M, y); y += 46;
+      g.fillStyle = '#456'; g.font = '28px Arial, Helvetica, sans-serif';
+      g.fillText('Zeitraum: ' + zeitraumText(b) + '   ·   erstellt am ' + deDate(today()), M, y); y += 40;
+      g.fillStyle = '#1f4d2b'; g.fillRect(M, y, W - 2 * M, 3); y += 44;
+      g.fillStyle = '#456'; g.font = 'bold 24px Arial, Helvetica, sans-serif';
+      g.fillText('DATUM', M, y); g.fillText('LEISTUNG', M + 190, y); g.textAlign = 'right'; g.fillText('BETRAG', W - M, y); g.textAlign = 'left'; y += 14;
+      var chunk = b.list.slice(idx, idx + perPage);
+      g.font = '28px Arial, Helvetica, sans-serif';
+      chunk.forEach(function (e) {
+        y += RH; g.fillStyle = '#1d2a1f';
+        g.fillText(deDate(e.datum), M, y);
+        var txt = e.maschine + ', ' + fmt(e.stunden, 2) + ' h' + (e.anfStd > 0 ? ' + Anfahrt ' + fmt(e.anfStd, 2) + ' h' : '') + (showSt ? (e.bezahlt ? ' (bezahlt)' : ' (offen)') : '');
+        while (g.measureText(txt).width > W - 2 * M - 190 - 190 && txt.length > 4) txt = txt.slice(0, -2);
+        g.fillText(txt, M + 190, y);
+        g.textAlign = 'right'; g.fillText(fmt(e.gesamt, 2) + ' €', W - M, y); g.textAlign = 'left';
+        g.fillStyle = '#dde6d9'; g.fillRect(M, y + 14, W - 2 * M, 1);
+      });
+      if (!b.list.length) { y += RH; g.fillStyle = '#456'; g.fillText('Keine Leistungen im Zeitraum.', M, y); }
+      idx += perPage;
+      var last = idx >= b.list.length;
+      if (last) {
+        y += 70; g.fillStyle = '#1d2a1f'; g.font = '30px Arial, Helvetica, sans-serif'; g.textAlign = 'right';
+        if (showSt) { g.fillText('Davon bezahlt: ' + fmt(b.bez, 2) + ' €', W - M, y); y += 44; g.fillText('Davon offen: ' + fmt(b.off, 2) + ' €', W - M, y); y += 54; }
+        g.font = 'bold 40px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b';
+        g.fillText((belegStatus === 'offen' ? 'Offen gesamt: ' : belegStatus === 'bezahlt' ? 'Bezahlt gesamt: ' : 'Gesamt: ') + fmt(b.tot, 2) + ' €', W - M, y);
+        g.textAlign = 'left';
+      }
+      g.fillStyle = '#456'; g.font = '22px Arial, Helvetica, sans-serif'; g.fillText('Seite ' + (pages.length + 1), M, H - 60);
+      pages.push(cv.toDataURL('image/jpeg', 0.92));
+    } while (idx < b.list.length);
+    return { pages: pages, W: W, H: H };
+  }
+  $('bShare').onclick = function () {
+    if (!belegName) { showMsg('bMsg', 'Bitte einen Kunden wählen.', false); return; }
+    var r;
+    try { r = belegPages(); } catch (e) { showMsg('bMsg', 'PDF konnte nicht erstellt werden.', false); return; }
+    var pdf = buildPdf(r.pages.map(b64bytes), r.W, r.H);
+    var fname = 'Abrechnung ' + belegName.replace(/[^\w äöüÄÖÜß.-]/g, '') + ' ' + today() + '.pdf';
+    var file = new File([pdf], fname, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: fname }).then(function () { showMsg('bMsg', '✓ Geteilt', true); }, function (e) { if (e && e.name !== 'AbortError') showMsg('bMsg', 'Teilen nicht möglich: ' + e.message, false); });
+    } else {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showMsg('bMsg', 'PDF wurde gespeichert (Downloads). Teilen wird hier nicht unterstützt.', true);
+    }
+  };
 
   /* ============ Einstellungen ============ */
   $('cfgSave').onclick = function () {
@@ -808,7 +971,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('lockCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
 
   /* ============ Start ============ */
-  function renderAll() { renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderUeb(); calc(); hints(); }
+  function renderAll() { renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
   function boot() {
     $('datum').value = today(); $('aDatum').value = today(); applyCfg(); applyBg();
