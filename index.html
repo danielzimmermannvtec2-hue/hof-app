@@ -121,6 +121,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       <button class="big wide light" data-go="ueb"><span class="ic">⚖️</span><span>Übersicht<br><small id="hUeb">wer schuldet wem</small></span></button>
     </div>
     <button class="big wide" data-go="best"><span class="ic">🛒</span><span>Bestellungen<br><small id="hBest">Artikel bestellen</small></span></button>
+    <button class="big wide" data-go="kasse"><span class="ic">💰</span><span>Kasse<br><small id="hKasse">Ein- und Auszahlungen</small></span></button>
+    <button class="big wide" data-go="wart"><span class="ic">🔧</span><span>Wartung / Reparatur<br><small id="hWart">Anlagen und Termine</small></span></button>
   </div>
 </section>
 
@@ -224,33 +226,138 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div id="lGruppen"></div>
 </section>
 
-<!-- BESTELLUNGEN: Untermenü -->
+<!-- BESTELLUNGEN: Kategorien -->
 <section id="v-best" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Bestellungen</h2></div>
   <div class="grid" style="margin-top:0">
+    <button class="big" data-go="bkat:Stall"><span class="ic">🐄</span>Stall<small id="hk-Stall">offen</small></button>
+    <button class="big" data-go="bkat:Garage"><span class="ic">🚗</span>Garage<small id="hk-Garage">offen</small></button>
+    <button class="big" data-go="bkat:Maschinen"><span class="ic">🚜</span>Maschinen<small id="hk-Maschinen">offen</small></button>
+    <button class="big" data-go="bkat:Haushalt"><span class="ic">🏠</span>Haushalt<small id="hk-Haushalt">offen</small></button>
+    <button class="big" data-go="bkat:Sonstiges"><span class="ic">📦</span>Sonstiges<small id="hk-Sonstiges">offen</small></button>
+    <button class="big wide" data-go="termin"><span class="ic">⏰</span><span>Bestelltermin<br><small id="hTermin">Erinnerung festlegen</small></span></button>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Alle offenen Bestellungen senden</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="oAllShare" style="flex:1;padding:14px">📤 WhatsApp / Teilen</button><button class="ghost" id="oAllMail" style="flex:1;padding:14px">✉ E-Mail</button></div>
+    <p class="msg" id="oAllMsg" role="status"></p></div>
+</section>
+
+<!-- BESTELLUNGEN: eine Kategorie -->
+<section id="v-bkat" hidden>
+  <div class="top"><button class="back" data-go="best" aria-label="Zurück">←</button><h2 id="bkatTitle">Bestellungen</h2></div>
+  <div class="grid" style="margin-top:0">
     <button class="big" data-go="bform"><span class="ic">🛒</span>Bestellung<small>Artikel auswählen</small></button>
-    <button class="big" data-go="bliste"><span class="ic">📋</span>Offene Bestellungen<small id="hBListe">offen</small></button>
+    <button class="big" data-go="bliste"><span class="ic">📋</span>Übersicht<small id="hBListe">offen</small></button>
   </div>
 </section>
 
 <!-- BESTELLUNG ERFASSEN -->
 <section id="v-bform" hidden>
-  <div class="top"><button class="back" data-go="best" aria-label="Zurück">←</button><h2>Bestellung</h2><button class="back" id="reloadO" aria-label="Aktualisieren">↻</button></div>
+  <div class="top"><button class="back" data-go="bkat" aria-label="Zurück">←</button><h2 id="bformTitle">Bestellung</h2><button class="back" id="reloadO" aria-label="Aktualisieren">↻</button></div>
   <div class="card"><h3>Artikel (mehrere möglich)</h3><div class="chips" id="oArtikel"></div>
     <div class="inl" id="oNeuBox" hidden><input type="text" id="oNeuName" placeholder="Neuer Artikel" maxlength="80"><button class="ghost" id="oNeuOk">OK</button></div>
   </div>
   <div class="card" id="oSelCard" hidden><h3>Ausgewählt</h3><div id="oSel"></div></div>
-  <div class="card"><h3>Datum</h3><input type="date" id="oDatum"></div>
+  <p class="hint" style="margin:0 0 10px">Das heutige Datum wird automatisch als Anlagedatum gespeichert.</p>
   <button class="save" id="oSave">Bestellung speichern</button>
   <p class="msg" id="oMsg" role="status"></p>
 </section>
 
-<!-- OFFENE BESTELLUNGEN -->
+<!-- BESTELLUNGEN: Übersicht (offen, als bestellt kennzeichnen) -->
 <section id="v-bliste" hidden>
-  <div class="top"><button class="back" data-go="best" aria-label="Zurück">←</button><h2>Offene Bestellungen</h2><button class="back" id="reloadO2" aria-label="Aktualisieren">↻</button></div>
-  <div class="card"><div class="sum"><span>Offen</span><span id="oInfo">0</span></div></div>
+  <div class="top"><button class="back" data-go="bkat" aria-label="Zurück">←</button><h2 id="blisteTitle">Offene Bestellungen</h2><button class="back" id="reloadO2" aria-label="Aktualisieren">↻</button></div>
+  <div class="card"><div class="sum"><span>Noch zu bestellen</span><span id="oInfo">0</span></div></div>
   <div class="undo" id="oUndoBar" hidden></div>
   <div id="oListe"></div>
+  <div class="card"><h3>Diese Liste senden</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="oShare" style="flex:1;padding:14px">📤 WhatsApp / Teilen</button><button class="ghost" id="oMail" style="flex:1;padding:14px">✉ E-Mail</button></div>
+    <p class="msg" id="oSendMsg" role="status"></p></div>
+</section>
+
+<!-- BESTELLTERMIN / ERINNERUNG -->
+<section id="v-termin" hidden>
+  <div class="top"><button class="back" data-go="best" aria-label="Zurück">←</button><h2>Bestelltermin</h2></div>
+  <div class="card"><h3>Für welche Bestellungen</h3><div class="chips" id="tKat"></div></div>
+  <div class="card"><h3>Termin (Datum)</h3><input type="date" id="tDatum">
+    <p class="hint">Ab 7 Tage vorher erinnert dich dein Handy jeden Tag um 7:00 Uhr (über Google Kalender), bis zum Termin.</p></div>
+  <button class="save" id="tSave">Erinnerung anlegen</button>
+  <p class="msg" id="tMsg" role="status"></p>
+  <div id="tListe"></div>
+</section>
+
+<!-- KASSE -->
+<section id="v-kasse" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Kasse</h2><button class="back" id="reloadK" aria-label="Aktualisieren">↻</button></div>
+  <div class="card"><div class="sum"><span>Inhalt laut App</span><span id="kSaldo">0,00 €</span></div><p class="hint" id="kLast" style="margin:6px 0 0"></p></div>
+  <div class="card" id="kDue" hidden style="border:2px solid var(--warn)"><h3>⏰ Kasse zählen</h3>
+    <p class="hint" style="margin:0" id="kDueTxt">In diesem Quartal wurde die Kasse noch nicht gezählt.</p></div>
+  <div class="card"><h3>Neue Buchung</h3>
+    <div class="chips" id="kArt"></div>
+    <h3 style="margin-top:12px">Rechnung vorhanden?</h3><div class="chips" id="kRech"></div>
+    <input type="date" id="kDatum" style="margin-top:10px">
+    <input type="text" id="kBetrag" inputmode="decimal" placeholder="Betrag in €, z. B. 25,50" autocomplete="off" style="margin-top:8px">
+    <input type="text" id="kBetreff" placeholder="Betreff (wofür?)" maxlength="80" autocomplete="off" style="margin-top:8px">
+    <div class="chips" id="kBetreffChips" style="margin-top:8px"></div>
+  </div>
+  <button class="save" id="kSave">Buchung speichern</button>
+  <p class="msg" id="kMsg" role="status"></p>
+  <div class="card" style="margin-top:12px"><h3>Kasse zählen und bestätigen</h3>
+    <input type="text" id="kGezaehlt" inputmode="decimal" placeholder="Gezählter Betrag in €" autocomplete="off">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="kKorr" style="width:22px;height:22px"><span>Eine Differenz als Korrekturbuchung eintragen</span></label>
+    <button class="ghost" id="kZaehlOk" style="width:100%;margin-top:10px;padding:12px">✓ Zählung bestätigen</button>
+    <p class="msg" id="kZMsg" role="status"></p><div id="kZListe"></div></div>
+  <div id="kListe"></div>
+  <div class="card"><h3>Kassenbuch senden</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="kShare" style="flex:1;padding:12px">📤 WhatsApp</button><button class="ghost" id="kMail" style="flex:1;padding:12px">✉ E-Mail</button><button class="ghost" id="kPdf" style="flex:1;padding:12px">📄 PDF</button></div>
+    <p class="msg" id="kSendMsg" role="status"></p></div>
+</section>
+
+<!-- WARTUNG / REPARATUR -->
+<section id="v-wart" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Wartung / Reparatur</h2></div>
+  <div class="grid" style="margin-top:0">
+    <button class="big" data-go="wber:Stall"><span class="ic">🐄</span>Stall<small id="wk-Stall">–</small></button>
+    <button class="big" data-go="wber:Garage"><span class="ic">🚗</span>Garage<small id="wk-Garage">–</small></button>
+    <button class="big" data-go="wber:Maschinen"><span class="ic">🚜</span>Maschinen<small id="wk-Maschinen">–</small></button>
+    <button class="big" data-go="wber:Haushalt"><span class="ic">🏠</span>Haushalt<small id="wk-Haushalt">–</small></button>
+    <button class="big" data-go="wber:Sonstiges"><span class="ic">📦</span>Sonstiges<small id="wk-Sonstiges">–</small></button>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Alle Wartungen senden</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="wAllShare" style="flex:1;padding:12px">📤 WhatsApp</button><button class="ghost" id="wAllMail" style="flex:1;padding:12px">✉ E-Mail</button><button class="ghost" id="wAllPdf" style="flex:1;padding:12px">📄 PDF</button></div>
+    <p class="msg" id="wAllMsg" role="status"></p></div>
+</section>
+
+<!-- WARTUNG: ein Bereich, Anlagen -->
+<section id="v-wber" hidden>
+  <div class="top"><button class="back" data-go="wart" aria-label="Zurück">←</button><h2 id="wberTitle">Wartung</h2></div>
+  <div class="card"><h3>Neue Anlage anlegen</h3>
+    <div class="inl" style="margin-top:0"><input type="text" id="wAnlName" placeholder="z. B. Melkanlage, Traktor, Heizung" maxlength="80"><button class="ghost" id="wAnlOk">OK</button></div>
+    <p class="msg" id="wAnlMsg" role="status"></p></div>
+  <div class="card"><h3>Anlagen</h3><div class="chips" id="wAnlListe" style="flex-direction:column"></div></div>
+  <div class="card"><h3>Diesen Bereich senden</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="wBerShare" style="flex:1;padding:12px">📤 WhatsApp</button><button class="ghost" id="wBerMail" style="flex:1;padding:12px">✉ E-Mail</button><button class="ghost" id="wBerPdf" style="flex:1;padding:12px">📄 PDF</button></div>
+    <p class="msg" id="wBerMsg" role="status"></p></div>
+</section>
+
+<!-- WARTUNG: eine Anlage -->
+<section id="v-wanl" hidden>
+  <div class="top"><button class="back" data-go="wber" aria-label="Zurück">←</button><h2 id="wanlTitle">Anlage</h2><button class="back" id="wRename" aria-label="Name ändern">✎</button></div>
+  <div class="card" id="wRenBox" hidden><div class="inl" style="margin-top:0"><input type="text" id="wRenName" maxlength="80"><button class="ghost" id="wRenOk">OK</button></div></div>
+  <div id="wListe"></div>
+  <div class="card"><h3 id="wFormTitle">Wartung anlegen</h3>
+    <input type="text" id="wTitel" placeholder="Was ist zu tun? (z. B. Ölwechsel)" maxlength="80">
+    <textarea id="wText" placeholder="Beschreibung (Details, Teile, Hinweise)" maxlength="600" rows="4" style="width:100%;margin-top:8px;padding:12px;border:2px solid #c5d3c0;border-radius:10px;font:inherit;color:var(--ink)"></textarea>
+    <h3 style="margin-top:12px">Intervall</h3><div class="chips" id="wInt"></div>
+    <h3 style="margin-top:12px" id="wTermLbl">Termin</h3><input type="date" id="wTermin">
+    <label class="chk" style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="wErinn" checked style="width:22px;height:22px"><span>Erinnerung am Handy (Google Kalender, 7:00 Uhr)</span></label>
+    <p class="hint" id="wHint"></p>
+  </div>
+  <button class="save" id="wSave">Wartung speichern</button>
+  <button class="ghost" id="wCancel" hidden style="width:100%;margin-top:8px;padding:12px">Bearbeiten abbrechen</button>
+  <p class="msg" id="wMsg" role="status"></p>
+  <div class="card" style="margin-top:12px"><h3>Diese Anlage senden</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="wAnlShare" style="flex:1;padding:12px">📤 WhatsApp</button><button class="ghost" id="wAnlMail" style="flex:1;padding:12px">✉ E-Mail</button><button class="ghost" id="wAnlPdf" style="flex:1;padding:12px">📄 PDF</button></div>
+    <p class="msg" id="wAnlSendMsg" role="status"></p></div>
 </section>
 
 <!-- ÜBERSICHT -->
@@ -272,8 +379,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   </div>
   <div class="card"><h3>Welche Leistungen</h3><div class="chips" id="bStatus"></div></div>
   <div class="card"><h3>Vorschau</h3><pre id="bText" style="white-space:pre-wrap;word-break:break-word;margin:0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace"></pre></div>
-  <button class="save" id="bShare">📤 Als PDF teilen (WhatsApp)</button>
-  <div class="inl"><button class="ghost" id="bCopy" style="flex:1;padding:14px">Text kopieren</button><button class="ghost" id="bTextShare" style="flex:1;padding:14px">Text teilen</button></div>
+  <button class="save" id="bShare">📤 Als PDF teilen (WhatsApp, E-Mail …)</button>
+  <div class="inl"><button class="ghost" id="bMail" style="flex:1;padding:14px">✉ Per E-Mail (Text)</button><button class="ghost" id="bTextShare" style="flex:1;padding:14px">Text teilen</button></div>
+  <div class="inl"><button class="ghost" id="bCopy" style="flex:1;padding:14px">Text kopieren</button></div>
   <p class="msg" id="bMsg" role="status"></p>
 </section>
 
@@ -305,7 +413,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 6;
+  var MIN_VERSION = 11;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -327,7 +435,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   var cfg = rd(LS.cfg, { url: '', code: '', eama: 'https://www.eama.at' });
   var cache = rd(LS.cache, {});
-  ['maschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; });
+  ['maschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; });
+  cache.artikel = cache.artikel.map(function (x) { return typeof x === 'string' ? { name: x, kat: 'Sonstiges' } : x; });
   if (typeof cache.anfSatz !== 'number') cache.anfSatz = 40;
   var queue = rd(LS.queue, []);
   var secret = '', hiddenAt = 0;
@@ -384,6 +493,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     queue.forEach(function (q) { if (q.type === 'bezahlt' && q.art === 'bestellung') q.ids.forEach(function (i) { chg[i] = 1; }); });
     queue.forEach(function (q) { if (q.type === 'bestellung') out.push(Object.assign({ pending: true, bezahlt: false }, q.eintrag)); });
     cache.bestellungen.forEach(function (e) { out.push(Object.assign({}, e, { bezahlt: !!e.bezahlt, pending: !!chg[e.id] })); });
+    out.forEach(function (e) { if (!e.kat) e.kat = 'Sonstiges'; });
     return out;
   }
   function sumOffen(list, f) { var s = 0; list.forEach(function (e) { if (!e.bezahlt) s += e[f]; }); return r2(s); }
@@ -413,7 +523,16 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'verkauf': return { action: 'verkauf', eintrag: q.eintrag };
       case 'vaendern': return { action: 'verkaufaendern', eintrag: q.eintrag };
       case 'bestellung': return { action: 'bestellung', eintrag: q.eintrag };
-      case 'artikel': return { action: 'artikel', name: q.name };
+      case 'artikel': return { action: 'artikel', name: q.name, kat: q.kat };
+      case 'kasse': return { action: 'kasse', eintrag: q.eintrag };
+      case 'kassezaehlung': return { action: 'kassezaehlung', eintrag: q.eintrag };
+      case 'anlage': return { action: 'anlage', eintrag: q.eintrag };
+      case 'anlageaendern': return { action: 'anlageaendern', id: q.id, name: q.name };
+      case 'wartung': return { action: 'wartung', eintrag: q.eintrag };
+      case 'wartungaendern': return { action: 'wartungaendern', eintrag: q.eintrag };
+      case 'wartungfertig': return { action: 'wartungfertig', id: q.id, datum: q.datum, ende: !!q.ende };
+      case 'termin': return { action: 'termin', eintrag: q.eintrag };
+      case 'terminweg': return { action: 'terminweg', id: q.id };
       case 'vart': return { action: 'vart', name: q.name };
       case 'maschineaendern': return { action: 'maschineaendern', alt: q.alt, name: q.name, satz: q.satz };
       case 'artaendern': return { action: 'listeaendern', liste: q.liste, alt: q.alt, name: q.name };
@@ -438,7 +557,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       } else if (q.type === 'kunde') { addTo(cache.kunden, q.name); }
       else if (q.type === 'art') { addTo(cache.arten, q.name); }
       else if (q.type === 'vart') { addTo(cache.varten, q.name); }
-      else if (q.type === 'artikel') { addTo(cache.artikel, q.name); }
+      else if (q.type === 'artikel') { if (!cache.artikel.some(function (a) { return a.name === q.name && a.kat === q.kat; })) cache.artikel.push({ name: q.name, kat: q.kat || 'Sonstiges' }); }
+      else if (q.type === 'termin') { if (!cache.termine.some(function (t) { return t.id === q.eintrag.id; })) cache.termine.push({ id: q.eintrag.id, datum: q.eintrag.datum, kat: q.eintrag.kat }); }
+      else if (q.type === 'terminweg') { cache.termine = cache.termine.filter(function (t) { return t.id !== q.id; }); }
       else if (q.type === 'maschineaendern') { cache.maschinen = cache.maschinen.map(function (m) { return m.name === q.alt ? { name: q.name, satz: q.satz } : m; }); }
       else if (q.type === 'artaendern') {
         var key = q.liste === 'Ausgabenarten' ? 'arten' : 'varten';
@@ -472,7 +593,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         cache = {
           maschinen: j.maschinen || [], kunden: j.kunden || [], arten: j.arten || [],
           lohn: (j.lohn || []).map(norm), ausgaben: (j.ausgaben || []).map(normA), verkaeufe: (j.verkaeufe || []).map(normA),
-          varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [],
+          varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [], termine: j.termine || [], anlagen: j.anlagen || [], wartungen: j.wartungen || [], kasse: j.kasse || [], zaehlungen: j.zaehlungen || [],
           anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40
         };
         applyPending(); wr(LS.cache, cache); lastErr = rej;
@@ -494,23 +615,31 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'einn', 'ausg', 'lohn', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bform', 'bliste', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'kasse', 'wart', 'wber', 'wanl', 'einn', 'ausg', 'lohn', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   function go(v) {
     views.forEach(function (x) { $('v-' + x).hidden = (x !== v); });
     if (v === 'set') { $('cfgUrl').value = cfg.url || ''; $('cfgCode').value = getCode(); $('cfgAsk').checked = (cfg.ask === undefined) ? true : !!cfg.ask; $('cfgEama').value = cfg.eama || ''; $('cfgMsg').textContent = ''; }
     if (v === 'lohn') { if (!launchEdit && editId) clearForm(); launchEdit = false; lohnMode(); }
     if (v === 'aform') { if (!launchEditA && editIdA) clearFormA(); launchEditA = false; modeA(); }
-    if (v === 'bform' && !$('oDatum').value) $('oDatum').value = today();
+    if (v === 'bkat') $('bkatTitle').textContent = 'Bestellungen · ' + bk;
+    if (v === 'bform') $('bformTitle').textContent = 'Bestellung · ' + bk;
+    if (v === 'bliste') $('blisteTitle').textContent = 'Offen · ' + bk;
+    if (v === 'kasse' && !$('kDatum').value) $('kDatum').value = today();
+    if (v === 'wber') $('wberTitle').textContent = 'Wartung · ' + wb;
+    if (v === 'wanl') { var an = anlById(wa); $('wanlTitle').textContent = an ? an.name : 'Anlage'; if (!wEditKeep) wFormClear(); wEditKeep = false; $('wRenBox').hidden = true; }
+    if (v === 'termin' && !$('tDatum').value) $('tDatum').min = today();
     renderAll(); window.scrollTo(0, 0);
     if (v !== 'set') sync();
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]'); if (!b) return;
     var p = b.getAttribute('data-go').split(':');
+    if (p[0] === 'bkat' && p[1]) { bk = p[1]; oSel = {}; oOrder = []; }
+    if (p[0] === 'wber' && p[1]) { wb = p[1]; }
     if (p[1] && FK[p[1]]) { if (p[1] !== fk) { editIdA = null; editOrigA = null; clearFormA(); } fk = p[1]; }
     go(p[0]);
   });
-  ['reload', 'reload2', 'reloadA', 'reloadA2', 'reloadU', 'reloadV', 'reloadL', 'reloadO', 'reloadO2'].forEach(function (i) { $(i).onclick = function () { sync(); }; });
+  ['reload', 'reload2', 'reloadA', 'reloadA2', 'reloadU', 'reloadV', 'reloadL', 'reloadO', 'reloadO2', 'reloadK'].forEach(function (i) { $(i).onclick = function () { sync(); }; });
 
   /* ============ EINNAHMEN: Lohnarbeit erfassen ============ */
   var ANF = [0, 0.5, 1, 1.5, 2, 3];
@@ -778,7 +907,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     renderAll(); setStatus(); sync();
   }
   function showUndo(art, ids, val) {
-    var wort = art === 'bestellung' ? (val ? 'als erledigt markiert' : 'wieder offen') : (val ? 'als bezahlt markiert' : 'wieder offen');
+    var wort = art === 'bestellung' ? (val ? 'als bestellt markiert' : 'wieder offen') : (val ? 'als bezahlt markiert' : 'wieder offen');
     UNDO_IDS.forEach(function (id) {
       var bar = $(id); bar.textContent = ''; bar.hidden = false;
       bar.appendChild(el('span', null, (val ? '✓ ' : '↩ ') + ids.length + (ids.length === 1 ? ' Eintrag ' : ' Einträge ') + wort));
@@ -906,12 +1035,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
   }
 
-  /* ============ Bestellungen ============ */
+  /* ============ Bestellungen (nach Kategorie) ============ */
+  var KATS = ['Stall', 'Garage', 'Maschinen', 'Haushalt', 'Sonstiges'], bk = 'Stall';
   var oSel = {}, oOrder = [], oConfirm = false;
+  function artikelKat() { return sortDe(cache.artikel.filter(function (a) { return a.kat === bk; }).map(function (a) { return a.name; })); }
   function renderBform() {
     if ($('v-bform').hidden) return;
     var c = $('oArtikel'); c.textContent = '';
-    sortDe(cache.artikel).forEach(function (a) {
+    artikelKat().forEach(function (a) {
       chip(c, a, oSel[a] !== undefined, function () {
         if (oSel[a] !== undefined) { delete oSel[a]; oOrder = oOrder.filter(function (x) { return x !== a; }); } else { oSel[a] = ''; oOrder.push(a); }
         renderBform();
@@ -933,52 +1064,483 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   $('oNeuOk').onclick = function () {
     var v = $('oNeuName').value.trim(); if (!v) return;
-    var low = v.toLowerCase(), idx = -1;
-    cache.artikel.forEach(function (k, i) { if (k.toLowerCase() === low) idx = i; });
-    if (idx < 0) { cache.artikel.push(v); idx = cache.artikel.length - 1; queue.push({ type: 'artikel', name: v }); wr(LS.queue, queue); wr(LS.cache, cache); }
-    var n = cache.artikel[idx];
-    if (oSel[n] === undefined) { oSel[n] = ''; oOrder.push(n); }
+    var low = v.toLowerCase(), found = null;
+    cache.artikel.forEach(function (a) { if (a.kat === bk && a.name.toLowerCase() === low) found = a.name; });
+    if (!found) { found = v; cache.artikel.push({ name: v, kat: bk }); queue.push({ type: 'artikel', name: v, kat: bk }); wr(LS.queue, queue); wr(LS.cache, cache); }
+    if (oSel[found] === undefined) { oSel[found] = ''; oOrder.push(found); }
     $('oNeuName').value = ''; $('oNeuBox').hidden = true; renderAll(); setStatus(); sync();
   };
   $('oSave').onclick = function () {
     if (!oOrder.length) { showMsg('oMsg', 'Bitte mindestens einen Artikel wählen.', false); return; }
-    if (!$('oDatum').value) { showMsg('oMsg', 'Bitte ein Datum angeben.', false); return; }
-    var n = oOrder.length, added = 0;
+    var n = oOrder.length, datum = today();
     oOrder.forEach(function (a) {
-      queue.push({ type: 'bestellung', eintrag: { id: uid(), datum: $('oDatum').value, artikel: a, menge: (oSel[a] || '').trim().slice(0, 40) } }); added++;
+      queue.push({ type: 'bestellung', eintrag: { id: uid(), datum: datum, kat: bk, artikel: a, menge: (oSel[a] || '').trim().slice(0, 40) } });
     });
-    if (!wr(LS.queue, queue)) { queue.splice(queue.length - added, added); showMsg('oMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    if (!wr(LS.queue, queue)) { queue.splice(queue.length - n, n); showMsg('oMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
     oSel = {}; oOrder = []; renderAll(); setStatus();
-    showMsg('oMsg', '✓ ' + n + (n === 1 ? ' Artikel' : ' Artikel') + ' bestellt vorgemerkt, wird gesendet …', true);
+    showMsg('oMsg', '✓ ' + n + (n === 1 ? ' Artikel' : ' Artikel') + ' vorgemerkt, wird gesendet …', true);
     sync().then(function () { if (!queue.length) showMsg('oMsg', '✓ Gesendet und gespeichert', true); });
     setTimeout(function () { $('oMsg').textContent = ''; }, 6000);
   };
   function renderBliste() {
-    var list = allBest().filter(function (e) { return !e.bezahlt; }).sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : a.artikel.localeCompare(b.artikel, 'de'); });
+    var list = allBest().filter(function (e) { return !e.bezahlt && e.kat === bk; }).sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : a.artikel.localeCompare(b.artikel, 'de'); });
     $('oInfo').textContent = String(list.length);
     var c = $('oListe'); c.textContent = '';
-    if (!list.length) { var em = el('div', 'card'); em.appendChild(el('p', 'hint', 'Keine offenen Bestellungen.')); c.appendChild(em); return; }
+    if (!list.length) { var em = el('div', 'card'); em.appendChild(el('p', 'hint', 'Nichts mehr zu bestellen.')); c.appendChild(em); return; }
     var card = el('div', 'card');
     list.forEach(function (e) {
       var r = el('div', 'e'), a = el('div');
       a.appendChild(el('b', null, e.artikel));
-      a.appendChild(el('div', 's', (e.menge ? e.menge + ' · ' : '') + deDate(e.datum)));
+      a.appendChild(el('div', 's', (e.menge ? e.menge + ' · ' : '') + 'angelegt ' + deDate(e.datum)));
       r.appendChild(a);
       var b = el('div', 'rt');
       if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
-      b.appendChild(btns([['✓ Erledigt', function () { setBezahlt('bestellung', [e.id], true); }, 'paid']]));
+      b.appendChild(btns([['✓ Bestellt', function () { setBezahlt('bestellung', [e.id], true); }, 'paid']]));
       r.appendChild(b); card.appendChild(r);
     });
     var ids = list.map(function (e) { return e.id; });
     if (oConfirm) {
-      var cf = el('div', 'confirm'); cf.appendChild(el('div', null, 'Alle ' + ids.length + ' offenen Bestellungen als erledigt markieren?'));
-      cf.appendChild(btns([['Abbrechen', function () { oConfirm = false; renderBliste(); }], ['Ja, alle erledigt', function () { oConfirm = false; setBezahlt('bestellung', ids, true); }, 'paid']]));
+      var cf = el('div', 'confirm'); cf.appendChild(el('div', null, 'Alle ' + ids.length + ' Artikel als bestellt markieren?'));
+      cf.appendChild(btns([['Abbrechen', function () { oConfirm = false; renderBliste(); }], ['Ja, alle bestellt', function () { oConfirm = false; setBezahlt('bestellung', ids, true); }, 'paid']]));
       card.appendChild(cf);
     } else if (ids.length > 1) {
-      card.appendChild(btns([['✓ Alle erledigt (' + ids.length + ')', function () { oConfirm = true; renderBliste(); }, 'paid']]));
+      card.appendChild(btns([['✓ Alle bestellt (' + ids.length + ')', function () { oConfirm = true; renderBliste(); }, 'paid']]));
     }
     c.appendChild(card);
   }
+
+  function mailTo(subject, body) {
+    var u = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    window.location.href = u;
+  }
+  function shareText(text, msgId, title) {
+    if (navigator.share) navigator.share({ title: title, text: text }).catch(function () {});
+    else showMsg(msgId, 'Teilen wird hier nicht unterstützt, bitte „E-Mail“ nutzen.', false);
+  }
+  function bestellText(kat) {
+    var list = allBest().filter(function (e) { return !e.bezahlt && (!kat || e.kat === kat); });
+    var t = ['Burahof Zimmermann – Bestellliste ' + deDate(today()), ''];
+    if (!list.length) { t.push('Keine offenen Bestellungen.'); return { text: t.join('\n'), n: 0 }; }
+    (kat ? [kat] : KATS).forEach(function (k) {
+      var l = list.filter(function (e) { return e.kat === k; }).sort(function (a, b) { return a.artikel.localeCompare(b.artikel, 'de'); });
+      if (!l.length) return;
+      if (!kat) t.push(k + ':');
+      l.forEach(function (e) { t.push('- ' + e.artikel + (e.menge ? ' (' + e.menge + ')' : '')); });
+      if (!kat) t.push('');
+    });
+    return { text: t.join('\n').trim(), n: list.length };
+  }
+  $('oShare').onclick = function () { var b = bestellText(bk); if (!b.n) { showMsg('oSendMsg', 'Keine offenen Bestellungen.', false); return; } shareText(b.text, 'oSendMsg', 'Bestellliste ' + bk); };
+  $('oMail').onclick = function () { var b = bestellText(bk); if (!b.n) { showMsg('oSendMsg', 'Keine offenen Bestellungen.', false); return; } mailTo('Bestellliste ' + bk + ' ' + deDate(today()), b.text); };
+  $('oAllShare').onclick = function () { var b = bestellText(null); if (!b.n) { showMsg('oAllMsg', 'Keine offenen Bestellungen.', false); return; } shareText(b.text, 'oAllMsg', 'Bestellliste'); };
+  $('oAllMail').onclick = function () { var b = bestellText(null); if (!b.n) { showMsg('oAllMsg', 'Keine offenen Bestellungen.', false); return; } mailTo('Bestellliste ' + deDate(today()), b.text); };
+
+
+  /* ============ Wartung / Reparatur ============ */
+  var wb = 'Stall', wa = null, wEditId = null, wEditKeep = false, wInt = 'monat';
+  var INTL = { tag: 'täglich', woche: 'wöchentlich', monat: 'monatlich', jahr: 'jährlich', einmalig: 'einmalig' };
+  var INTS = ['tag', 'woche', 'monat', 'jahr', 'einmalig'];
+  function addDays(t, n) { var p = t.split('-'); return ymd(new Date(+p[0], +p[1] - 1, +p[2] + n, 12)); }
+  function addMonths(t, n) {
+    var p = t.split('-'), y = +p[0], m = +p[1] - 1 + n, d = +p[2];
+    var last = new Date(y, m + 1, 0, 12).getDate();
+    return ymd(new Date(y, m, Math.min(d, last), 12));
+  }
+  // Der nächste Termin richtet sich immer nach dem ursprünglichen Termin (Anker), nicht nach dem Erledigt-Datum.
+  function nextTermin(iv, anker, termin, heute) {
+    if (iv === 'einmalig') return '';
+    if (iv === 'tag') return addDays(heute, 1);
+    var grenze = termin > heute ? termin : heute;
+    for (var k = 1; k < 5000; k++) {
+      var t = iv === 'woche' ? addDays(anker, 7 * k) : addMonths(anker, (iv === 'monat' ? 1 : 12) * k);
+      if (t > grenze) return t;
+    }
+    return '';
+  }
+  // Stand mit allen noch nicht gesendeten Änderungen
+  function allAnl() {
+    var out = cache.anlagen.map(function (a) { return { id: a.id, bereich: a.bereich, name: a.name, pending: false }; });
+    queue.forEach(function (q) {
+      if (q.type === 'anlage') { if (!out.some(function (a) { return a.id === q.eintrag.id; })) out.push({ id: q.eintrag.id, bereich: q.eintrag.bereich, name: q.eintrag.name, pending: true }); }
+      else if (q.type === 'anlageaendern') out.forEach(function (a) { if (a.id === q.id) { a.name = q.name; a.pending = true; } });
+    });
+    return out;
+  }
+  function anlById(id) { var r = null; allAnl().forEach(function (a) { if (a.id === id) r = a; }); return r; }
+  function allWart() {
+    var out = cache.wartungen.map(function (w) { return Object.assign({}, w, { pending: false }); });
+    queue.forEach(function (q) {
+      if (q.type === 'wartung') {
+        if (!out.some(function (w) { return w.id === q.eintrag.id; })) out.push(Object.assign({}, q.eintrag, { zuletzt: '', anker: q.eintrag.termin, pending: true }));
+      } else if (q.type === 'wartungaendern') {
+        out = out.map(function (w) { return w.id === q.eintrag.id ? Object.assign({}, w, q.eintrag, { anker: (w.termin === q.eintrag.termin && w.anker) ? w.anker : q.eintrag.termin, pending: true }) : w; });
+      } else if (q.type === 'wartungfertig') {
+        out = out.filter(function (w) {
+          if (w.id !== q.id) return true;
+          var nx = q.ende ? '' : nextTermin(w.intervall, w.anker || w.termin, w.termin, q.datum);
+          if (!nx) return false;
+          w.termin = nx; w.zuletzt = q.datum; w.pending = true; return true;
+        });
+      }
+    });
+    return out.sort(function (a, b) { return a.termin < b.termin ? -1 : a.termin > b.termin ? 1 : a.titel.localeCompare(b.titel, 'de'); });
+  }
+  function wHints() {
+    if (!$('hWart')) return;
+    var ws = allWart(), an = allAnl(), t = today();
+    function bereichOf(w) { var a = anlById(w.anlage); return a ? a.bereich : null; }
+    ws = ws.filter(function (w) { return bereichOf(w); });
+    var due = ws.filter(function (w) { return w.termin <= t; }).length;
+    $('hWart').textContent = due ? due + ' fällig' : (ws.length ? ws.length + ' geplant' : 'Anlagen und Termine');
+    KATS.forEach(function (k) {
+      var l = ws.filter(function (w) { return bereichOf(w) === k; }), d = l.filter(function (w) { return w.termin <= t; }).length;
+      var na = an.filter(function (a) { return a.bereich === k; }).length;
+      $('wk-' + k).textContent = d ? d + ' fällig' : (l.length ? l.length + ' geplant' : (na ? na + ' Anlagen' : 'keine Anlage'));
+    });
+  }
+  function renderWart() {
+    if (!$('v-wber').hidden) {
+      var c = $('wAnlListe'); c.textContent = '';
+      var l = allAnl().filter(function (a) { return a.bereich === wb; }).sort(function (x, y) { return x.name.localeCompare(y.name, 'de'); });
+      if (!l.length) c.appendChild(el('p', 'hint', 'Noch keine Anlage. Oben eine anlegen.'));
+      var ws = allWart(), t = today();
+      l.forEach(function (a) {
+        var mine = ws.filter(function (w) { return w.anlage === a.id; }), d = mine.filter(function (w) { return w.termin <= t; }).length;
+        var b = el('button', 'chip', a.name); b.type = 'button'; b.style.width = '100%';
+        b.appendChild(el('small', null, (mine.length ? mine.length + ' Wartung' + (mine.length > 1 ? 'en' : '') : 'keine Wartung') + (d ? ' · ' + d + ' fällig' : '') + (mine.length ? ' · nächste ' + deDate(mine[0].termin) : '') + (a.pending ? ' · ausstehend' : '')));
+        b.onclick = function () { wa = a.id; go('wanl'); };
+        c.appendChild(b);
+      });
+    }
+    if (!$('v-wanl').hidden) {
+      var ci = $('wInt'); ci.textContent = '';
+      INTS.forEach(function (k) { chip(ci, INTL[k], wInt === k, function () { wInt = k; renderWart(); }); });
+      $('wTermLbl').textContent = wInt === 'einmalig' ? 'Termin (Datum)' : wInt === 'tag' ? 'Beginn (leer = heute)' : 'Nächster Termin';
+      $('wHint').textContent = (wInt === 'woche' || wInt === 'monat' || wInt === 'jahr' ? 'Der Termin bleibt fest (z. B. immer im April), auch wenn du die Wartung später erledigst. ' : '') + (wInt === 'einmalig' || wInt === 'monat' || wInt === 'jahr'
+        ? 'Ab 7 Tage vorher erinnert dich dein Handy jeden Tag um 7:00 Uhr bis zum Termin.'
+        : wInt === 'woche' ? 'Das Handy erinnert dich jede Woche am Tag des Termins um 7:00 Uhr.' : 'Das Handy erinnert dich jeden Tag um 7:00 Uhr.');
+      var l2 = $('wListe'); l2.textContent = '';
+      var mine2 = allWart().filter(function (w) { return w.anlage === wa; }), t2 = today();
+      var card = el('div', 'card'); card.appendChild(el('h3', null, 'Wartungen'));
+      if (!mine2.length) card.appendChild(el('p', 'hint', 'Noch keine Wartung. Unten eine anlegen.'));
+      mine2.forEach(function (w) {
+        var r = el('div', 'e'), a = el('div');
+        a.appendChild(el('b', null, w.titel));
+        a.appendChild(el('div', 's', INTL[w.intervall] + ' · Termin ' + deDate(w.termin) + (w.erinn ? ' · 🔔' : '') + (w.zuletzt ? ' · zuletzt ' + deDate(w.zuletzt) : '')));
+        if (w.text) a.appendChild(el('div', 's', w.text));
+        r.appendChild(a);
+        var b = el('div', 'rt');
+        if (w.termin <= t2) b.appendChild(el('div', 'p', w.termin < t2 ? 'überfällig' : 'heute'));
+        else if (w.pending) b.appendChild(el('div', 'p', 'ausstehend'));
+        var bl = [['✓ Erledigt', function () { wFertig(w, false); }, 'paid'], ['✎', function () { wEdit(w); }]];
+        if (w.intervall !== 'einmalig') bl.push(['Beenden', function () { wFertig(w, true); }, 'warn']);
+        b.appendChild(btns(bl));
+        r.appendChild(b); card.appendChild(r);
+      });
+      l2.appendChild(card);
+    }
+  }
+  function wFertig(w, ende) {
+    queue.push({ type: 'wartungfertig', id: w.id, datum: today(), ende: !!ende });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('wMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    if (wEditId === w.id) wFormClear();
+    renderAll(); setStatus(); sync();
+  }
+  function wFormClear() {
+    wEditId = null; $('wTitel').value = ''; $('wText').value = ''; $('wTermin').value = ''; $('wErinn').checked = true; wInt = 'monat';
+    $('wFormTitle').textContent = 'Wartung anlegen'; $('wSave').textContent = 'Wartung speichern'; $('wCancel').hidden = true;
+  }
+  function wEdit(w) {
+    wEditId = w.id; $('wTitel').value = w.titel; $('wText').value = w.text || ''; $('wTermin').value = w.termin; $('wErinn').checked = !!w.erinn; wInt = w.intervall;
+    $('wFormTitle').textContent = 'Wartung bearbeiten'; $('wSave').textContent = 'Änderung speichern'; $('wCancel').hidden = false;
+    renderWart(); $('wTitel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  $('wCancel').onclick = function () { wFormClear(); renderWart(); };
+  $('wSave').onclick = function () {
+    var titel = $('wTitel').value.trim(), text = $('wText').value.trim(), termin = $('wTermin').value;
+    if (!wa) { showMsg('wMsg', 'Keine Anlage gewählt.', false); return; }
+    if (!titel) { showMsg('wMsg', 'Bitte angeben, was zu tun ist.', false); return; }
+    if (!termin && wInt === 'tag') termin = today();
+    if (!termin) { showMsg('wMsg', 'Bitte einen Termin wählen.', false); return; }
+    var e = { id: wEditId || uid(), anlage: wa, titel: titel, text: text, intervall: wInt, termin: termin, erinn: $('wErinn').checked };
+    queue.push({ type: wEditId ? 'wartungaendern' : 'wartung', eintrag: e });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('wMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    var neu = !wEditId; wFormClear(); renderAll(); setStatus();
+    showMsg('wMsg', '✓ Gespeichert' + (e.erinn ? ', Erinnerung wird im Kalender angelegt …' : ''), true);
+    sync().then(function () {
+      if (!queue.length) showMsg('wMsg', neu ? '✓ Wartung angelegt' : '✓ Änderung gespeichert', true);
+      else if (lastErr) showMsg('wMsg', 'Noch nicht gesendet: ' + lastErr, false);
+    });
+  };
+  $('wAnlOk').onclick = function () {
+    var n = $('wAnlName').value.trim();
+    if (!n) { showMsg('wAnlMsg', 'Bitte einen Namen eingeben.', false); return; }
+    var dup = allAnl().some(function (a) { return a.bereich === wb && a.name.toLowerCase() === n.toLowerCase(); });
+    if (dup) { showMsg('wAnlMsg', 'Diese Anlage gibt es hier schon.', false); return; }
+    queue.push({ type: 'anlage', eintrag: { id: uid(), bereich: wb, name: n } });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('wAnlMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    $('wAnlName').value = ''; showMsg('wAnlMsg', '✓ Angelegt', true); renderAll(); setStatus(); sync();
+  };
+  $('wRename').onclick = function () { var a = anlById(wa); if (!a) return; $('wRenName').value = a.name; $('wRenBox').hidden = !$('wRenBox').hidden; };
+  $('wRenOk').onclick = function () {
+    var n = $('wRenName').value.trim(), a = anlById(wa);
+    if (!n || !a) return;
+    if (allAnl().some(function (x) { return x.id !== a.id && x.bereich === a.bereich && x.name.toLowerCase() === n.toLowerCase(); })) { showMsg('wMsg', 'Diese Anlage gibt es hier schon.', false); return; }
+    queue.push({ type: 'anlageaendern', id: a.id, name: n }); wr(LS.queue, queue);
+    $('wRenBox').hidden = true; $('wanlTitle').textContent = n; renderAll(); setStatus(); sync();
+  };
+
+  // Senden: Text (WhatsApp / E-Mail) und PDF
+  function wartGruppen(scope) {
+    var an = allAnl(), ws = allWart(), out = [];
+    var bereiche = scope.anlage ? null : (scope.bereich ? [scope.bereich] : KATS);
+    an.slice().sort(function (x, y) { return KATS.indexOf(x.bereich) - KATS.indexOf(y.bereich) || x.name.localeCompare(y.name, 'de'); }).forEach(function (a) {
+      if (scope.anlage ? a.id !== scope.anlage : bereiche.indexOf(a.bereich) < 0) return;
+      var l = ws.filter(function (w) { return w.anlage === a.id; });
+      if (l.length) out.push({ anlage: a, list: l });
+    });
+    return out;
+  }
+  function wartText(scope) {
+    var g = wartGruppen(scope), t = ['Burahof Zimmermann – Wartung / Reparatur ' + deDate(today()), ''], n = 0;
+    if (!g.length) return { text: t.concat(['Keine Wartungen eingetragen.']).join('\n'), n: 0, groups: g };
+    g.forEach(function (x) {
+      t.push(x.anlage.bereich + ' – ' + x.anlage.name + ':');
+      x.list.forEach(function (w) {
+        n++; t.push('- ' + w.titel + ' (' + INTL[w.intervall] + ', Termin ' + deDate(w.termin) + ')');
+        if (w.text) t.push('  ' + w.text.replace(/\s*\n\s*/g, ' '));
+      });
+      t.push('');
+    });
+    return { text: t.join('\n').trim(), n: n, groups: g };
+  }
+  function wrapTxt(g, txt, maxW) {
+    var words = txt.split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) { var x = cur ? cur + ' ' + w : w; if (g.measureText(x).width > maxW && cur) { lines.push(cur); cur = w; } else cur = x; });
+    if (cur) lines.push(cur); return lines;
+  }
+  function wartPdf(scope, sub) {
+    var rows = [], info = wartText(scope);
+    var cv0 = document.createElement('canvas'), g0 = cv0.getContext('2d'); g0.font = '26px Arial, Helvetica, sans-serif';
+    if (!info.groups.length) rows.push({ t: 'Keine Wartungen eingetragen.' });
+    info.groups.forEach(function (x) {
+      rows.push({ h: x.anlage.bereich + ' – ' + x.anlage.name });
+      x.list.forEach(function (w) {
+        rows.push({ d: w.termin, t: w.titel + ' (' + INTL[w.intervall] + ')', b: true });
+        if (w.text) wrapTxt(g0, w.text.replace(/\s*\n\s*/g, ' '), 1240 - 200 - 190).forEach(function (ln) { rows.push({ t: ln, ind: true }); });
+      });
+    });
+    return listPdf('Wartung / Reparatur · ' + sub, rows);
+  }
+  // Allgemeine Listen-PDF: Zeilen {h: Überschrift, d: Datum, t: Text, v: Betrag rechts, b: fett, ind: grau}
+  function listPdf(title, rows) {
+    var W = 1240, H = 1754, M = 100, RH = 44, pages = [], perPage = 27, idx = 0;
+    do {
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+      var y = M + 20;
+      g.font = 'bold 54px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText('Burahof Zimmermann', M, y); y += 62;
+      g.font = '34px Arial, Helvetica, sans-serif'; g.fillStyle = '#1d2a1f'; g.fillText(title, M, y); y += 46;
+      g.fillStyle = '#456'; g.font = '28px Arial, Helvetica, sans-serif'; g.fillText('erstellt am ' + deDate(today()), M, y); y += 40;
+      g.fillStyle = '#1f4d2b'; g.fillRect(M, y, W - 2 * M, 3); y += 20;
+      rows.slice(idx, idx + perPage).forEach(function (r) {
+        y += RH;
+        if (r.h) { g.font = 'bold 30px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(r.h, M, y); return; }
+        g.fillStyle = '#1d2a1f';
+        if (r.d) { g.font = '26px Arial, Helvetica, sans-serif'; g.fillText(deDate(r.d), M, y); }
+        g.font = (r.b ? 'bold ' : '') + '26px Arial, Helvetica, sans-serif';
+        var txt = r.t, x0 = M + 190, maxW = W - M - x0 - (r.v ? 230 : 0);
+        while (g.measureText(txt).width > maxW && txt.length > 4) txt = txt.slice(0, -2);
+        if (r.ind) { g.fillStyle = '#456'; }
+        g.fillText(txt, x0, y);
+        if (r.v) { g.fillStyle = '#1d2a1f'; g.textAlign = 'right'; g.fillText(r.v, W - M, y); g.textAlign = 'left'; }
+      });
+      idx += perPage;
+      g.fillStyle = '#456'; g.font = '22px Arial, Helvetica, sans-serif'; g.fillText('Seite ' + (pages.length + 1), M, H - 60);
+      pages.push(cv.toDataURL('image/jpeg', 0.92));
+    } while (idx < rows.length);
+    return { pages: pages, W: W, H: H };
+  }
+  function sharePdfFile(r, fname, msgId) {
+    var pdf = buildPdf(r.pages.map(b64bytes), r.W, r.H);
+    var file = new File([pdf], fname, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: fname }).then(function () { showMsg(msgId, '✓ Geteilt', true); }, function (e) { if (e && e.name !== 'AbortError') showMsg(msgId, 'Teilen nicht möglich: ' + e.message, false); });
+    } else {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showMsg(msgId, 'PDF wurde gespeichert (Downloads). Teilen wird hier nicht unterstützt.', true);
+    }
+  }
+  function wSend(kind, scopeFn, subFn, msgId) {
+    var sc = scopeFn(), info = wartText(sc), sub = subFn();
+    if (!info.n) { showMsg(msgId, 'Keine Wartungen vorhanden.', false); return; }
+    if (kind === 'share') shareText(info.text, msgId, 'Wartung ' + sub);
+    else if (kind === 'mail') mailTo('Wartung / Reparatur ' + sub + ' ' + deDate(today()), info.text);
+    else {
+      var r; try { r = wartPdf(sc, sub); } catch (e) { showMsg(msgId, 'PDF konnte nicht erstellt werden.', false); return; }
+      sharePdfFile(r, ('Wartung ' + sub).replace(/[^\w äöüÄÖÜß.-]/g, '') + ' ' + today() + '.pdf', msgId);
+    }
+  }
+  function scAll() { return {}; } function scBer() { return { bereich: wb }; } function scAnl() { return { anlage: wa }; }
+  function subAll() { return 'alle Bereiche'; } function subBer() { return wb; } function subAnl() { var a = anlById(wa); return a ? a.bereich + ' ' + a.name : 'Anlage'; }
+  [['wAll', scAll, subAll, 'wAllMsg'], ['wBer', scBer, subBer, 'wBerMsg'], ['wAnl', scAnl, subAnl, 'wAnlSendMsg']].forEach(function (c) {
+    $(c[0] + 'Share').onclick = function () { wSend('share', c[1], c[2], c[3]); };
+    $(c[0] + 'Mail').onclick = function () { wSend('mail', c[1], c[2], c[3]); };
+    $(c[0] + 'Pdf').onclick = function () { wSend('pdf', c[1], c[2], c[3]); };
+  });
+
+
+  /* ============ Kasse ============ */
+  var kPlus = false, kRech = '';
+  function eur(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n), 2) + ' €'; }
+  function allKasse() {
+    var out = cache.kasse.map(function (e) { return { id: e.id, datum: e.datum, betrag: e.betrag, betreff: e.betreff, rechnung: e.rechnung || '', pending: false }; });
+    queue.forEach(function (q) { if (q.type === 'kasse' && !out.some(function (e) { return e.id === q.eintrag.id; })) out.push(Object.assign({ pending: true }, q.eintrag)); });
+    return out;
+  }
+  function kSaldo() { var s = 0; allKasse().forEach(function (e) { s += e.betrag; }); return r2(s); }
+  function allZaehl() {
+    var out = cache.zaehlungen.map(function (z) { return { id: z.id, datum: z.datum, soll: z.soll, gezaehlt: z.gezaehlt, pending: false }; });
+    queue.forEach(function (q) { if (q.type === 'kassezaehlung' && !out.some(function (z) { return z.id === q.eintrag.id; })) out.push({ id: q.eintrag.id, datum: q.eintrag.datum, soll: q.soll, gezaehlt: q.eintrag.gezaehlt, pending: true }); });
+    return out.sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
+  }
+  // Quartal = Jan–Mär, Apr–Jun, Jul–Sep, Okt–Dez. Fällig, wenn im laufenden Quartal noch nicht gezählt wurde.
+  function quartalStart() { var d = new Date(), m = Math.floor(d.getMonth() / 3) * 3; return d.getFullYear() + '-' + pad(m + 1) + '-01'; }
+  function kDue() { var q = quartalStart(); return !allZaehl().some(function (z) { return z.datum >= q; }); }
+  function rechTxt(r) { return r === 'ja' ? ' · Rechnung: ja' : r === 'nein' ? ' · Rechnung: nein' : ''; }
+  function kHints() {
+    if (!$('hKasse')) return;
+    $('hKasse').textContent = kDue() ? '⏰ Zählung fällig · ' + fmt(kSaldo(), 2) + ' €' : 'Inhalt ' + fmt(kSaldo(), 2) + ' €';
+  }
+  function renderKasse() {
+    if ($('v-kasse').hidden) return;
+    $('kSaldo').textContent = fmt(kSaldo(), 2) + ' €';
+    var zs = allZaehl();
+    $('kLast').textContent = zs.length ? 'Zuletzt gezählt am ' + deDate(zs[0].datum) + ': ' + fmt(zs[0].gezaehlt, 2) + ' €' : 'Noch nie gezählt.';
+    $('kDue').hidden = !kDue();
+    var ca = $('kArt'); ca.textContent = '';
+    chip(ca, '− Entnahme', !kPlus, function () { kPlus = false; renderKasse(); });
+    chip(ca, '＋ Einzahlung', kPlus, function () { kPlus = true; renderKasse(); });
+    var cr = $('kRech'); cr.textContent = '';
+    chip(cr, 'Ja', kRech === 'ja', function () { kRech = 'ja'; renderKasse(); });
+    chip(cr, 'Nein', kRech === 'nein', function () { kRech = 'nein'; renderKasse(); });
+    var cb = $('kBetreffChips'); cb.textContent = '';
+    var seen = {}, rec = allKasse().slice().reverse(), n = 0;
+    rec.forEach(function (e) { var k = e.betreff.toLowerCase(); if (!seen[k] && n < 8) { seen[k] = 1; n++; chip(cb, e.betreff, false, function () { $('kBetreff').value = e.betreff; }); } });
+    var zl = $('kZListe'); zl.textContent = '';
+    zs.slice(0, 4).forEach(function (z) {
+      var df = r2(z.gezaehlt - z.soll), r = el('div', 'e'), a = el('div');
+      a.appendChild(el('b', null, deDate(z.datum) + ' · gezählt ' + fmt(z.gezaehlt, 2) + ' €'));
+      a.appendChild(el('div', 's', 'laut App ' + fmt(z.soll, 2) + ' €' + (df ? ' · Differenz ' + eur(df) : ' · stimmt')));
+      r.appendChild(a); if (z.pending) r.appendChild(el('div', 'p', 'ausstehend')); zl.appendChild(r);
+    });
+    // Buchungen mit laufendem Stand, neueste zuerst
+    var all = allKasse().map(function (e, i) { return Object.assign({ i: i }, e); }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.i - b.i; });
+    var run = 0; all.forEach(function (e) { run = r2(run + e.betrag); e.stand = run; });
+    all.reverse();
+    var c = $('kListe'); c.textContent = '';
+    var card = el('div', 'card'); card.appendChild(el('h3', null, 'Buchungen (' + all.length + ')'));
+    if (!all.length) card.appendChild(el('p', 'hint', 'Noch keine Buchung.'));
+    all.slice(0, kAlle ? all.length : 30).forEach(function (e) {
+      var r = el('div', 'e'), a = el('div');
+      a.appendChild(el('b', null, e.betreff));
+      a.appendChild(el('div', 's', deDate(e.datum) + ' · Stand ' + fmt(e.stand, 2) + ' €' + rechTxt(e.rechnung)));
+      r.appendChild(a);
+      var b = el('div', 'rt'); b.appendChild(el('b', null, eur(e.betrag)));
+      if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
+      r.appendChild(b); card.appendChild(r);
+    });
+    if (all.length > 30 && !kAlle) card.appendChild(btns([['Alle ' + all.length + ' anzeigen', function () { kAlle = true; renderKasse(); }]]));
+    c.appendChild(card);
+  }
+  var kAlle = false;
+  function parseEuro(v) { var x = parseFloat(String(v || '').trim().replace(/\s/g, '').replace(',', '.')); return isFinite(x) ? x : NaN; }
+  $('kSave').onclick = function () {
+    var b = parseEuro($('kBetrag').value), bt = $('kBetreff').value.trim(), dt = $('kDatum').value || today();
+    if (!(b > 0)) { showMsg('kMsg', 'Bitte einen Betrag größer 0 eingeben (Vorzeichen wählst du oben).', false); return; }
+    if (!bt) { showMsg('kMsg', 'Bitte einen Betreff eingeben.', false); return; }
+    if (!kRech) { showMsg('kMsg', 'Bitte wählen: Rechnung vorhanden, Ja oder Nein.', false); return; }
+    queue.push({ type: 'kasse', eintrag: { id: uid(), datum: dt, betrag: r2(kPlus ? b : -b), betreff: bt, rechnung: kRech } });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('kMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    $('kBetrag').value = ''; $('kBetreff').value = ''; $('kDatum').value = today(); kRech = '';
+    renderAll(); setStatus(); showMsg('kMsg', '✓ Gespeichert', true); sync();
+  };
+  $('kZaehlOk').onclick = function () {
+    var g = parseEuro($('kGezaehlt').value);
+    if (!(g >= 0)) { showMsg('kZMsg', 'Bitte den gezählten Betrag eingeben.', false); return; }
+    var soll = kSaldo(), df = r2(g - soll), t = today(), korr = df !== 0 && $('kKorr').checked;
+    queue.push({ type: 'kassezaehlung', soll: soll, eintrag: { id: uid(), datum: t, gezaehlt: r2(g) } });
+    if (korr) queue.push({ type: 'kasse', eintrag: { id: uid(), datum: t, betrag: df, betreff: 'Kassendifferenz bei Zählung', rechnung: 'nein' } });
+    if (!wr(LS.queue, queue)) { queue.pop(); if (korr) queue.pop(); showMsg('kZMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    $('kGezaehlt').value = ''; $('kKorr').checked = false;
+    renderAll(); setStatus();
+    showMsg('kZMsg', df === 0 ? '✓ Kasse stimmt, Zählung gespeichert' : '✓ Zählung gespeichert. Differenz ' + eur(df) + (korr ? ' (als Korrektur gebucht)' : ''), df === 0);
+    sync();
+  };
+  function kasseText() {
+    var all = allKasse().map(function (e, i) { return Object.assign({ i: i }, e); }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.i - b.i; });
+    var run = 0, t = ['Burahof Zimmermann – Kassenbuch ' + deDate(today()), 'Inhalt: ' + fmt(kSaldo(), 2) + ' €', ''];
+    all.forEach(function (e) { run = r2(run + e.betrag); e.stand = run; });
+    if (!all.length) t.push('Keine Buchungen.');
+    all.slice().reverse().forEach(function (e) { t.push(deDate(e.datum) + '  ' + eur(e.betrag) + '  ' + e.betreff + '  (Stand ' + fmt(e.stand, 2) + ' €)' + rechTxt(e.rechnung)); });
+    return { text: t.join('\n'), all: all };
+  }
+  $('kShare').onclick = function () { shareText(kasseText().text, 'kSendMsg', 'Kassenbuch'); };
+  $('kMail').onclick = function () { mailTo('Kassenbuch ' + deDate(today()), kasseText().text); };
+  $('kPdf').onclick = function () {
+    var k = kasseText(), rows = [{ h: 'Inhalt der Kasse: ' + fmt(kSaldo(), 2) + ' €' }];
+    k.all.slice().reverse().forEach(function (e) { rows.push({ d: e.datum, t: e.betreff + (e.rechnung === 'ja' ? ' (Rechnung: ja)' : e.rechnung === 'nein' ? ' (Rechnung: nein)' : ''), v: eur(e.betrag) }); });
+    if (!k.all.length) rows.push({ t: 'Keine Buchungen.' });
+    var r; try { r = listPdf('Kassenbuch', rows); } catch (e) { showMsg('kSendMsg', 'PDF konnte nicht erstellt werden.', false); return; }
+    sharePdfFile(r, 'Kassenbuch ' + today() + '.pdf', 'kSendMsg');
+  };
+
+  /* ============ Bestelltermin (Erinnerung über Google Kalender) ============ */
+  var tKat = 'Alle';
+  function allTermine() {
+    var weg = {}, out = [];
+    queue.forEach(function (q) { if (q.type === 'terminweg') weg[q.id] = 1; });
+    queue.forEach(function (q) { if (q.type === 'termin') out.push({ id: q.eintrag.id, datum: q.eintrag.datum, kat: q.eintrag.kat, pending: true }); });
+    cache.termine.forEach(function (t) { if (!out.some(function (o) { return o.id === t.id; })) out.push({ id: t.id, datum: t.datum, kat: t.kat, pending: false }); });
+    return out.filter(function (t) { return !weg[t.id] && t.datum >= today(); }).sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
+  }
+  function renderTermin() {
+    if ($('v-termin').hidden) return;
+    var c = $('tKat'); c.textContent = '';
+    ['Alle'].concat(KATS).forEach(function (k) { chip(c, k, tKat === k, function () { tKat = k; renderTermin(); }); });
+    var l = $('tListe'); l.textContent = '';
+    var ts = allTermine();
+    if (!ts.length) return;
+    var card = el('div', 'card'); card.appendChild(el('h3', null, 'Geplante Termine'));
+    ts.forEach(function (t) {
+      var r = el('div', 'e'), a = el('div');
+      a.appendChild(el('b', null, deDate(t.datum)));
+      a.appendChild(el('div', 's', t.kat === 'Alle' ? 'alle Bestellungen' : t.kat));
+      r.appendChild(a);
+      var b = el('div', 'rt');
+      if (t.pending) b.appendChild(el('div', 'p', 'ausstehend'));
+      b.appendChild(btns([['✕ Entfernen', function () {
+        queue = queue.filter(function (q) { return !(q.type === 'termin' && q.eintrag.id === t.id && !cache.termine.some(function (x) { return x.id === t.id; })); });
+        if (cache.termine.some(function (x) { return x.id === t.id; })) queue.push({ type: 'terminweg', id: t.id });
+        wr(LS.queue, queue); renderAll(); setStatus(); sync();
+      }, 'warn']]));
+      r.appendChild(b); card.appendChild(r);
+    });
+    l.appendChild(card);
+  }
+  $('tSave').onclick = function () {
+    var dt = $('tDatum').value;
+    if (!dt) { showMsg('tMsg', 'Bitte ein Datum wählen.', false); return; }
+    if (dt < today()) { showMsg('tMsg', 'Der Termin liegt in der Vergangenheit.', false); return; }
+    queue.push({ type: 'termin', eintrag: { id: uid(), datum: dt, kat: tKat } });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('tMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    $('tDatum').value = ''; renderAll(); setStatus();
+    showMsg('tMsg', '✓ Termin vorgemerkt, wird an den Kalender gesendet …', true);
+    sync().then(function () {
+      if (!queue.length) showMsg('tMsg', '✓ Erinnerung im Kalender angelegt', true);
+      else if (lastErr) showMsg('tMsg', 'Noch nicht angelegt: ' + lastErr, false);
+    });
+  };
 
   function hints() {
     var lohn = allLohn(), verk = allVerk(), ausg = allAusg(), best = allBest().filter(function (e) { return !e.bezahlt; });
@@ -989,11 +1551,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     $('hAusg').textContent = s > 0 ? 'offen ' + fmt(s, 2) + ' €' : 'nichts offen';
     $('hUeb').textContent = (f > 0 || s > 0) ? 'Saldo ' + (t > 0 ? '+' : '') + fmt(t, 2) + ' €' : 'wer schuldet wem';
     $('hBest').textContent = best.length ? best.length + ' offen' : 'Artikel bestellen';
+    KATS.forEach(function (k) { var n = best.filter(function (e) { return e.kat === k; }).length; $('hk-' + k).textContent = n ? n + ' offen' : 'nichts offen'; });
+    var nt = allTermine(); $('hTermin').textContent = nt.length ? 'nächster: ' + deDate(nt[0].datum) : 'Erinnerung festlegen';
+    wHints(); kHints();
     $('hListe').textContent = offen(cnt(lohn));
     $('hVListe').textContent = offen(cnt(verk));
     $('hAListe').textContent = offen(cnt(ausg.filter(function (e) { return e.typ !== 'Lohn'; })));
     $('hLAListe').textContent = offen(cnt(ausg.filter(function (e) { return e.typ === 'Lohn'; })));
-    $('hBListe').textContent = offen(best.length);
+    $('hBListe').textContent = offen(best.filter(function (e) { return e.kat === bk; }).length);
   }
 
   /* ============ Abrechnung / Beleg (Text + PDF) ============ */
@@ -1066,6 +1631,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       document.body.removeChild(ta); showMsg('bMsg', okc ? '✓ Text kopiert' : 'Kopieren nicht möglich, bitte „Text teilen“ nutzen.', okc);
     }
     try { navigator.clipboard.writeText(t).then(function () { showMsg('bMsg', '✓ Text kopiert', true); }, fb); } catch (e) { fb(); }
+  };
+  $('bMail').onclick = function () {
+    if (!belegName) { showMsg('bMsg', 'Bitte einen Kunden wählen.', false); return; }
+    mailTo('Abrechnung ' + belegName + ' ' + deDate(today()), belegText());
   };
   $('bTextShare').onclick = function () {
     if (!belegName) { showMsg('bMsg', 'Bitte einen Kunden wählen.', false); return; }
@@ -1223,7 +1792,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('lockCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
 
   /* ============ Start ============ */
-  function renderAll() { renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderUeb(); renderBeleg(); calc(); hints(); }
+  function renderAll() { renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
   function boot() {
     $('datum').value = today(); $('aDatum').value = today(); applyCfg(); applyBg();
