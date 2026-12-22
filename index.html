@@ -324,8 +324,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big" data-go="wber:Haushalt"><span class="ic">🏠</span>Haushalt<small id="wk-Haushalt">–</small></button>
     <button class="big" data-go="wber:Sonstiges"><span class="ic">📦</span>Sonstiges<small id="wk-Sonstiges">–</small></button>
   </div>
-  <div class="card" style="margin-top:14px"><h3>Alle Wartungen senden</h3>
-    <div class="inl" style="margin-top:0"><button class="ghost" id="wAllPdf" style="flex:1;padding:12px">📄 Als PDF senden</button></div>
+  <div class="card" style="margin-top:14px"><h3>Übersicht senden (alle Bereiche)</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="wAllPdf" style="flex:1;padding:12px">📄 Übersicht als PDF senden</button></div>
     <p class="msg" id="wAllMsg" role="status"></p></div>
 </section>
 
@@ -364,6 +364,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   </div>
   <button class="save" id="wSave">Wartung speichern</button>
   <button class="ghost" id="wCancel" hidden style="width:100%;margin-top:8px;padding:12px">Bearbeiten abbrechen</button>
+  <button class="ghost" id="wRemove" hidden style="width:100%;margin-top:8px;padding:12px;border-color:var(--warn);color:var(--warn)">🗑 Wartung entfernen</button>
+  <div class="confirm" id="wRemConf" hidden><div>Diese Wartung wirklich entfernen? Die Erinnerung im Google Kalender wird ebenfalls gelöscht.</div>
+    <div class="btnrow"><button class="edit" id="wRemNo" type="button">Abbrechen</button><button class="edit warn" id="wRemYes" type="button">Ja, entfernen</button></div></div>
   <p class="msg" id="wMsg" role="status"></p>
 </section>
 
@@ -429,7 +432,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 13;
+  var MIN_VERSION = 14;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -547,6 +550,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'anlageaendern': return { action: 'anlageaendern', id: q.id, name: q.name };
       case 'wartung': return { action: 'wartung', eintrag: q.eintrag };
       case 'wartungaendern': return { action: 'wartungaendern', eintrag: q.eintrag };
+      case 'wartungweg': return { action: 'wartungweg', id: q.id };
       case 'wartungfertig': return { action: 'wartungfertig', id: q.id, datum: q.datum, ende: !!q.ende };
       case 'termin': return { action: 'termin', eintrag: q.eintrag };
       case 'terminweg': return { action: 'terminweg', id: q.id };
@@ -1197,6 +1201,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         if (!out.some(function (w) { return w.id === q.eintrag.id; })) out.push(Object.assign({}, q.eintrag, { zuletzt: '', anker: q.eintrag.termin, pending: true }));
       } else if (q.type === 'wartungaendern') {
         out = out.map(function (w) { return w.id === q.eintrag.id ? Object.assign({}, w, q.eintrag, { anker: (w.termin === q.eintrag.termin && w.anker) ? w.anker : q.eintrag.termin, pending: true }) : w; });
+      } else if (q.type === 'wartungweg') {
+        out = out.filter(function (w) { return w.id !== q.id; });
       } else if (q.type === 'wartungfertig') {
         out = out.filter(function (w) {
           if (w.id !== q.id) return true;
@@ -1226,11 +1232,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       var c = $('wAnlListe'); c.textContent = '';
       var l = allAnl().filter(function (a) { return a.bereich === wb; }).sort(function (x, y) { return x.name.localeCompare(y.name, 'de'); });
       if (!l.length) c.appendChild(el('p', 'hint', 'Noch keine Anlage. Oben eine anlegen.'));
-      var ws = allWart(), t = today();
       l.forEach(function (a) {
-        var mine = ws.filter(function (w) { return w.anlage === a.id; }), d = mine.filter(function (w) { return w.termin <= t; }).length;
         var b = el('button', 'chip', a.name); b.type = 'button'; b.style.width = '100%';
-        b.appendChild(el('small', null, (mine.length ? mine.length + ' Wartung' + (mine.length > 1 ? 'en' : '') : 'keine Wartung') + (d ? ' · ' + d + ' fällig' : '') + (mine.length ? ' · nächste ' + deDate(mine[0].termin) : '') + (a.pending ? ' · ausstehend' : '')));
         b.onclick = function () { wa = a.id; go('wanl'); };
         c.appendChild(b);
       });
@@ -1265,7 +1268,6 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         if (w.termin <= t2) b.appendChild(el('div', 'p', w.termin < t2 ? 'überfällig' : 'heute'));
         else if (w.pending) b.appendChild(el('div', 'p', 'ausstehend'));
         var bl = [['✓ Erledigt', function () { wFertig(w, false); }, 'paid'], ['✎', function () { wEdit(w); }]];
-        if (w.intervall !== 'einmalig') bl.push(['Beenden', function () { wFertig(w, true); }, 'warn']);
         b.appendChild(btns(bl));
         r.appendChild(b); card.appendChild(r);
       });
@@ -1302,14 +1304,22 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function wFormClear() {
     wEditId = null; wTitelSel = ''; $('wText').value = ''; $('wTermin').value = ''; wInt = 'monat'; $('wNeuBox').hidden = true;
-    $('wFormTitle').textContent = 'Wartung anlegen'; $('wSave').textContent = 'Wartung speichern'; $('wCancel').hidden = true;
+    $('wFormTitle').textContent = 'Wartung anlegen'; $('wSave').textContent = 'Wartung speichern'; $('wCancel').hidden = true; $('wRemove').hidden = true; $('wRemConf').hidden = true;
   }
   function wEdit(w) {
     wEditId = w.id; wTitelSel = w.titel; $('wText').value = w.text || ''; $('wTermin').value = w.termin; wInt = w.intervall;
-    $('wFormTitle').textContent = 'Wartung bearbeiten'; $('wSave').textContent = 'Änderung speichern'; $('wCancel').hidden = false;
+    $('wFormTitle').textContent = 'Wartung bearbeiten'; $('wSave').textContent = 'Änderung speichern'; $('wCancel').hidden = false; $('wRemove').hidden = false; $('wRemConf').hidden = true;
     wEditKeep = true; go('wform');
   }
   $('wCancel').onclick = function () { wFormClear(); go('wprot'); };
+  $('wRemove').onclick = function () { $('wRemConf').hidden = false; $('wRemove').hidden = true; };
+  $('wRemNo').onclick = function () { $('wRemConf').hidden = true; $('wRemove').hidden = false; };
+  $('wRemYes').onclick = function () {
+    if (!wEditId) return;
+    queue.push({ type: 'wartungweg', id: wEditId });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('wMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    wFormClear(); setStatus(); go('wprot'); sync();
+  };
   $('wSave').onclick = function () {
     var titel = wTitelSel, text = $('wText').value.trim(), termin = $('wTermin').value;
     if (!wa) { showMsg('wMsg', 'Keine Anlage gewählt.', false); return; }
@@ -1380,11 +1390,22 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     info.groups.forEach(function (x) {
       rows.push({ h: x.anlage.bereich + ' – ' + x.anlage.name });
       x.list.forEach(function (w) {
-        rows.push({ d: w.termin, t: w.titel + ' (' + INTL[w.intervall] + ')', b: true });
-        if (w.text) wrapTxt(g0, w.text.replace(/\s*\n\s*/g, ' '), 1240 - 200 - 190).forEach(function (ln) { rows.push({ t: ln, ind: true }); });
+        rows.push({ d: w.termin, t: w.titel + ' (' + INTL[w.intervall] + ')', b: true, box: true });
+        if (w.text) wrapTxt(g0, w.text.replace(/\s*\n\s*/g, ' '), 1240 - 200 - 190 - 46).forEach(function (ln) { rows.push({ t: ln, ind: true, off: true }); });
       });
     });
     return listPdf('Wartung / Reparatur · ' + sub, rows);
+  }
+  // Grobe Übersicht: pro Bereich ein Block mit allen Anlagen, ohne einzelne Wartungen
+  function wartUebersichtRows() {
+    var rows = [], an = allAnl();
+    KATS.forEach(function (k) {
+      var l = an.filter(function (a) { return a.bereich === k; }).sort(function (x, y) { return x.name.localeCompare(y.name, 'de'); });
+      if (!l.length) return;
+      rows.push({ h: k });
+      l.forEach(function (a) { rows.push({ t: '•  ' + a.name, x: 40 }); });
+    });
+    return rows;
   }
   // Allgemeine Listen-PDF: Zeilen {h: Überschrift, d: Datum, t: Text, v: Betrag rechts, b: fett, ind: grau}
   function listPdf(title, rows) {
@@ -1401,9 +1422,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         y += RH;
         if (r.h) { g.font = 'bold 30px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(r.h, M, y); return; }
         g.fillStyle = '#1d2a1f';
-        if (r.d) { g.font = '26px Arial, Helvetica, sans-serif'; g.fillText(deDate(r.d), M, y); }
+        var off = (r.box || r.off) ? 46 : 0;
+        if (r.box) { g.strokeStyle = '#1d2a1f'; g.lineWidth = 3; g.strokeRect(M, y - 25, 28, 28); }
+        if (r.d) { g.font = '26px Arial, Helvetica, sans-serif'; g.fillText(deDate(r.d), M + off, y); }
         g.font = (r.b ? 'bold ' : '') + '26px Arial, Helvetica, sans-serif';
-        var txt = r.t, x0 = M + 190, maxW = W - M - x0 - (r.v ? 230 : 0);
+        var txt = r.t, x0 = (r.x != null ? M + r.x : M + 190 + off), maxW = W - M - x0 - (r.v ? 230 : 0);
         while (g.measureText(txt).width > maxW && txt.length > 4) txt = txt.slice(0, -2);
         if (r.ind) { g.fillStyle = '#456'; }
         g.fillText(txt, x0, y);
@@ -1426,7 +1449,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     }
   }
   function wSend(kind, scopeFn, subFn, msgId) {
-    var sc = scopeFn(), info = wartText(sc), sub = subFn();
+    var sc = scopeFn(), sub = subFn();
+    if (sc.all) {
+      var ur = wartUebersichtRows();
+      if (!ur.length) { showMsg(msgId, 'Noch keine Anlagen vorhanden.', false); return; }
+      var ru; try { ru = listPdf('Wartung / Reparatur · Übersicht', ur); } catch (e) { showMsg(msgId, 'PDF konnte nicht erstellt werden.', false); return; }
+      sharePdfFile(ru, 'Wartung Übersicht ' + today() + '.pdf', msgId); return;
+    }
+    var info = wartText(sc);
     if (!info.n) { showMsg(msgId, 'Keine Wartungen vorhanden.', false); return; }
     if (kind === 'share') shareText(info.text, msgId, 'Wartung ' + sub);
     else if (kind === 'mail') mailTo('Wartung / Reparatur ' + sub + ' ' + deDate(today()), info.text);
@@ -1435,7 +1465,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       sharePdfFile(r, ('Wartung ' + sub).replace(/[^\w äöüÄÖÜß.-]/g, '') + ' ' + today() + '.pdf', msgId);
     }
   }
-  function scAll() { return {}; } function scBer() { return { bereich: wb }; } function scAnl() { return { anlage: wa }; }
+  function scAll() { return { all: true }; } function scBer() { return { bereich: wb }; } function scAnl() { return { anlage: wa }; }
   function subAll() { return 'alle Bereiche'; } function subBer() { return wb; } function subAnl() { var a = anlById(wa); return a ? a.bereich + ' ' + a.name : 'Anlage'; }
   [['wAll', scAll, subAll, 'wAllMsg'], ['wBer', scBer, subBer, 'wBerMsg'], ['wAnl', scAnl, subAnl, 'wAnlSendMsg']].forEach(function (c) {
     $(c[0] + 'Pdf').onclick = function () { wSend('pdf', c[1], c[2], c[3]); };
