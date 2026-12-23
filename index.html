@@ -87,7 +87,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 .edit.warn{border-color:var(--warn);color:var(--warn)}
 .undo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--g1);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
 .undo .ghost{padding:6px 10px;font-size:13px}
-.confirm{margin-top:10px;padding:10px;border:2px solid var(--warn);border-radius:10px;font-size:14px}
+.rmask{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.rbox{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:420px;border:2px solid var(--warn)}.rbox input{width:100%;margin-top:10px}.confirm{margin-top:10px;padding:10px;border:2px solid var(--warn);border-radius:10px;font-size:14px}
 #lock{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,45,28,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #lock .card{width:100%;max-width:380px;text-align:center}
 #lock h2{margin:0 0 4px;color:var(--g1)}
@@ -467,6 +467,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big" data-go="wform"><span class="ic">➕</span>Wartung hinzufügen<small>Neu anlegen</small></button>
     <button class="big" data-go="wprot"><span class="ic">📋</span>Wartungsprotokoll öffnen<small id="hWP">–</small><span class="bdg" id="bdwp" hidden></span></button>
   </div>
+  <button class="ghost" id="wAnlRemove" style="width:100%;margin-top:12px;padding:12px;border-color:var(--warn);color:var(--warn)">✕ Anlage entfernen</button>
 </section>
 
 <!-- WARTUNG: hinzufügen -->
@@ -548,7 +549,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 17;
+  var MIN_VERSION = 18;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -603,15 +604,38 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function normA(e) { e.buch = (e.buch === 'ja' || e.buch === 'nein') ? e.buch : ''; e.betrag = Number(e.betrag) || 0; e.bezahlt = !!e.bezahlt; if (e.typ !== 'Lohn') e.typ = ''; return e; }
 
+  function delIds(art) { var o = {}; queue.forEach(function (q) { if (q.type === 'loeschen' && q.art === art) o[q.id] = 1; }); return o; }
+  // Abfrage "Grund" (Pflicht, Freitext) vor jedem Entfernen
+  function askRemove(titel, cb) {
+    var m = el('div', 'rmask'), b = el('div', 'rbox');
+    b.appendChild(el('b', null, titel));
+    b.appendChild(el('div', 's', 'Warum wird das entfernt? (Pflichtfeld)'));
+    var inp = el('input'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = 'Grund eintippen'; b.appendChild(inp);
+    var msg = el('p', 'msg'); b.appendChild(msg);
+    function close() { if (m.parentNode) m.parentNode.removeChild(m); }
+    var row = btns([['Abbrechen', close], ['✕ Entfernen bestätigen', function () {
+      var g = inp.value.trim();
+      if (!g) { msg.textContent = 'Bitte einen Grund eintippen.'; msg.className = 'msg err'; inp.focus(); return; }
+      close(); cb(g.slice(0, 200));
+    }, 'warn']]);
+    b.appendChild(row); m.appendChild(b); document.body.appendChild(m); inp.focus();
+  }
+  function removeEntry(art, id, grund) {
+    queue.push({ type: 'loeschen', art: art, id: id, grund: grund });
+    if (!wr(LS.queue, queue)) { queue.pop(); return false; }
+    renderAll(); setStatus(); sync(); return true;
+  }
+  function rmBtn(art, e, titel) { return ['✕ Entfernen', function () { askRemove(titel, function (g) { removeEntry(art, e.id, g); }); }, 'warn']; }
+
   function allLohn() {
-    var chg = {}, out = [];
+    var chg = {}, out = [], dl = delIds('lohn');
     queue.forEach(function (q) {
       if (q.type === 'aendern') chg[q.eintrag.id] = 1;
       if (q.type === 'bezahlt' && q.art === 'lohn') q.ids.forEach(function (i) { chg[i] = 1; });
     });
     queue.forEach(function (q) { if (q.type === 'lohn') out.push(Object.assign({ pending: true }, norm(Object.assign({}, q.eintrag)))); });
     cache.lohn.forEach(function (e) { out.push(Object.assign({}, norm(e), { pending: !!chg[e.id] })); });
-    return out;
+    return out.filter(function (e) { return !dl[e.id]; });
   }
   function allBuchungen(typ, qNeu, qAend, art, liste) {
     var chg = {}, out = [];
@@ -621,7 +645,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     queue.forEach(function (q) { if (q.type === qNeu) out.push(Object.assign({ pending: true }, normA(Object.assign({}, q.eintrag)))); });
     liste.forEach(function (e) { out.push(Object.assign({}, normA(e), { pending: !!chg[e.id] })); });
-    return out;
+    var dl = delIds(art);
+    return out.filter(function (e) { return !dl[e.id]; });
   }
   function allAusg() { return allBuchungen('', 'ausgabe', 'aaendern', 'ausgabe', cache.ausgaben); }
   function allVerk() { return allBuchungen('', 'verkauf', 'vaendern', 'verkauf', cache.verkaeufe); }
@@ -631,7 +656,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     queue.forEach(function (q) { if (q.type === 'bestellung') out.push(Object.assign({ pending: true, bezahlt: false }, q.eintrag)); });
     cache.bestellungen.forEach(function (e) { out.push(Object.assign({}, e, { bezahlt: !!e.bezahlt, pending: !!chg[e.id] })); });
     out.forEach(function (e) { if (!e.kat) e.kat = 'Sonstiges'; });
-    return out;
+    var dl = delIds('bestellung');
+    return out.filter(function (e) { return !dl[e.id]; });
   }
   function sumOffen(list, f) { var s = 0; list.forEach(function (e) { if (!e.bezahlt) s += e[f]; }); return r2(s); }
 
@@ -663,7 +689,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'artikel': return { action: 'artikel', name: q.name, kat: q.kat };
       case 'alpe': return { action: 'alpe', art: q.art, eintrag: q.eintrag };
       case 'alpeaendern': return { action: 'alpeaendern', art: q.art, eintrag: q.eintrag };
-      case 'alpeweg': return { action: 'alpeweg', art: q.art, id: q.id };
+      case 'alpeweg': return { action: 'alpeweg', art: q.art, id: q.id, grund: q.grund || '' };
+      case 'loeschen': return { action: 'loeschen', art: q.art, id: q.id, grund: q.grund || '' };
       case 'alpepreise': return { action: 'alpepreise', jahr: q.jahr, preise: q.preise };
       case 'alpezahlung': return { action: 'alpezahlung', ids: q.ids, zahl: q.zahl };
       case 'kasse': return { action: 'kasse', eintrag: q.eintrag };
@@ -673,7 +700,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'anlageaendern': return { action: 'anlageaendern', id: q.id, name: q.name };
       case 'wartung': return { action: 'wartung', eintrag: q.eintrag };
       case 'wartungaendern': return { action: 'wartungaendern', eintrag: q.eintrag };
-      case 'wartungweg': return { action: 'wartungweg', id: q.id };
+      case 'wartungweg': return { action: 'wartungweg', id: q.id, grund: q.grund || '' };
       case 'wartungfertig': return { action: 'wartungfertig', id: q.id, datum: q.datum, ende: !!q.ende };
       case 'termin': return { action: 'termin', eintrag: q.eintrag };
       case 'terminweg': return { action: 'terminweg', id: q.id };
@@ -1084,7 +1111,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function hideUndo() { UNDO_IDS.forEach(function (id) { $(id).hidden = true; }); }
 
   /* ============ Zeilen ============ */
-  function rowLohn(e) {
+  function rowLohn(e, noRm) {
     var r = el('div', 'e'), a = el('div');
     a.appendChild(el('b', null, e.maschine + ' · ' + deDate(e.datum)));
     a.appendChild(el('div', 's', fmt(e.stunden, 2) + ' h' + (e.satz > 0 ? ' × ' + fmt(e.satz, 2) + ' €/h' : '') + ' = ' + fmt(e.betrag, 2) + ' €'));
@@ -1092,21 +1119,21 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     r.appendChild(a);
     var b = el('div', 'rt'); b.appendChild(el('b', null, fmt(e.gesamt, 2) + ' €'));
     if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
-    b.appendChild(btns([['✎ Ändern', function () { openEdit(e); }], ['✓ Bezahlt', function () { setBezahlt('lohn', [e.id], true); }, 'paid']]));
+    b.appendChild(btns([['✎ Ändern', function () { openEdit(e); }], ['✓ Bezahlt', function () { setBezahlt('lohn', [e.id], true); }, 'paid']].concat(noRm ? [] : [rmBtn('lohn', e, 'Einsatz ' + e.maschine + ' ' + deDate(e.datum) + ' entfernen?')])));
     r.appendChild(b); return r;
   }
-  function rowBuch(e, kind, art) {
+  function rowBuch(e, kind, art, noRm) {
     var r = el('div', 'e'), a = el('div');
     a.appendChild(el('b', null, e.bez));
     a.appendChild(el('div', 's', deDate(e.datum)));
     r.appendChild(a);
     var b = el('div', 'rt'); b.appendChild(el('b', null, fmt(e.betrag, 2) + ' €'));
     if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
-    b.appendChild(btns([['✎ Ändern', function () { openEditA(e, kind); }], ['✓ Bezahlt', function () { setBezahlt(art, [e.id], true); }, 'paid']]));
+    b.appendChild(btns([['✎ Ändern', function () { openEditA(e, kind); }], ['✓ Bezahlt', function () { setBezahlt(art, [e.id], true); }, 'paid']].concat(noRm ? [] : [rmBtn(art, e, '„' + e.bez + '“ entfernen?')])));
     r.appendChild(b); return r;
   }
-  function rowAusg(e) { return rowBuch(e, e.typ === 'Lohn' ? 'lohna' : 'ausg', 'ausgabe'); }
-  function rowVerk(e) { return rowBuch(e, 'verk', 'verkauf'); }
+  function rowAusg(e, noRm) { return rowBuch(e, e.typ === 'Lohn' ? 'lohna' : 'ausg', 'ausgabe', noRm === true); }
+  function rowVerk(e, noRm) { return rowBuch(e, 'verk', 'verkauf', noRm === true); }
   function byDate(a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; }
 
   /* ============ Offene Einträge (Einnahmen / Ausgaben / Verkauf) ============ */
@@ -1189,10 +1216,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         body.appendChild(btns([['📄 Abrechnung / Beleg', function () { belegName = x.n; go('beleg'); }]]));
         if (x.L.length || x.V.length) {
           body.appendChild(el('h4', null, 'Einnahmen (offen)'));
-          x.L.sort(byDate).forEach(function (e) { body.appendChild(rowLohn(e)); });
-          x.V.sort(byDate).forEach(function (e) { body.appendChild(rowVerk(e)); });
+          x.L.sort(byDate).forEach(function (e) { body.appendChild(rowLohn(e, true)); });
+          x.V.sort(byDate).forEach(function (e) { body.appendChild(rowVerk(e, true)); });
         }
-        if (x.A.length) { body.appendChild(el('h4', null, 'Ausgaben (offen)')); x.A.sort(byDate).forEach(function (e) { body.appendChild(rowAusg(e)); }); }
+        if (x.A.length) { body.appendChild(el('h4', null, 'Ausgaben (offen)')); x.A.sort(byDate).forEach(function (e) { body.appendChild(rowAusg(e, true)); }); }
         card.appendChild(body);
       }
       c.appendChild(card);
@@ -1263,7 +1290,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       r.appendChild(a);
       var b = el('div', 'rt');
       if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
-      b.appendChild(btns([['✓ Bestellt', function () { setBezahlt('bestellung', [e.id], true); }, 'paid']]));
+      b.appendChild(btns([['✓ Bestellt', function () { setBezahlt('bestellung', [e.id], true); }, 'paid'], rmBtn('bestellung', e, '„' + e.artikel + '“ entfernen?')]));
       r.appendChild(b); card.appendChild(r);
     });
     var ids = list.map(function (e) { return e.id; });
@@ -1343,7 +1370,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       if (q.type === 'anlage') { if (!out.some(function (a) { return a.id === q.eintrag.id; })) out.push({ id: q.eintrag.id, bereich: q.eintrag.bereich, name: q.eintrag.name, pending: true }); }
       else if (q.type === 'anlageaendern') out.forEach(function (a) { if (a.id === q.id) { a.name = q.name; a.pending = true; } });
     });
-    return out;
+    var dl = delIds('anlage');
+    return out.filter(function (a) { return !dl[a.id]; });
   }
   function anlById(id) { var r = null; allAnl().forEach(function (a) { if (a.id === id) r = a; }); return r; }
   function allWart() {
@@ -1364,6 +1392,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         });
       }
     });
+    out = out.filter(function (w) { return !!anlById(w.anlage); });
     return out.sort(function (a, b) { return a.termin < b.termin ? -1 : a.termin > b.termin ? 1 : a.titel.localeCompare(b.titel, 'de'); });
   }
   function wHints() {
@@ -1466,7 +1495,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     wEditKeep = true; go('wform');
   }
   $('wCancel').onclick = function () { wFormClear(); go('wprot'); };
-  $('wRemove').onclick = function () { $('wRemConf').hidden = false; $('wRemove').hidden = true; };
+  $('wRemove').onclick = function () {
+    if (!wEditId) return; var id = wEditId;
+    askRemove('Wartung entfernen? Die Erinnerung im Google Kalender wird ebenfalls gelöscht.', function (g) {
+      queue.push({ type: 'wartungweg', id: id, grund: g });
+      if (!wr(LS.queue, queue)) { queue.pop(); showMsg('wMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+      wFormClear(); setStatus(); go('wprot'); sync();
+    });
+  };
   $('wRemNo').onclick = function () { $('wRemConf').hidden = true; $('wRemove').hidden = false; };
   $('wRemYes').onclick = function () {
     if (!wEditId) return;
@@ -1498,6 +1534,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     queue.push({ type: 'anlage', eintrag: { id: uid(), bereich: wb, name: n } });
     if (!wr(LS.queue, queue)) { queue.pop(); showMsg('wAnlMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
     $('wAnlName').value = ''; showMsg('wAnlMsg', '✓ Angelegt', true); renderAll(); setStatus(); sync();
+  };
+  $('wAnlRemove').onclick = function () {
+    var a = anlById(wa); if (!a) return; var id = a.id;
+    askRemove('Anlage „' + a.name + '“ entfernen? Alle Wartungen und Kalender-Erinnerungen dazu werden ebenfalls entfernt.', function (g) { if (removeEntry('anlage', id, g)) go('wber'); });
   };
   $('wRename').onclick = function () { var a = anlById(wa); if (!a) return; $('wRenName').value = a.name; $('wRenBox').hidden = !$('wRenBox').hidden; };
   $('wRenOk').onclick = function () {
@@ -1678,7 +1718,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function allKasse() {
     var out = cache.kasse.map(function (e) { return { id: e.id, datum: e.datum, betrag: e.betrag, betreff: e.betreff, rechnung: e.rechnung || '', pending: false }; });
     queue.forEach(function (q) { if (q.type === 'kasse' && !out.some(function (e) { return e.id === q.eintrag.id; })) out.push(Object.assign({ pending: true }, q.eintrag)); });
-    return out;
+    var dl = delIds('kasse');
+    return out.filter(function (e) { return !dl[e.id]; });
   }
   function kSaldo() { var s = 0; allKasse().forEach(function (e) { s += e.betrag; }); return r2(s); }
   function allZaehl() {
@@ -1756,6 +1797,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       r.appendChild(a);
       var b = el('div', 'rt'); b.appendChild(el('b', null, eur(e.betrag)));
       if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
+      b.appendChild(btns([rmBtn('kasse', e, 'Buchung „' + e.betreff + '“ entfernen?')]));
       r.appendChild(b); card.appendChild(r);
     });
     if (all.length > 30 && !kAlle) card.appendChild(btns([['Alle ' + all.length + ' anzeigen', function () { kAlle = true; renderKasse(); }]]));
@@ -1875,13 +1917,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     a.appendChild(el('b', null, main)); a.appendChild(el('div', 's', sub)); r.appendChild(a);
     var b = el('div', 'rt'); if (right) b.appendChild(el('b', null, right)); if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
     b.appendChild(btns([['✎ Ändern', function () { alpEditStart(art, e); }],
-      [alpAsk === art + e.id ? 'Wirklich entfernen?' : '✕ Entfernen', function () {
-        if (alpAsk !== art + e.id) { alpAsk = art + e.id; renderAlpe(); return; }
-        alpAsk = '';
-        var pend = queue.some(function (q) { return q.type === 'alpe' && q.art === art && q.eintrag.id === e.id; }) && !((cache.alpe[art] || []).some(function (x) { return x.id === e.id; }));
-        if (pend) queue = queue.filter(function (q) { return !(q.art === art && q.eintrag && q.eintrag.id === e.id); });
-        else queue.push({ type: 'alpeweg', art: art, id: e.id });
-        wr(LS.queue, queue); renderAll(); setStatus(); sync();
+      ['✕ Entfernen', function () {
+        askRemove('Eintrag entfernen?', function (g) {
+          var pend = queue.some(function (q) { return q.type === 'alpe' && q.art === art && q.eintrag.id === e.id; }) && !((cache.alpe[art] || []).some(function (x) { return x.id === e.id; }));
+          if (pend) queue = queue.filter(function (q) { return !(q.art === art && q.eintrag && q.eintrag.id === e.id); });
+          else queue.push({ type: 'alpeweg', art: art, id: e.id, grund: g });
+          wr(LS.queue, queue); renderAll(); setStatus(); sync();
+        });
       }, 'warn']]));
     r.appendChild(b); return r;
   }
