@@ -128,7 +128,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     </div>
     <button class="big wide" data-go="best"><span class="ic">🛒</span><span>Bestellungen<br><small id="hBest">Artikel bestellen</small></span><span class="bdg" id="bdBest" hidden></span></button>
     <button class="big wide" data-go="kasse"><span class="ic">💰</span><span>Kasse<br><small id="hKasse">Ein- und Auszahlungen</small></span><span class="bdg" id="bdKasse" hidden></span></button>
-    <button class="big wide" data-go="alpe"><span class="ic">🏔️</span><span>Alpe<br><small id="hAlpe">Bezug, Verkauf, Kosten</small></span></button>
+    <button class="big wide" data-go="alpe"><span class="ic">🏔️</span><span>Alpe<br><small id="hAlpe">Bezug, Verkauf, Kosten</small></span><span class="bdg" id="bdAlpe" hidden></span></button>
     <button class="big wide" data-go="wart"><span class="ic">🔧</span><span>Wartung / Reparatur<br><small id="hWart">Anlagen und Termine</small></span><span class="bdg" id="bdWart" hidden></span></button>
   </div>
 </section>
@@ -329,7 +329,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big" data-go="abezug"><span class="ic">📦</span>Bezug von der Alpe<small id="hAbezug">kg erfassen</small></button>
     <button class="big" data-go="averk"><span class="ic">🧀</span>Verkauf<small id="hAverk">wer hat was gekauft</small></button>
     <button class="big" data-go="akost"><span class="ic">💶</span>Alpkosten<small id="hAkost">Alpung, Überzug …</small></button>
-    <button class="big" data-go="aoffen"><span class="ic">📮</span>Offene Rechnungen<small id="hAoffen">wer hat noch offen</small></button>
+    <button class="big" data-go="aoffen"><span class="ic">📮</span>Offene Rechnungen<small id="hAoffen">wer hat noch offen</small><span class="bdg" id="bdAoffen" hidden></span></button>
     <button class="big" data-go="abil"><span class="ic">📊</span>Übersicht<small id="hAbil">Bilanz</small></button>
   </div>
   <div class="card" id="alNeuBox" hidden style="margin-top:12px"><h3>Neuer Alpsommer</h3>
@@ -394,6 +394,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <!-- ALPE: Offene Rechnungen -->
 <section id="v-aoffen" hidden>
   <div class="top"><button class="back" data-go="alpe" aria-label="Zurück">←</button><h2>Offene Rechnungen</h2><button class="back" id="reloadAo" aria-label="Aktualisieren">↻</button></div>
+  <div class="chips" id="ajc5" style="margin-bottom:12px"></div>
   <p class="msg" id="aoMsg" role="status"></p>
   <div id="aoListe"></div>
 </section>
@@ -1705,9 +1706,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       setB('bdb-' + k, bo.filter(function (e) { return e.kat === k; }).length);
       setB('bdw-' + k, wo.filter(function (w) { return anlById(w.anlage).bereich === k; }).length);
     });
+    var nAo = 0, oj = alpOffenJahre(); Object.keys(oj).forEach(function (y) { nAo += alpOffen(y).length; });
+    setB('bdAlpe', nAo); setB('bdAoffen', nAo);
     setB('bdbk', bo.filter(function (e) { return e.kat === bk; }).length);
     setB('bdwp', wo.filter(function (w) { return w.anlage === wa; }).length);
-    var total = nW + nB + nK;
+    var total = nW + nB + nK + nAo;
     try {
       if (total > 0 && navigator.setAppBadge) navigator.setAppBadge(total).catch(function () {});
       else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
@@ -1864,7 +1867,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function alpEur(e, jahr) { var p = alpPreise(jahr || (e.datum ? String(e.datum).slice(0, 4) : alpJahr)); return r2((Number(e.bu) || 0) * p.bu + (Number(e.sk) || 0) * p.sk + (Number(e.bk) || 0) * p.bk); }
   function alpJahrChips(id) {
     var c = $(id); if (!c) return; c.textContent = '';
-    alpJahre().forEach(function (y) { chip(c, 'Alpsommer ' + y, alpJahr === y, function () { alpJahr = y; ['apBU', 'apSK', 'apBK'].forEach(function (i) { delete $(i).dataset.dirty; }); renderAll(); }); });
+    alpJahre().forEach(function (y) { chip(c, 'Alpsommer ' + y + ((id === 'ajc5' && alpOffenJahre()[y]) ? ' ●' : ''), alpJahr === y, function () { alpJahr = y; ['apBU', 'apSK', 'apBK'].forEach(function (i) { delete $(i).dataset.dirty; }); renderAll(); }); });
     if (id === 'ajc0') chip(c, '＋ Neuer Alpsommer', false, function () { $('alNeuBox').hidden = false; $('alNeuJahr').value = String(Number(alpJahre()[0]) + 1); $('alNeuMsg').textContent = ''; $('alNeuJahr').focus(); });
   }
   function alpRow(art, e, main, sub, right) {
@@ -1892,11 +1895,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       $('hAkost').textContent = bil.kostenSum ? fmt(bil.kostenSum, 2) + ' €' : 'Alpung, Überzug …';
       $('hAbil').textContent = (nb || nv || bil.kostenSum) ? 'Bilanz ' + fmt(bil.ohne, 2) + ' €' : 'Bilanz';
     }
-    var off = alpOffen();
-    if ($('hAoffen')) $('hAoffen').textContent = off.length ? fmt(r2(off.reduce(function (s, k) { return s + k.eur; }, 0)), 2) + ' € offen' : 'alles bezahlt';
+    var off = alpOffen(alpJahr);
+    if ($('hAoffen')) $('hAoffen').textContent = off.length ? fmt(r2(off.reduce(function (s, k) { return s + k.eur; }, 0)), 2) + ' € offen' : (Object.keys(alpOffenJahre()).length ? 'in anderem Jahr offen' : 'alles bezahlt');
     if (!any) return;
     renderAoffen(off);
-    ['ajc0', 'ajc1', 'ajc2', 'ajc3', 'ajc4'].forEach(alpJahrChips);
+    ['ajc0', 'ajc1', 'ajc2', 'ajc3', 'ajc4', 'ajc5'].forEach(alpJahrChips);
     // Bezug
     var l = $('abListe'); l.textContent = '';
     var card = el('div', 'card'), bz = alpYear('bezug'); card.appendChild(el('h3', null, 'Bezug ' + alpJahr + ' (' + bz.length + ')'));
@@ -1960,10 +1963,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     }
   }
 
-  // Offene Verkäufe aller Alpsommer, nach Käufer gruppiert
-  function alpOffen() {
+  // Offene Verkäufe eines Alpsommers (ohne Jahr: alle), nach Käufer gruppiert; offene Alpsommer-Jahre für die roten Punkte
+  function alpOffenJahre() { var o = {}; allAlpe('verkauf').forEach(function (e) { if (e.zahl === 'offen') o[String(e.datum).slice(0, 4)] = (o[String(e.datum).slice(0, 4)] || 0) + 1; }); return o; }
+  function alpOffen(jahr) {
     var m = {}, order = [];
-    allAlpe('verkauf').filter(function (e) { return e.zahl === 'offen'; }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; }).forEach(function (e) {
+    allAlpe('verkauf').filter(function (e) { return e.zahl === 'offen' && (!jahr || String(e.datum).slice(0, 4) === jahr); }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; }).forEach(function (e) {
       var n = String(e.kunde || '').trim(), key = n.toLowerCase();
       if (!m[key]) { m[key] = { name: n, items: [], eur: 0 }; order.push(key); }
       m[key].items.push(e); m[key].eur = r2(m[key].eur + alpEur(e));
@@ -1973,7 +1977,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var aoAsk = '';
   function renderAoffen(off) {
     var l = $('aoListe'); l.textContent = '';
-    if (!off.length) { var c0 = el('div', 'card'); c0.appendChild(el('p', 'hint', 'Nichts offen. Alle Verkäufe sind bezahlt.')); l.appendChild(c0); return; }
+    if (!off.length) { var c0 = el('div', 'card'); c0.appendChild(el('p', 'hint', 'Nichts offen im Alpsommer ' + alpJahr + '.')); l.appendChild(c0); return; }
     var tot = el('div', 'card'), sm = el('div', 'sum'); sm.appendChild(el('span', null, 'Offen gesamt')); sm.appendChild(el('span', null, fmt(r2(off.reduce(function (s, k) { return s + k.eur; }, 0)), 2) + ' €')); tot.appendChild(sm); l.appendChild(tot);
     off.forEach(function (k) {
       var card = el('div', 'card'), h = el('div', 'sum'); h.appendChild(el('span', null, k.name)); h.appendChild(el('span', null, fmt(k.eur, 2) + ' €')); card.appendChild(h);
@@ -1994,17 +1998,55 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
   }
   function alpRechnung(k) {
-    var rows = [{ h: 'Rechnung an ' + k.name }];
+    var r; try { r = alpRechnungPages(k); } catch (e) { showMsg('aoMsg', 'PDF konnte nicht erstellt werden.', false); return; }
+    sharePdfFile(r, ('Rechnung Alpe ' + k.name).replace(/[^\w äöüÄÖÜß.-]/g, '') + ' ' + today() + '.pdf', 'aoMsg');
+  }
+  // gleiches Layout wie die Abrechnung bei Einnahmen/Ausgaben: An, Name, Datum, Titel, Tabelle, Betrag ganz unten
+  function alpRechnungPages(k) {
+    var W = 1240, H = 1754, M = 100, RH = 46, perPage = 19, pages = [], idx = 0, rows = [{ h: 'Leistungen' }];
     k.items.forEach(function (e) {
       var p = alpPreise(String(e.datum).slice(0, 4));
       ALP.forEach(function (a) {
         var q = Number(e[a[0]]) || 0;
-        if (q > 0) rows.push({ d: e.datum, t: a[1] + ' · ' + kgTxt(q) + ' × ' + fmt(p[a[0]], 2) + ' €', v: fmt(r2(q * p[a[0]]), 2) + ' €' });
+        if (q > 0) rows.push({ d: e.datum, t: a[1] + ', ' + kgTxt(q) + ' × ' + fmt(p[a[0]], 2) + ' €', v: fmt(r2(q * p[a[0]]), 2) + ' €' });
       });
     });
-    rows.push({ h: 'Summe: ' + fmt(k.eur, 2) + ' €' });
-    var r; try { r = listPdf('Rechnung Alpe', rows); } catch (e) { showMsg('aoMsg', 'PDF konnte nicht erstellt werden.', false); return; }
-    sharePdfFile(r, ('Rechnung Alpe ' + k.name).replace(/[^\w äöüÄÖÜß.-]/g, '') + ' ' + today() + '.pdf', 'aoMsg');
+    rows.push({ s: 'Summe Leistungen', v: fmt(k.eur, 2) + ' €' });
+    var jahre = {}; k.items.forEach(function (e) { jahre[String(e.datum).slice(0, 4)] = 1; });
+    do {
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+      var y = pdfKopf(g, W, M);
+      g.font = '22px ' + SANS; g.fillStyle = '#5a6b5c'; g.fillText('An', M, y + 36);
+      g.font = 'bold 36px ' + SANS; g.fillStyle = '#1d2a1f'; g.fillText(k.name, M, y + 80);
+      g.font = '26px ' + SANS; g.fillStyle = '#44524a'; g.textAlign = 'right'; g.fillText('Tschagguns, ' + deDate(today()), W - M, y + 80); g.textAlign = 'left';
+      g.font = 'bold 40px ' + SERIF; g.fillStyle = '#1f4d2b'; g.fillText('Rechnung', M, y + 160);
+      g.font = '26px ' + SANS; g.fillStyle = '#44524a'; g.fillText('Alpsommer ' + Object.keys(jahre).sort().join(', '), M, y + 200); y += 220;
+      rows.slice(idx, idx + perPage).forEach(function (r) {
+        y += RH;
+        if (r.h) { g.font = 'bold 30px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(r.h, M, y); return; }
+        if (r.s) { g.font = 'bold 28px Arial, Helvetica, sans-serif'; g.fillStyle = '#1d2a1f'; g.textAlign = 'right'; g.fillText(r.s + ':  ' + r.v, W - M, y); g.textAlign = 'left'; return; }
+        g.font = '28px Arial, Helvetica, sans-serif'; g.fillStyle = '#1d2a1f';
+        var x0 = M;
+        if (r.d) { g.fillText(deDate(r.d), M, y); x0 = M + 190; }
+        var txt = r.t;
+        while (g.measureText(txt).width > W - M - x0 - 190 && txt.length > 4) txt = txt.slice(0, -2);
+        g.fillText(txt, x0, y);
+        if (r.v) { g.textAlign = 'right'; g.fillText(r.v, W - M, y); g.textAlign = 'left'; }
+        g.fillStyle = '#dde6d9'; g.fillRect(M, y + 14, W - 2 * M, 1);
+      });
+      idx += perPage;
+      if (idx >= rows.length) {
+        y += 80; g.fillStyle = '#1f4d2b'; g.fillRect(M, y - 50, W - 2 * M, 3);
+        g.textAlign = 'right';
+        g.font = 'bold 28px Arial, Helvetica, sans-serif'; g.fillStyle = '#456'; g.fillText('Offener Betrag', W - M, y); y += 56;
+        g.font = 'bold 48px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(fmt(k.eur, 2) + ' €', W - M, y);
+        g.textAlign = 'left';
+      }
+      pdfFuss(g, W, H, M, pages.length + 1, Math.max(1, Math.ceil(rows.length / perPage)));
+      pages.push(cv.toDataURL('image/jpeg', 0.92));
+    } while (idx < rows.length);
+    return { pages: pages, W: W, H: H };
   }
   $('alNeuCancel').onclick = function () { $('alNeuBox').hidden = true; };
   $('alNeuOk').onclick = function () {
