@@ -57,6 +57,8 @@ input[type=date],input[type=text],input[type=password],input[type=url]{width:100
 .ghost{border:2px solid var(--g2);background:#fff;color:var(--g1);border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer}
 .msg{margin:8px 0 0;font-weight:700;min-height:1.2em}
 .msg.ok{color:var(--g2)}.msg.bad{color:var(--warn)}
+.msg.ok:not(:empty),.msg.bad:not(:empty){background:#fff;border:2px solid;border-radius:10px;padding:9px 12px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.msg.ok:not(:empty){border-color:var(--g2);color:#14532d}.msg.bad:not(:empty){border-color:var(--warn);color:#9b1c1c}
 .inl{display:flex;gap:8px;margin-top:8px}
 .e{padding:10px 0;border-bottom:1px solid #dde6d9;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
 .e:last-child{border:0}
@@ -118,7 +120,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <h1>🌾 Burahof Zimmermann</h1>
   <div class="statusrow"><div class="status" id="status" role="status"></div><button class="gear" data-go="set" aria-label="Einstellungen" title="Einstellungen">⚙️</button></div>
   <div class="grid">
-    <a class="big wide" id="eama" href="https://www.eama.at" target="_blank" rel="noopener"><span class="ic">🌐</span><span>eAMA öffnen</span></a>
+    <button class="big wide" data-go="links"><span class="ic">🌐</span><span>Internetseiten<br><small id="hLinks">eAMA, …</small></span></button>
     <div class="gruppe">
       <button class="big" data-go="einn"><span class="ic">💶</span>Einnahmen<small id="hEinn">Lohnarbeiten</small></button>
       <button class="big" data-go="ausg"><span class="ic">🧾</span>Ausgaben<small id="hAusg">Rechnungen</small></button>
@@ -169,6 +171,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="card"><h3>Arbeitszeit in Stunden</h3><div class="chips" id="stdChips"></div>
     <div class="inl"><input type="text" id="stdCustom" inputmode="decimal" placeholder="andere Stunden, z. B. 2,75" autocomplete="off"></div>
   </div>
+  <div class="card"><h3>Buchhaltung</h3><div class="chips" id="lBuch"></div><p class="hint">Nur im Google Sheet sichtbar, nicht auf der Rechnung.</p></div>
   <div class="card"><h3>Datum</h3><input type="date" id="datum"></div>
   <div class="card">
     <div class="sr"><span>Arbeitszeit</span><span id="dauer">0,00 h</span></div>
@@ -200,6 +203,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <div class="inl" id="aNeuBox" hidden><input type="text" id="aNeuName" placeholder="Neuer Name" maxlength="80"><button class="ghost" id="aNeuOk">OK</button></div>
   </div>
   <div class="card"><h3>Betrag in €</h3><input type="text" id="aBetrag" inputmode="decimal" placeholder="z. B. 125,50" autocomplete="off"></div>
+  <div class="card"><h3>Buchhaltung</h3><div class="chips" id="aBuch"></div><p class="hint">Nur im Google Sheet sichtbar, nicht auf der Rechnung.</p></div>
   <div class="card"><h3>Datum</h3><input type="date" id="aDatum"></div>
   <button class="save" id="aSave">Ausgabe speichern</button>
   <button class="ghost" id="aCancel" hidden style="width:100%;margin-top:10px;padding:14px">Abbrechen</button>
@@ -240,8 +244,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big" data-go="bkat:Haushalt"><span class="ic">🏠</span>Haushalt<small id="hk-Haushalt">offen</small><span class="bdg" id="bdb-Haushalt" hidden></span></button>
     <button class="big" data-go="bkat:Sonstiges"><span class="ic">📦</span>Sonstiges<small id="hk-Sonstiges">offen</small><span class="bdg" id="bdb-Sonstiges" hidden></span></button>
   </div>
-  <div class="card" style="margin-top:14px"><h3>Alle offenen Bestellungen senden</h3>
-    <div class="inl" style="margin-top:0"><button class="ghost" id="oAllShare" style="flex:1;padding:14px">📤 WhatsApp / Teilen</button><button class="ghost" id="oAllMail" style="flex:1;padding:14px">✉ E-Mail</button></div>
+  <div class="card" style="margin-top:14px"><h3>Alle offenen Bestellungen teilen</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="oAllPdf" style="flex:1;padding:14px">📄 Als PDF teilen</button></div>
     <p class="msg" id="oAllMsg" role="status"></p></div>
 </section>
 
@@ -273,8 +277,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="card"><div class="sum"><span>Noch zu bestellen</span><span id="oInfo">0</span></div></div>
   <div class="undo" id="oUndoBar" hidden></div>
   <div id="oListe"></div>
-  <div class="card"><h3>Diese Liste senden</h3>
-    <div class="inl" style="margin-top:0"><button class="ghost" id="oShare" style="flex:1;padding:14px">📤 WhatsApp / Teilen</button><button class="ghost" id="oMail" style="flex:1;padding:14px">✉ E-Mail</button></div>
+  <div class="card"><h3>Diese Liste teilen</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="oPdf" style="flex:1;padding:14px">📄 Als PDF teilen</button></div>
     <p class="msg" id="oSendMsg" role="status"></p></div>
 </section>
 
@@ -311,9 +315,24 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="ghost" id="kZaehlOk" style="width:100%;margin-top:10px;padding:12px">✓ Zählung bestätigen</button>
     <p class="msg" id="kZMsg" role="status"></p><div id="kZListe"></div></div>
   <div id="kListe"></div>
-  <div class="card"><h3>Kassenbuch senden</h3>
-    <div class="inl" style="margin-top:0"><button class="ghost" id="kPdf" style="flex:1;padding:12px">📄 Als PDF senden</button></div>
+  <div class="card"><h3>Kassenbuch teilen</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="kPdf" style="flex:1;padding:12px">📄 Als PDF teilen</button></div>
     <p class="msg" id="kSendMsg" role="status"></p></div>
+</section>
+
+<!-- INTERNETSEITEN -->
+<section id="v-links" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Internetseiten</h2></div>
+  <div style="text-align:right;margin-bottom:8px"><button class="ghost" id="lkAdd" style="padding:6px 12px;font-size:14px">＋ Neue Seite</button></div>
+  <div class="card" id="lkBox" hidden>
+    <input type="text" id="lkName" maxlength="40" placeholder="Name (z. B. LKV)" autocomplete="off">
+    <input type="url" id="lkUrl" placeholder="https://…" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px">
+    <div class="inl"><button class="ghost" id="lkSave" style="flex:1">Speichern</button><button class="ghost" id="lkCancel">Abbrechen</button></div>
+    <div class="inl" id="lkDelRow" hidden><button class="ghost" id="lkDel" style="flex:1;color:#b00">🗑 Seite entfernen</button></div>
+    <p class="msg" id="lkMsg" role="status"></p>
+  </div>
+  <div id="lkList"></div>
+  <p class="msg" style="opacity:.8;margin-top:10px">Hier stehen nur die Adressen. Passwörter bleiben im Passwortmanager.</p>
 </section>
 
 <!-- WARTUNG / REPARATUR -->
@@ -326,8 +345,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big" data-go="wber:Haushalt"><span class="ic">🏠</span>Haushalt<small id="wk-Haushalt">–</small><span class="bdg" id="bdw-Haushalt" hidden></span></button>
     <button class="big" data-go="wber:Sonstiges"><span class="ic">📦</span>Sonstiges<small id="wk-Sonstiges">–</small><span class="bdg" id="bdw-Sonstiges" hidden></span></button>
   </div>
-  <div class="card" style="margin-top:14px"><h3>Übersicht senden (alle Bereiche)</h3>
-    <div class="inl" style="margin-top:0"><button class="ghost" id="wAllPdf" style="flex:1;padding:12px">📄 Übersicht als PDF senden</button></div>
+  <div class="card" style="margin-top:14px"><h3>Übersicht teilen (alle Bereiche)</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="wAllPdf" style="flex:1;padding:12px">📄 Als PDF teilen</button></div>
     <p class="msg" id="wAllMsg" role="status"></p></div>
 </section>
 
@@ -338,8 +357,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <div class="inl" style="margin-top:0"><input type="text" id="wAnlName" placeholder="z. B. Melkanlage, Traktor, Heizung" maxlength="80"><button class="ghost" id="wAnlOk">OK</button></div>
     <p class="msg" id="wAnlMsg" role="status"></p></div>
   <div class="card"><h3>Anlagen</h3><div class="chips" id="wAnlListe" style="flex-direction:column"></div></div>
-  <div class="card"><h3>Diesen Bereich senden</h3>
-    <div class="inl" style="margin-top:0"><button class="ghost" id="wBerPdf" style="flex:1;padding:12px">📄 Als PDF senden</button></div>
+  <div class="card"><h3>Diesen Bereich teilen</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="wBerPdf" style="flex:1;padding:12px">📄 Als PDF teilen</button></div>
     <p class="msg" id="wBerMsg" role="status"></p></div>
 </section>
 
@@ -376,8 +395,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <section id="v-wprot" hidden>
   <div class="top"><button class="back" data-go="wanl" aria-label="Zurück">←</button><h2 id="wprotTitle">Wartungsprotokoll</h2></div>
   <div id="wListe"></div>
-  <div class="card"><h3>Protokoll senden</h3>
-    <div class="inl" style="margin-top:0"><button class="ghost" id="wAnlPdf" style="flex:1;padding:14px">📄 Als PDF senden</button></div>
+  <div class="card"><h3>Protokoll teilen</h3>
+    <div class="inl" style="margin-top:0"><button class="ghost" id="wAnlPdf" style="flex:1;padding:14px">📄 Als PDF teilen</button></div>
     <p class="msg" id="wAnlSendMsg" role="status"></p></div>
 </section>
 
@@ -400,9 +419,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   </div>
   <div class="card"><h3>Welche Leistungen</h3><div class="chips" id="bStatus"></div></div>
   <div class="card"><h3>Vorschau</h3><pre id="bText" style="white-space:pre-wrap;word-break:break-word;margin:0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace"></pre></div>
-  <button class="save" id="bShare">📤 Als PDF teilen (WhatsApp, E-Mail …)</button>
-  <div class="inl"><button class="ghost" id="bMail" style="flex:1;padding:14px">✉ Per E-Mail (Text)</button><button class="ghost" id="bTextShare" style="flex:1;padding:14px">Text teilen</button></div>
-  <div class="inl"><button class="ghost" id="bCopy" style="flex:1;padding:14px">Text kopieren</button></div>
+  <button class="save" id="bShare">📄 Als PDF teilen</button>
   <p class="msg" id="bMsg" role="status"></p>
 </section>
 
@@ -417,7 +434,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <label class="chk"><input type="checkbox" id="cfgAsk" checked><span>Zugangscode bei jedem Öffnen der App abfragen (empfohlen). Der Code selbst wird dann nicht auf dem Handy gespeichert.</span></label>
     <p class="hint">Die URL bleibt nur auf diesem Handy gespeichert.</p>
   </div>
-  <div class="card"><h3>eAMA-Link</h3><input type="url" id="cfgEama" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="card" hidden><h3>eAMA-Link</h3><input type="url" id="cfgEama" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <button class="save" id="cfgSave">Speichern und testen</button>
   <p class="msg" id="cfgMsg" role="status"></p>
   <div class="card" style="margin-top:12px"><h3>Hintergrundbild</h3>
@@ -434,7 +451,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 14;
+  var MIN_VERSION = 15;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -463,6 +480,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var secret = '', hiddenAt = 0;
   var lastErr = '', syncing = false;
   var selM = null, selK = null, selA = 0, selS = null, editId = null, editOrig = null, launchEdit = false;
+  var selBL = '', selBA = '';
   var selAb = null, selAN = null, editIdA = null, editOrigA = null, launchEditA = false;
   var openState = { lohn: {}, ausg: {}, lohna: {}, verk: {}, ueb: {} }, confirmAll = { lohn: null, ausg: null, lohna: null, verk: null };
   function sortDe(a) { return a.slice().sort(function (x, y) { return x.localeCompare(y, 'de', { sensitivity: 'base' }); }); }
@@ -481,11 +499,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   /* ---------- Daten normalisieren ---------- */
   function norm(e) {
     e.stunden = Number(e.stunden) || 0; e.satz = Number(e.satz) || 0; e.betrag = Number(e.betrag) || 0;
-    e.anfStd = Number(e.anfStd) || 0; e.anfahrt = Number(e.anfahrt) || 0;
+    e.anfStd = Number(e.anfStd) || 0; e.anfahrt = Number(e.anfahrt) || 0; e.buch = (e.buch === 'ja' || e.buch === 'nein') ? e.buch : '';
     e.gesamt = (e.gesamt != null) ? Number(e.gesamt) : r2(e.betrag + e.anfahrt);
     e.bezahlt = !!e.bezahlt; return e;
   }
-  function normA(e) { e.betrag = Number(e.betrag) || 0; e.bezahlt = !!e.bezahlt; if (e.typ !== 'Lohn') e.typ = ''; return e; }
+  function normA(e) { e.buch = (e.buch === 'ja' || e.buch === 'nein') ? e.buch : ''; e.betrag = Number(e.betrag) || 0; e.bezahlt = !!e.bezahlt; if (e.typ !== 'Lohn') e.typ = ''; return e; }
 
   function allLohn() {
     var chg = {}, out = [];
@@ -638,12 +656,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'einn', 'ausg', 'lohn', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'links', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'einn', 'ausg', 'lohn', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   function go(v) {
     views.forEach(function (x) { $('v-' + x).hidden = (x !== v); });
     if (v === 'set') { $('cfgUrl').value = cfg.url || ''; $('cfgCode').value = getCode(); $('cfgAsk').checked = (cfg.ask === undefined) ? true : !!cfg.ask; $('cfgEama').value = cfg.eama || ''; $('cfgMsg').textContent = ''; }
     if (v === 'lohn') { if (!launchEdit && editId) clearForm(); launchEdit = false; lohnMode(); }
     if (v === 'aform') { if (!launchEditA && editIdA) clearFormA(); launchEditA = false; modeA(); }
+    if (v === 'links') { $('lkBox').hidden = true; }
     if (v === 'bkat') $('bkatTitle').textContent = 'Bestellungen · ' + bk;
     if (v === 'bform') $('bformTitle').textContent = 'Bestellung · ' + bk;
     if (v === 'bliste') $('blisteTitle').textContent = 'Offen · ' + bk;
@@ -686,6 +705,15 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     };
     parent.appendChild(b); return b;
   }
+  function renderBuch() {
+    [['lBuch', 'BL'], ['aBuch', 'BA']].forEach(function (x) {
+      var box = $(x[0]); if (!box) return; box.textContent = '';
+      var cur = x[1] === 'BL' ? selBL : selBA;
+      [['Ja', 'ja'], ['Nein', 'nein']].forEach(function (o) {
+        chip(box, o[0], cur === o[1], function () { if (x[1] === 'BL') selBL = o[1]; else selBA = o[1]; renderBuch(); });
+      });
+    });
+  }
   function renderChips() {
     var cm = $('maschinen'); cm.textContent = '';
     var ms = cache.maschinen.slice();
@@ -726,7 +754,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     $('anfInfo').textContent = selA > 0 ? 'Anfahrt: ' + fmt(selA, 2) + ' h × ' + fmt(anfSatz(), 2) + ' €/h' : '';
   }
   function clearForm() {
-    selM = null; selK = null; selA = 0; selS = null; editId = null; editOrig = null;
+    selM = null; selK = null; selA = 0; selS = null; editId = null; editOrig = null; selBL = '';
     $('anfCustom').value = ''; $('stdCustom').value = ''; $('datum').value = today();
     $('neuBox').hidden = true; $('neuMBox').hidden = true; $('msg').textContent = '';
   }
@@ -740,6 +768,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('cancelEdit').onclick = function () { clearForm(); go('liste'); };
   function openEdit(e) {
     editOrig = JSON.parse(JSON.stringify(e)); delete editOrig.pending; editId = e.id;
+    selBL = e.buch || '';
     selM = e.maschine; selK = e.kunde; selA = Number(e.anfStd) || 0; selS = Number(e.stunden) > 0 ? Number(e.stunden) : null;
     $('datum').value = e.datum;
     $('anfCustom').value = ANF.indexOf(selA) >= 0 ? '' : String(selA).replace('.', ',');
@@ -791,8 +820,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function buildEintrag(id) {
     var h = r2(selS), m = machineObj(selM), betrag = r2(h * m.satz);
     var anf = (editOrig && Number(editOrig.anfStd) === selA) ? Number(editOrig.anfahrt) : r2(selA * anfSatz());
-    return { id: id, datum: $('datum').value, maschine: m.name, kunde: selK,
+    var o = { id: id, datum: $('datum').value, maschine: m.name, kunde: selK,
       satz: m.satz, stunden: h, betrag: betrag, anfStd: selA, anfahrt: anf, gesamt: r2(betrag + anf) };
+    if (selBL) o.buch = selBL;
+    return o;
   }
   function applyEdit(e) {
     for (var i = 0; i < queue.length; i++) {
@@ -809,13 +840,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (!machineObj(selM) || (cache.kunden.indexOf(selK) < 0 && !(editOrig && editOrig.kunde === selK))) {
       showMsg('msg', 'Auswahl nicht mehr vorhanden, bitte neu wählen.', false); selM = null; selK = null; renderChips(); calc(); return;
     }
+    if (!editId && !selBL) { showMsg('msg', 'Bitte wählen: Buchhaltung, Ja oder Nein.', false); return; }
     var wasEdit = !!editId;
     if (wasEdit && syncing) { showMsg('msg', 'Es wird gerade synchronisiert, bitte kurz warten und nochmals speichern.', false); return; }
     var eintrag = buildEintrag(editId || uid());
     if (wasEdit) applyEdit(eintrag); else queue.push({ type: 'lohn', eintrag: eintrag });
     if (!wr(LS.queue, queue)) { if (!wasEdit) queue.pop(); showMsg('msg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
     if (wasEdit) { clearForm(); go('liste'); return; }
-    selM = null; selK = null; selA = 0; selS = null; $('anfCustom').value = ''; $('stdCustom').value = ''; renderChips(); calc(); setStatus();
+    selM = null; selK = null; selA = 0; selS = null; selBL = ''; $('anfCustom').value = ''; $('stdCustom').value = ''; renderChips(); calc(); setStatus();
     showMsg('msg', configured() ? '✓ Gespeichert, wird gesendet …' : '✓ Gespeichert (noch nicht verbunden)', true);
     sync().then(function () {
       if (!queue.length) showMsg('msg', '✓ Gesendet und gespeichert', true);
@@ -870,7 +902,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     selAN = addName(v); $('aNeuName').value = ''; $('aNeuBox').hidden = true; renderAll(); setStatus(); sync();
   };
   function clearFormA() {
-    selAb = null; selAN = null; editIdA = null; editOrigA = null;
+    selAb = null; selAN = null; editIdA = null; editOrigA = null; selBA = '';
     $('aBetrag').value = ''; $('aDatum').value = today(); $('aNeuArtBox').hidden = true; $('aNeuBox').hidden = true; $('aMsg').textContent = '';
     if (editArt) closeArtEdit();
   }
@@ -886,7 +918,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function openEditA(e, kind) {
     fk = kind;
     editOrigA = JSON.parse(JSON.stringify(e)); delete editOrigA.pending; editIdA = e.id;
-    selAb = e.bez; selAN = e.name; $('aBetrag').value = String(e.betrag).replace('.', ','); $('aDatum').value = e.datum;
+    selBA = e.buch || ''; selAb = e.bez; selAN = e.name; $('aBetrag').value = String(e.betrag).replace('.', ','); $('aDatum').value = e.datum;
     $('aMsg').textContent = ''; launchEditA = true; go('aform');
   }
   function applyEditA(e) {
@@ -903,14 +935,16 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var F = FK[fk];
     var betrag = parseFloat(($('aBetrag').value || '').trim().replace(',', '.'));
     if (selAb == null || selAN == null || !(betrag > 0 && betrag < 10000000) || !$('aDatum').value) { showMsg('aMsg', 'Bitte Bezeichnung, Name, Betrag und Datum angeben.', false); return; }
+    if (!editIdA && !selBA) { showMsg('aMsg', 'Bitte wählen: Buchhaltung, Ja oder Nein.', false); return; }
     var wasEdit = !!editIdA;
     if (wasEdit && syncing) { showMsg('aMsg', 'Es wird gerade synchronisiert, bitte kurz warten und nochmals speichern.', false); return; }
     var e = { id: editIdA || uid(), datum: $('aDatum').value, bez: selAb, name: selAN, betrag: r2(betrag) };
     if (fk !== 'verk') e.typ = F.typ;
+    if (selBA) e.buch = selBA;
     if (wasEdit) applyEditA(e); else queue.push({ type: F.q, eintrag: e });
     if (!wr(LS.queue, queue)) { if (!wasEdit) queue.pop(); showMsg('aMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
     if (wasEdit) { clearFormA(); go(F.list); return; }
-    selAb = null; selAN = null; $('aBetrag').value = ''; renderChipsA(); setStatus();
+    selAb = null; selAN = null; selBA = ''; $('aBetrag').value = ''; renderChipsA(); setStatus();
     showMsg('aMsg', configured() ? '✓ Gespeichert, wird gesendet …' : '✓ Gespeichert (noch nicht verbunden)', true);
     sync().then(function () {
       if (!queue.length) showMsg('aMsg', '✓ Gesendet und gespeichert', true);
@@ -1159,10 +1193,21 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     return { text: t.join('\n').trim(), n: list.length };
   }
-  $('oShare').onclick = function () { var b = bestellText(bk); if (!b.n) { showMsg('oSendMsg', 'Keine offenen Bestellungen.', false); return; } shareText(b.text, 'oSendMsg', 'Bestellliste ' + bk); };
-  $('oMail').onclick = function () { var b = bestellText(bk); if (!b.n) { showMsg('oSendMsg', 'Keine offenen Bestellungen.', false); return; } mailTo('Bestellliste ' + bk + ' ' + deDate(today()), b.text); };
-  $('oAllShare').onclick = function () { var b = bestellText(null); if (!b.n) { showMsg('oAllMsg', 'Keine offenen Bestellungen.', false); return; } shareText(b.text, 'oAllMsg', 'Bestellliste'); };
-  $('oAllMail').onclick = function () { var b = bestellText(null); if (!b.n) { showMsg('oAllMsg', 'Keine offenen Bestellungen.', false); return; } mailTo('Bestellliste ' + deDate(today()), b.text); };
+  function bestellPdf(kat, msgId) {
+    var list = allBest().filter(function (e) { return !e.bezahlt && (!kat || e.kat === kat); });
+    if (!list.length) { showMsg(msgId, 'Keine offenen Bestellungen.', false); return; }
+    var rows = [];
+    (kat ? [kat] : KATS).forEach(function (k) {
+      var l = list.filter(function (e) { return e.kat === k; }).sort(function (a, b) { return a.artikel.localeCompare(b.artikel, 'de'); });
+      if (!l.length) return;
+      if (!kat) rows.push({ h: k });
+      l.forEach(function (e) { rows.push({ t: e.artikel, v: e.menge ? String(e.menge) : '' }); });
+    });
+    var r; try { r = listPdf(kat ? 'Bestellliste ' + kat : 'Bestellliste', rows); } catch (e) { showMsg(msgId, 'PDF konnte nicht erstellt werden.', false); return; }
+    sharePdfFile(r, 'Bestellliste ' + (kat ? kat + ' ' : '') + today() + '.pdf', msgId);
+  }
+  $('oPdf').onclick = function () { bestellPdf(bk, 'oSendMsg'); };
+  $('oAllPdf').onclick = function () { bestellPdf(null, 'oAllMsg'); };
 
 
   /* ============ Wartung / Reparatur ============ */
@@ -1729,25 +1774,6 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   ['bVon', 'bBis'].forEach(function (i) { $(i).addEventListener('input', renderBeleg); });
   $('bMonat').onclick = function () { var n = new Date(); $('bVon').value = ymd(new Date(n.getFullYear(), n.getMonth(), 1)); $('bBis').value = ymd(new Date(n.getFullYear(), n.getMonth() + 1, 0)); renderBeleg(); };
   $('bAlles').onclick = function () { $('bVon').value = ''; $('bBis').value = ''; renderBeleg(); };
-  $('bCopy').onclick = function () {
-    if (!belegName) { showMsg('bMsg', 'Bitte einen Kunden wählen.', false); return; }
-    var t = belegText();
-    function fb() {
-      var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
-      var okc = false; try { okc = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta); showMsg('bMsg', okc ? '✓ Text kopiert' : 'Kopieren nicht möglich, bitte „Text teilen“ nutzen.', okc);
-    }
-    try { navigator.clipboard.writeText(t).then(function () { showMsg('bMsg', '✓ Text kopiert', true); }, fb); } catch (e) { fb(); }
-  };
-  $('bMail').onclick = function () {
-    if (!belegName) { showMsg('bMsg', 'Bitte einen Kunden wählen.', false); return; }
-    mailTo('Abrechnung ' + belegName + ' ' + deDate(today()), belegText());
-  };
-  $('bTextShare').onclick = function () {
-    if (!belegName) { showMsg('bMsg', 'Bitte einen Kunden wählen.', false); return; }
-    if (navigator.share) navigator.share({ text: belegText() }).catch(function () {});
-    else showMsg('bMsg', 'Teilen wird hier nicht unterstützt, bitte „Text kopieren“.', false);
-  };
 
   // PDF: jede Seite wird als Bild gezeichnet und in eine PDF-Datei verpackt (keine Schriftprobleme, keine Fremdbibliothek)
   function buildPdf(jpegs, W, H) {
@@ -1861,7 +1887,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     }
     if (ask) sha256(c).then(done); else done('');
   };
-  function applyCfg() { $('eama').href = eamaUrl(); }
+  function applyCfg() { }
 
   /* ============ Hintergrund ============ */
   function applyBg() {
@@ -1899,7 +1925,46 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('lockCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
 
   /* ============ Start ============ */
-  function renderAll() { renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderUeb(); renderBeleg(); calc(); hints(); }
+  /* ============ INTERNETSEITEN (nur auf diesem Gerät, ohne Passwörter) ============ */
+  var links = rd('hof.links', null);
+  if (!Array.isArray(links)) { links = [{ id: 'l1', name: 'eAMA', url: eamaUrl() }]; wr('hof.links', links); }
+  var lkEdit = null;
+  function lkSorted() { return links.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }); }); }
+  function renderLinks() {
+    var l = $('lkList'); if (!l) return;
+    var s = lkSorted();
+    var h = $('hLinks'); if (h) h.textContent = s.length ? s.slice(0, 3).map(function (x) { return x.name; }).join(', ') + (s.length > 3 ? ', …' : '') : 'Seiten anlegen';
+    if ($('v-links').hidden) return;
+    l.textContent = '';
+    s.forEach(function (x) {
+      var row = el('div', 'inl'); row.style.marginTop = '0'; row.style.marginBottom = '8px';
+      var a = el('a', 'big wide light'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.style.flex = '1';
+      a.appendChild(el('span', 'ic', '🌐')); a.appendChild(el('span', '', x.name));
+      var e = el('button', 'back', '✎'); e.setAttribute('aria-label', 'Bearbeiten');
+      e.onclick = function () { lkEdit = x.id; $('lkName').value = x.name; $('lkUrl').value = x.url; $('lkDelRow').hidden = false; $('lkBox').hidden = false; $('lkMsg').textContent = ''; };
+      row.appendChild(a); row.appendChild(e); l.appendChild(row);
+    });
+    if (!s.length) l.appendChild(el('p', 'msg', 'Noch keine Seiten. Oben „Neue Seite“ antippen.'));
+  }
+  $('lkAdd').onclick = function () { lkEdit = null; $('lkName').value = ''; $('lkUrl').value = ''; $('lkDelRow').hidden = true; $('lkMsg').textContent = ''; $('lkBox').hidden = !$('lkBox').hidden; };
+  $('lkCancel').onclick = function () { $('lkBox').hidden = true; };
+  $('lkSave').onclick = function () {
+    var n = $('lkName').value.trim(), u = $('lkUrl').value.trim();
+    if (!n) { showMsg('lkMsg', 'Bitte einen Namen eingeben.', false); return; }
+    if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+    if (!/^https:\/\/[^\s\/]+\.[^\s]{2,}/i.test(u)) { showMsg('lkMsg', 'Bitte eine gültige Adresse eingeben (https://…).', false); return; }
+    if (links.some(function (x) { return x.id !== lkEdit && x.name.toLowerCase() === n.toLowerCase(); })) { showMsg('lkMsg', 'Diesen Namen gibt es schon.', false); return; }
+    if (lkEdit) { links.forEach(function (x) { if (x.id === lkEdit) { x.name = n; x.url = u; } }); }
+    else links.push({ id: 'l' + Date.now().toString(36), name: n, url: u });
+    wr('hof.links', links); lkEdit = null; $('lkBox').hidden = true; renderLinks();
+  };
+  $('lkDel').onclick = function () {
+    if (!lkEdit) return;
+    if (!window.confirm('Diese Seite aus der Liste entfernen?')) return;
+    links = links.filter(function (x) { return x.id !== lkEdit; });
+    wr('hof.links', links); lkEdit = null; $('lkBox').hidden = true; renderLinks();
+  };
+  function renderAll() { renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
   function boot() {
     $('datum').value = today(); $('aDatum').value = today(); applyCfg(); applyBg();
