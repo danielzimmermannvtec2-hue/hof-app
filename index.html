@@ -148,7 +148,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <section id="v-ausg" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Ausgaben</h2></div>
   <div class="grid" style="margin-top:0">
-    <button class="big" data-go="aform:lohna"><span class="ic">🚜</span>Lohnarbeit<small>erfassen</small></button>
+    <button class="big" data-go="lform"><span class="ic">🚜</span>Lohnarbeit<small>erfassen</small></button>
     <button class="big" data-go="laliste"><span class="ic">📋</span>Lohnarbeit Einträge<small id="hLAListe">offen</small></button>
     <button class="big" data-go="aform:ausg"><span class="ic">🧾</span>Ausgabe<small>erfassen</small></button>
     <button class="big" data-go="aliste"><span class="ic">📋</span>Ausgabe Einträge<small id="hAListe">offen</small></button>
@@ -208,6 +208,33 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <button class="save" id="aSave">Ausgabe speichern</button>
   <button class="ghost" id="aCancel" hidden style="width:100%;margin-top:10px;padding:14px">Abbrechen</button>
   <p class="msg" id="aMsg" role="status"></p>
+</section>
+
+<section id="v-lform" hidden>
+  <div class="top"><button class="back" id="backLF" aria-label="Zurück">←</button><h2>Lohnarbeit (Ausgabe)</h2><button class="back" id="reloadLF" aria-label="Aktualisieren">↻</button></div>
+  <div class="card"><h3>Name (wer hat für mich gearbeitet)</h3><div class="chips" id="lfNamen"></div>
+    <div class="inl" id="lfNeuBox" hidden><input type="text" id="lfNeuName" placeholder="Neuer Name" maxlength="80"><button class="ghost" id="lfNeuOk">OK</button></div>
+  </div>
+  <div class="card"><h3>Datum</h3><input type="date" id="lfDatum"></div>
+  <div class="card"><h3>Maschine</h3><div class="chips" id="lfMasch"></div>
+    <div class="inl" id="lfNeuMBox" hidden><input type="text" id="lfNeuMName" placeholder="Name der Maschine" maxlength="80"><input type="text" id="lfNeuMSatz" placeholder="€/h" inputmode="decimal" style="max-width:96px"><button class="ghost" id="lfNeuMOk">OK</button><button class="ghost" id="lfNeuMCancel" hidden>✕</button></div>
+    <p class="hint">Das sind die Maschinen des Lohnunternehmers, getrennt von deinen eigenen. Zum Ändern doppelt antippen.</p>
+  </div>
+  <div class="card"><h3>Anfahrt</h3><div class="chips" id="lfAnf"></div>
+    <div class="inl"><input type="text" id="lfAnfC" inputmode="decimal" placeholder="andere Stunden" autocomplete="off"></div>
+  </div>
+  <div class="card"><h3>Arbeitszeit in Stunden</h3><div class="chips" id="lfStd"></div>
+    <div class="inl"><input type="text" id="lfStdC" inputmode="decimal" placeholder="andere Stunden, z. B. 2,75" autocomplete="off"></div>
+  </div>
+  <div class="card">
+    <div class="sr"><span>Arbeitszeit</span><span id="lfDauer">0,00 h</span></div>
+    <div class="sr"><span>Maschine</span><span id="lfMb">0,00 €</span></div>
+    <div class="sr"><span>Anfahrt</span><span id="lfAb">0,00 €</span></div>
+    <div class="sr tot"><span>Gesamt</span><span id="lfBetrag">0,00 €</span></div>
+  </div>
+  <div class="card"><h3>Buchhaltung</h3><div class="chips" id="lfBuch"></div></div>
+  <button class="save" id="lfSave">Lohnarbeit speichern</button>
+  <p class="msg" id="lfMsg" role="status"></p>
 </section>
 
 <!-- AUSGABEN: offene Einträge -->
@@ -549,7 +576,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 18;
+  var MIN_VERSION = 19;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -571,7 +598,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   var cfg = rd(LS.cfg, { url: '', code: '', eama: 'https://www.eama.at' });
   var cache = rd(LS.cache, {});
-  ['maschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen', 'wartarten'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; });
+  ['maschinen', 'fmaschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen', 'wartarten'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; });
   if (!cache.alpe || typeof cache.alpe !== 'object') cache.alpe = { bezug: [], verkauf: [], kosten: [], preise: { std: { bu: 13, sk: 12.5, bk: 14 } } };
   cache.artikel = cache.artikel.map(function (x) { return typeof x === 'string' ? { name: x, kat: 'Sonstiges' } : x; });
   if (typeof cache.anfSatz !== 'number') cache.anfSatz = 40;
@@ -680,6 +707,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'kunde': return { action: 'kunde', name: q.name };
       case 'art': return { action: 'art', name: q.name };
       case 'maschine': return { action: 'maschine', name: q.name, satz: q.satz };
+      case 'fmaschine': return { action: 'fmaschine', name: q.name, satz: q.satz };
+      case 'fmaschineaendern': return { action: 'fmaschineaendern', alt: q.alt, name: q.name, satz: q.satz };
       case 'aendern': return { action: 'lohnaendern', eintrag: q.eintrag };
       case 'ausgabe': return { action: 'ausgabe', eintrag: q.eintrag };
       case 'aaendern': return { action: 'ausgabeaendern', eintrag: q.eintrag };
@@ -736,6 +765,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         var key = q.liste === 'Ausgabenarten' ? 'arten' : 'varten';
         cache[key] = cache[key].map(function (k) { return k === q.alt ? q.name : k; });
       }
+      else if (q.type === 'fmaschineaendern') { cache.fmaschinen = cache.fmaschinen.map(function (m) { return m.name === q.alt ? { name: q.name, satz: q.satz } : m; }); }
+      else if (q.type === 'fmaschine' && !cache.fmaschinen.some(function (m) { return m.name === q.name; })) { cache.fmaschinen.push({ name: q.name, satz: q.satz }); }
       else if (q.type === 'maschine' && !cache.maschinen.some(function (m) { return m.name === q.name; })) { cache.maschinen.push({ name: q.name, satz: q.satz }); }
     });
   }
@@ -762,7 +793,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     })
       .then(function (j) {
         cache = {
-          maschinen: j.maschinen || [], kunden: j.kunden || [], arten: j.arten || [],
+          maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], kunden: j.kunden || [], arten: j.arten || [],
           lohn: (j.lohn || []).map(norm), ausgaben: (j.ausgaben || []).map(normA), verkaeufe: (j.verkaeufe || []).map(normA),
           varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [], termine: j.termine || [], anlagen: j.anlagen || [], wartungen: j.wartungen || [], kasse: j.kasse || [], zaehlungen: j.zaehlungen || [], alpe: j.alpe || cache.alpe, wartarten: j.wartarten || [],
           anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40
@@ -786,12 +817,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'einn', 'ausg', 'lohn', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   function go(v) {
     views.forEach(function (x) { $('v-' + x).hidden = (x !== v); });
     if (v === 'set') { $('cfgUrl').value = cfg.url || ''; $('cfgCode').value = getCode(); $('cfgAsk').checked = (cfg.ask === undefined) ? true : !!cfg.ask; $('cfgEama').value = cfg.eama || ''; $('cfgMsg').textContent = ''; }
     if (v === 'lohn') { if (!launchEdit && editId) clearForm(); launchEdit = false; lohnMode(); }
     if (v === 'aform') { if (!launchEditA && editIdA) clearFormA(); launchEditA = false; modeA(); }
+    if (v === 'lform') { lfClear(); lfCalc(); }
     if (v === 'links') { $('lkBox').hidden = true; }
     if (v === 'bkat') $('bkatTitle').textContent = 'Bestellungen · ' + bk;
     if (v === 'bform') $('bformTitle').textContent = 'Bestellung · ' + bk;
@@ -1083,6 +1115,89 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       else showMsg('aMsg', '✓ Gespeichert, wird gesendet sobald das Skript aktuell ist und Netz da ist', true);
     });
     setTimeout(function () { $('aMsg').textContent = ''; }, 6000);
+  };
+
+  /* ============ AUSGABEN: Lohnarbeit (Lohnunternehmer arbeitet für mich) ============ */
+  var lfM = null, lfN = null, lfA = 0, lfS = null, lfB = '', lfEditM = null;
+  function lfMachine(n) { for (var i = 0; i < cache.fmaschinen.length; i++) if (cache.fmaschinen[i].name === n) return cache.fmaschinen[i]; return null; }
+  function lfRender() {
+    var cm = $('lfMasch'); cm.textContent = '';
+    if (!cache.fmaschinen.length) cm.appendChild(el('p', 'hint', 'Noch keine Maschinen. Lege sie mit „＋ Neue Maschine“ an.'));
+    cache.fmaschinen.forEach(function (m) {
+      chip(cm, m.name, lfM === m.name, function () { lfM = m.name; lfRender(); lfCalc(); }, fmt(m.satz, 2) + ' €/h', function () { lfMEdit(m.name, m.satz); });
+    });
+    chip(cm, '＋ Neue Maschine', false, function () { $('lfNeuMBox').hidden = false; $('lfNeuMName').focus(); });
+    var cn = $('lfNamen'); cn.textContent = '';
+    sortDe(cache.kunden).forEach(function (n) { chip(cn, n, lfN === n, function () { lfN = n; lfRender(); }); });
+    chip(cn, '＋ Neuer Name', false, function () { $('lfNeuBox').hidden = false; $('lfNeuName').focus(); });
+    var ca = $('lfAnf'); ca.textContent = '';
+    ANF.forEach(function (v) { chip(ca, v === 0 ? 'Keine Anfahrt' : lbl(v), lfA === v, function () { lfA = v; $('lfAnfC').value = ''; lfRender(); lfCalc(); }); });
+    var cs = $('lfStd'); cs.textContent = '';
+    STD.forEach(function (v) { chip(cs, lbl(v), lfS === v, function () { lfS = v; $('lfStdC').value = ''; lfRender(); lfCalc(); }); });
+    var cb = $('lfBuch'); cb.textContent = '';
+    [['Ja', 'ja'], ['Nein', 'nein']].forEach(function (o) { chip(cb, o[0], lfB === o[1], function () { lfB = o[1]; lfRender(); }); });
+  }
+  function lfCalc() {
+    var h = lfS != null ? r2(lfS) : 0, m = lfMachine(lfM), r = m ? m.satz : 0;
+    var mb = r2(h * r), ab = lfA ? r2(lfA * anfSatz()) : 0;
+    $('lfDauer').textContent = fmt(h, 2) + ' h'; $('lfMb').textContent = fmt(mb, 2) + ' €';
+    $('lfAb').textContent = fmt(ab, 2) + ' €'; $('lfBetrag').textContent = fmt(r2(mb + ab), 2) + ' €';
+  }
+  $('lfAnfC').addEventListener('input', function () {
+    var t = this.value.trim().replace(',', '.');
+    if (t === '') lfA = 0; else { var v = parseFloat(t); lfA = (v >= 0 && v <= 24) ? v : null; }
+    lfRender(); lfCalc();
+  });
+  $('lfStdC').addEventListener('input', function () {
+    var t = this.value.trim().replace(',', '.');
+    if (t === '') lfS = null; else { var v = parseFloat(t); lfS = (v > 0 && v <= 99) ? v : null; }
+    lfRender(); lfCalc();
+  });
+  function lfClear() {
+    lfM = null; lfN = null; lfA = 0; lfS = null; lfB = ''; $('lfAnfC').value = ''; $('lfStdC').value = ''; $('lfDatum').value = today();
+    $('lfNeuBox').hidden = true; lfCloseM(); $('lfMsg').textContent = '';
+  }
+  function lfMEdit(name, satz) { lfEditM = name; $('lfNeuMBox').hidden = false; $('lfNeuMName').value = name; $('lfNeuMSatz').value = String(satz).replace('.', ','); $('lfNeuMOk').textContent = 'Speichern'; $('lfNeuMCancel').hidden = false; }
+  function lfCloseM() { lfEditM = null; $('lfNeuMBox').hidden = true; $('lfNeuMName').value = ''; $('lfNeuMSatz').value = ''; $('lfNeuMOk').textContent = 'OK'; $('lfNeuMCancel').hidden = true; }
+  $('lfNeuMCancel').onclick = lfCloseM;
+  $('lfNeuMOk').onclick = function () {
+    var v = $('lfNeuMName').value.trim(), satz = parseFloat($('lfNeuMSatz').value.replace(',', '.'));
+    if (!v) return;
+    if (!(satz >= 0 && satz < 100000)) { showMsg('lfMsg', 'Bitte einen Stundensatz in € eingeben (z. B. 48 oder 48,50).', false); return; }
+    var low = v.toLowerCase();
+    if (lfEditM) {
+      var alt = lfEditM;
+      if (cache.fmaschinen.some(function (m) { return m.name !== alt && m.name.toLowerCase() === low; })) { showMsg('lfMsg', 'Diese Maschine gibt es schon.', false); return; }
+      cache.fmaschinen = cache.fmaschinen.map(function (m) { return m.name === alt ? { name: v, satz: satz } : m; });
+      queue.push({ type: 'fmaschineaendern', alt: alt, name: v, satz: satz }); wr(LS.queue, queue); wr(LS.cache, cache);
+      if (lfM === alt) lfM = v;
+      lfCloseM(); lfRender(); lfCalc(); setStatus(); sync(); return;
+    }
+    var idx = -1; cache.fmaschinen.forEach(function (m, i) { if (m.name.toLowerCase() === low) idx = i; });
+    if (idx < 0) { cache.fmaschinen.push({ name: v, satz: satz }); idx = cache.fmaschinen.length - 1; queue.push({ type: 'fmaschine', name: v, satz: satz }); wr(LS.queue, queue); wr(LS.cache, cache); }
+    lfM = cache.fmaschinen[idx].name; lfCloseM(); lfRender(); lfCalc(); setStatus(); sync();
+  };
+  $('lfNeuOk').onclick = function () {
+    var v = $('lfNeuName').value.trim(); if (!v) return;
+    lfN = addName(v); $('lfNeuName').value = ''; $('lfNeuBox').hidden = true; renderAll(); setStatus(); sync();
+  };
+  $('backLF').onclick = function () { go('ausg'); };
+  $('reloadLF').onclick = function () { sync(); };
+  $('lfSave').onclick = function () {
+    if (lfA == null) { showMsg('lfMsg', 'Die Anfahrt ist keine gültige Zahl.', false); return; }
+    var m = lfMachine(lfM);
+    if (!m || lfN == null || lfS == null || !$('lfDatum').value) { showMsg('lfMsg', 'Bitte Name, Maschine, Arbeitszeit und Datum angeben.', false); return; }
+    if (!lfB) { showMsg('lfMsg', 'Bitte wählen: Buchhaltung, Ja oder Nein.', false); return; }
+    var h = r2(lfS), mb = r2(h * m.satz), ab = lfA ? r2(lfA * anfSatz()) : 0, betrag = r2(mb + ab);
+    if (!(betrag > 0)) { showMsg('lfMsg', 'Der Betrag ist 0 €. Bitte Stundensatz und Zeit prüfen.', false); return; }
+    var bez = m.name + ', ' + fmt(h, 2) + ' h' + (lfA ? ', Anfahrt ' + fmt(lfA, 2) + ' h' : '');
+    var e = { id: uid(), datum: $('lfDatum').value, bez: bez, name: lfN, betrag: betrag, typ: 'Lohn', buch: lfB };
+    queue.push({ type: 'ausgabe', eintrag: e });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('lfMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    lfClear(); lfRender(); lfCalc(); setStatus();
+    showMsg('lfMsg', configured() ? '✓ Gespeichert, wird gesendet …' : '✓ Gespeichert (noch nicht verbunden)', true);
+    sync().then(function () { if (!queue.length) showMsg('lfMsg', '✓ Gesendet und gespeichert', true); });
+    setTimeout(function () { $('lfMsg').textContent = ''; }, 6000);
   };
 
   /* ============ Bezahlt / Erledigt ============ */
@@ -2501,7 +2616,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     links = links.filter(function (x) { return x.id !== lkEdit; });
     wr('hof.links', links); lkEdit = null; $('lkBox').hidden = true; renderLinks();
   };
-  function renderAll() { renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderUeb(); renderBeleg(); calc(); hints(); }
+  function renderAll() { if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
   function boot() {
     $('datum').value = today(); $('aDatum').value = today(); applyCfg(); applyBg();
