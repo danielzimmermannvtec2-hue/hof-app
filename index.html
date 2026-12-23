@@ -1496,11 +1496,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     return 310;
   }
   function pdfFuss(g, W, H, M, n, total) {
-    g.fillStyle = '#b9cdb5'; g.fillRect(M, H - 130, W - 2 * M, 1.5);
+    g.fillStyle = '#b9cdb5'; g.fillRect(M, H - 90, W - 2 * M, 1.5);
     g.textAlign = 'center'; g.fillStyle = '#5a6b5c'; g.font = '21px ' + SANS;
-    g.fillText('Burahof Zimmermann  ·  ' + FIRMA.person + '  ·  ' + FIRMA.strasse + ', ' + FIRMA.ort, W / 2, H - 96);
-    g.fillText('Mobil ' + FIRMA.mobil + '  ·  ' + FIRMA.mail, W / 2, H - 66);
-    g.fillText('Seite ' + n + ' von ' + total, W / 2, H - 36);
+    g.fillText('Seite ' + n + ' von ' + total, W / 2, H - 52);
     g.textAlign = 'left';
   }
     /* PDF-KOPF END */
