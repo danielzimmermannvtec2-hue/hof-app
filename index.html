@@ -66,7 +66,7 @@ input[type=date],input[type=text],input[type=password],input[type=url]{width:100
 .e .s{font-size:13px;color:#456}
 .e .p{font-size:12px;color:#8a6100;font-weight:700}
 .e .rt{text-align:right}
-.hint{font-size:13px;color:#456;margin:6px 0 0}
+.hint{font-size:13px;color:#456;margin:6px 0 0}.hint.dbl{font-weight:700;color:#234}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--ink)}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--g2);flex:none}
 select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;background:#fff;color:var(--ink)}
@@ -158,13 +158,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <!-- LOHNARBEIT ERFASSEN -->
 <section id="v-lohn" hidden>
   <div class="top"><button class="back" id="backLohn" aria-label="Zurück">←</button><h2 id="lohnTitle">Lohnarbeit</h2><button class="back" id="reload" aria-label="Aktualisieren">↻</button></div>
-  <div class="card"><h3>Kunde</h3><div class="chips" id="kunden"></div><p class="hint">Zum Ändern doppelt antippen.</p>
+  <div class="card"><h3>Kunde</h3><div class="chips" id="kunden"></div><p class="hint dbl">Zum Ändern doppelt antippen.</p>
     <div class="inl" id="neuBox" hidden><input type="text" id="neuKunde" placeholder="Name des neuen Kunden" maxlength="80"><button class="ghost" id="neuOk">OK</button></div>
   </div>
   <div class="card"><h3>Datum</h3><input type="date" id="datum"></div>
   <div class="card"><h3>Maschine</h3><div class="chips" id="maschinen"></div>
     <div class="inl" id="neuMBox" hidden><input type="text" id="neuMName" placeholder="Name der Maschine" maxlength="80"><input type="text" id="neuMSatz" placeholder="€/h" inputmode="decimal" style="max-width:96px"><button class="ghost" id="neuMOk">OK</button><button class="ghost" id="neuMCancel" hidden>✕</button></div>
-    <p class="hint">Zum Ändern einer Maschine doppelt antippen.</p>
+    <p class="hint dbl">Zum Ändern einer Maschine doppelt antippen.</p>
   </div>
   <div class="card"><h3>Anfahrt</h3><div class="chips" id="anfChips"></div>
     <div class="inl"><input type="text" id="anfCustom" inputmode="decimal" placeholder="andere Stunden" autocomplete="off"></div>
@@ -195,13 +195,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <!-- AUSGABE ERFASSEN -->
 <section id="v-aform" hidden>
   <div class="top"><button class="back" id="backA" aria-label="Zurück">←</button><h2 id="aTitle">Ausgabe</h2><button class="back" id="reloadA" aria-label="Aktualisieren">↻</button></div>
-  <div class="card"><h3 id="aNameH">Name (gleiche Liste wie Kunden)</h3><div class="chips" id="aNamen"></div><p class="hint">Zum Ändern doppelt antippen.</p>
+  <div class="card"><h3 id="aNameH">Name (gleiche Liste wie Kunden)</h3><div class="chips" id="aNamen"></div><p class="hint dbl">Zum Ändern doppelt antippen.</p>
     <div class="inl" id="aNeuBox" hidden><input type="text" id="aNeuName" placeholder="Neuer Name" maxlength="80"><button class="ghost" id="aNeuOk">OK</button></div>
   </div>
   <div class="card"><h3>Datum</h3><input type="date" id="aDatum"></div>
   <div class="card"><h3>Bezeichnung</h3><div class="chips" id="aArten"></div>
     <div class="inl" id="aNeuArtBox" hidden><input type="text" id="aNeuArt" placeholder="Neuer Datensatz, z. B. Diesel" maxlength="80"><button class="ghost" id="aNeuArtOk">OK</button><button class="ghost" id="aNeuArtCancel" hidden>✕</button></div>
-    <p class="hint">Zum Umbenennen doppelt antippen.</p>
+    <p class="hint dbl">Zum Umbenennen doppelt antippen.</p>
   </div>
   <div class="card"><h3>Betrag in €</h3><input type="text" id="aBetrag" inputmode="decimal" placeholder="z. B. 125,50" autocomplete="off"></div>
   <div class="card"><h3>Buchhaltung</h3><div class="chips" id="aBuch"></div></div>
@@ -212,13 +212,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <section id="v-lform" hidden>
   <div class="top"><button class="back" id="backLF" aria-label="Zurück">←</button><h2>Lohnarbeit (Ausgabe)</h2><button class="back" id="reloadLF" aria-label="Aktualisieren">↻</button></div>
-  <div class="card"><h3>Name (wer hat für mich gearbeitet)</h3><div class="chips" id="lfNamen"></div><p class="hint">Zum Ändern doppelt antippen.</p>
+  <div class="card"><h3>Name (wer hat für mich gearbeitet)</h3><div class="chips" id="lfNamen"></div><p class="hint dbl">Zum Ändern doppelt antippen.</p>
     <div class="inl" id="lfNeuBox" hidden><input type="text" id="lfNeuName" placeholder="Neuer Name" maxlength="80"><button class="ghost" id="lfNeuOk">OK</button></div>
   </div>
   <div class="card"><h3>Datum</h3><input type="date" id="lfDatum"></div>
   <div class="card"><h3>Maschine</h3><div class="chips" id="lfMasch"></div>
     <div class="inl" id="lfNeuMBox" hidden><input type="text" id="lfNeuMName" placeholder="Name der Maschine" maxlength="80"><input type="text" id="lfNeuMSatz" placeholder="€/h" inputmode="decimal" style="max-width:96px"><button class="ghost" id="lfNeuMOk">OK</button><button class="ghost" id="lfNeuMCancel" hidden>✕</button></div>
-    <p class="hint">Das sind die Maschinen des Lohnunternehmers, getrennt von deinen eigenen. Zum Ändern doppelt antippen.</p>
+    <p class="hint">Das sind die Maschinen des Lohnunternehmers, getrennt von deinen eigenen.</p><p class="hint dbl">Zum Ändern doppelt antippen.</p>
   </div>
   <div class="card"><h3>Anfahrt</h3><div class="chips" id="lfAnf"></div>
     <div class="inl"><input type="text" id="lfAnfC" inputmode="decimal" placeholder="andere Stunden" autocomplete="off"></div>
@@ -288,7 +288,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <!-- BESTELLUNG ERFASSEN -->
 <section id="v-bform" hidden>
   <div class="top"><button class="back" data-go="bkat" aria-label="Zurück">←</button><h2 id="bformTitle">Bestellung</h2><button class="back" id="reloadO" aria-label="Aktualisieren">↻</button></div>
-  <div class="card"><h3>Artikel (mehrere möglich)</h3><div class="chips" id="oArtikel"></div><p class="hint">Zum Ändern doppelt antippen.</p>
+  <div class="card"><h3>Artikel (mehrere möglich)</h3><div class="chips" id="oArtikel"></div><p class="hint dbl">Zum Ändern doppelt antippen.</p>
     <div class="inl" id="oNeuBox" hidden><input type="text" id="oNeuName" placeholder="Neuer Artikel" maxlength="80"><button class="ghost" id="oNeuOk">OK</button></div>
   </div>
   <div class="card" id="oSelCard" hidden><h3>Ausgewählt</h3><div id="oSel"></div></div>
@@ -388,7 +388,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="card">
     <input type="date" id="avDatum">
     <input type="text" id="avKunde" placeholder="Wer hat gekauft?" maxlength="60" autocomplete="off" style="margin-top:8px">
-    <div class="chips" id="avChips" style="margin-top:8px"></div>
+    <div class="chips" id="avChips" style="margin-top:8px"></div><p class="hint dbl">Zum Ändern doppelt antippen.</p>
     <input type="text" id="avSK" inputmode="decimal" placeholder="Sura Kees in kg" autocomplete="off" style="margin-top:10px">
     <input type="text" id="avBK" inputmode="decimal" placeholder="Bergkäse in kg" autocomplete="off" style="margin-top:8px">
     <input type="text" id="avBU" inputmode="decimal" placeholder="Butter in kg" autocomplete="off" style="margin-top:8px">
@@ -576,7 +576,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 20;
+  var MIN_VERSION = 21;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -663,6 +663,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       cache.lohn.forEach(function (e) { if (e.kunde === a) e.kunde = n; });
       cache.ausgaben.forEach(function (e) { if (e.name === a) e.name = n; });
       cache.verkaeufe.forEach(function (e) { if (e.name === a) e.name = n; });
+      (cache.alpe.verkauf || []).forEach(function (e) { if (e.kunde === a) e.kunde = n; });
+    } else if (q.type === 'alpekundeaendern') {
+      (cache.alpe.verkauf || []).forEach(function (e) { if (e.kunde === a) e.kunde = n; });
     } else if (q.type === 'maschineaendern') {
       cache.lohn.forEach(function (e) { if (e.maschine === a) e.maschine = n; });
     } else if (q.type === 'artaendern') {
@@ -677,6 +680,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var a = q.alt, n = q.name;
     queue.forEach(function (x) {
       var e = x.eintrag; if (!e) return;
+      if ((q.type === 'kundeaendern' || q.type === 'alpekundeaendern') && (x.type === 'alpe' || x.type === 'alpeaendern') && x.art === 'verkauf') { if (e.kunde === a) e.kunde = n; return; }
+      if (q.type === 'alpekundeaendern') return;
       if (q.type === 'kundeaendern') {
         if (x.type === 'lohn' || x.type === 'aendern') { if (e.kunde === a) e.kunde = n; }
         else if (/^(ausgabe|verkauf|aaendern|vaendern)$/.test(x.type)) { if (e.name === a) e.name = n; }
@@ -691,28 +696,52 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
   }
   function pushRen(q) { renQueue(q); queue.push(q); renCache(q); wr(LS.queue, queue); wr(LS.cache, cache); }
-  function askRename(titel, alt, cb) {
+  function askConfirm(text, okLabel, cb) {
+    var m = el('div', 'rmask'), b = el('div', 'rbox');
+    b.appendChild(el('b', null, text));
+    function close() { if (m.parentNode) m.parentNode.removeChild(m); }
+    b.appendChild(btns([['Abbrechen', close], [okLabel, function () { close(); cb(); }, 'warn']]));
+    m.appendChild(b); document.body.appendChild(m);
+  }
+  function cntName(n) {
+    return allLohn().filter(function (e) { return e.kunde === n; }).length + allAusg().filter(function (e) { return e.name === n; }).length + allVerk().filter(function (e) { return e.name === n; }).length;
+  }
+  function askRename(titel, alt, cb, info, check) {
     var m = el('div', 'rmask'), b = el('div', 'rbox');
     b.appendChild(el('b', null, titel));
-    b.appendChild(el('div', 's', 'Alle bereits erfassten Einträge werden mit geändert (App und Google Sheet).'));
+    b.appendChild(el('div', 's', info || 'Alle bereits erfassten Einträge werden mit geändert (App und Google Sheet).'));
     var inp = el('input'); inp.type = 'text'; inp.maxLength = 80; inp.value = alt; b.appendChild(inp);
     var msg = el('p', 'msg'); b.appendChild(msg);
     function close() { if (m.parentNode) m.parentNode.removeChild(m); }
     b.appendChild(btns([['Abbrechen', close], ['✓ Speichern', function () {
       var v = inp.value.trim();
       if (!v) { msg.textContent = 'Bitte einen Namen eintippen.'; msg.className = 'msg err'; return; }
+      var fe = (v !== alt && check) ? check(v) : '';
+      if (fe) { msg.textContent = fe; msg.className = 'msg err'; return; }
       close(); if (v !== alt) cb(v);
     }]]));
     m.appendChild(b); document.body.appendChild(m); inp.focus(); inp.select();
   }
   function renameKunde(alt) {
+    var n = cntName(alt);
     askRename('Name ändern', alt, function (v) {
-      var low = v.toLowerCase(), ex = null;
-      cache.kunden.forEach(function (k) { if (k !== alt && k.toLowerCase() === low) ex = k; });
-      var neu = ex || v;
-      pushRen({ type: 'kundeaendern', alt: alt, name: neu });
-      if (selK === alt) selK = neu; if (selAN === alt) selAN = neu; if (lfN === alt) lfN = neu;
+      pushRen({ type: 'kundeaendern', alt: alt, name: v });
+      if (selK === alt) selK = v; if (selAN === alt) selAN = v; if (lfN === alt) lfN = v;
       renderAll(); setStatus(); sync();
+    }, n + ' bereits erfasste Einträge mit „' + alt + '“ werden mit geändert (App und Google Sheet).', function (v) {
+      var low = v.toLowerCase();
+      return cache.kunden.some(function (k) { return k !== alt && k.toLowerCase() === low; }) ? 'Den Namen „' + v + '“ gibt es schon. Es wird nichts zusammengeführt.' : '';
+    });
+  }
+  function renameAlpKunde(alt) {
+    var n = allAlpe('verkauf').filter(function (e) { return e.kunde === alt; }).length;
+    askRename('Käufer ändern', alt, function (v) {
+      pushRen({ type: 'alpekundeaendern', alt: alt, name: v });
+      if ($('avKunde').value.trim() === alt) $('avKunde').value = v;
+      renderAll(); setStatus(); sync();
+    }, n + ' Verkäufe an „' + alt + '“ (alle Alpsommer) werden mit geändert (App und Google Sheet).', function (v) {
+      var low = v.toLowerCase();
+      return allAlpe('verkauf').some(function (e) { var t = String(e.kunde || '').trim(); return t !== alt && t.toLowerCase() === low; }) ? 'Den Namen „' + v + '“ gibt es schon. Es wird nichts zusammengeführt.' : '';
     });
   }
   function renameArtikel(alt) {
@@ -807,6 +836,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'vart': return { action: 'vart', name: q.name };
       case 'maschineaendern': return { action: 'maschineaendern', alt: q.alt, name: q.name, satz: q.satz };
       case 'kundeaendern': return { action: 'kundeaendern', alt: q.alt, name: q.name };
+      case 'alpekundeaendern': return { action: 'alpekundeaendern', alt: q.alt, name: q.name };
       case 'artikelaendern': return { action: 'artikelaendern', alt: q.alt, name: q.name, kat: q.kat };
       case 'artaendern': return { action: 'listeaendern', liste: q.liste, alt: q.alt, name: q.name };
       case 'bezahlt': return { action: 'bezahlt', art: q.art, ids: q.ids, bezahlt: q.bezahlt };
@@ -834,7 +864,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       else if (q.type === 'termin') { if (!cache.termine.some(function (t) { return t.id === q.eintrag.id; })) cache.termine.push({ id: q.eintrag.id, datum: q.eintrag.datum, kat: q.eintrag.kat }); }
       else if (q.type === 'terminweg') { cache.termine = cache.termine.filter(function (t) { return t.id !== q.id; }); }
       else if (q.type === 'maschineaendern') { cache.maschinen = cache.maschinen.map(function (m) { return m.name === q.alt ? { name: q.name, satz: q.satz } : m; }); renCache(q); }
-      else if (q.type === 'kundeaendern' || q.type === 'artikelaendern') { renCache(q); }
+      else if (q.type === 'kundeaendern' || q.type === 'artikelaendern' || q.type === 'alpekundeaendern') { renCache(q); }
       else if (q.type === 'artaendern') {
         var key = q.liste === 'Ausgabenarten' ? 'arten' : 'varten';
         cache[key] = cache[key].map(function (k) { return k === q.alt ? q.name : k; });
@@ -2162,7 +2192,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var ks = {}; allAlpe('verkauf').forEach(function (e) { var n = String(e.kunde || '').trim(); if (n) ks[n.toLowerCase()] = n; });
     var vc = $('avChips'); vc.textContent = '';
     Object.keys(ks).map(function (k) { return ks[k]; }).sort(function (a, b) { return a.localeCompare(b, 'de', { sensitivity: 'base' }); })
-      .forEach(function (n) { chip(vc, n, $('avKunde').value.trim().toLowerCase() === n.toLowerCase(), function () { $('avKunde').value = n; renderAlpe(); }); });
+      .forEach(function (n) { chip(vc, n, $('avKunde').value.trim().toLowerCase() === n.toLowerCase(), function () { $('avKunde').value = n; renderAlpe(); }, null, function () { renameAlpKunde(n); }); });
     var vl = $('avListe'); vl.textContent = '';
     var vcard = el('div', 'card'), vk = alpYear('verkauf'); vcard.appendChild(el('h3', null, 'Verkäufe ' + alpJahr + ' (' + vk.length + ')'));
     if (!vk.length) vcard.appendChild(el('p', 'hint', 'Noch kein Verkauf.'));
