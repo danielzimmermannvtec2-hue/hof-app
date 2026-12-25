@@ -1,5 +1,5 @@
 // Offline-Speicher für die App-Dateien. Daten laufen NICHT hierüber.
-var V = 'hof-v41';
+var V = 'hof-v43';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
