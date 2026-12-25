@@ -129,8 +129,78 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-go="best"><span class="ic">🛒</span><span>Bestellungen<br><small id="hBest">Artikel bestellen</small></span><span class="bdg" id="bdBest" hidden></span></button>
     <button class="big wide" data-go="kasse"><span class="ic">💰</span><span>Kasse<br><small id="hKasse">Ein- und Auszahlungen</small></span><span class="bdg" id="bdKasse" hidden></span></button>
     <button class="big wide" data-go="alpe"><span class="ic">🏔️</span><span>Alpe<br><small id="hAlpe">Bezug, Verkauf, Kosten</small></span><span class="bdg" id="bdAlpe" hidden></span></button>
+    <button class="big wide" data-go="brunst"><span class="ic">🐄</span><span>Brunst<br><small id="hBrunst">Läufig, Besamung, Abkalben</small></span><span class="bdg" id="bdBrunst" hidden></span></button>
+    <button class="big wide" data-go="fleisch"><span class="ic">🥩</span><span>Fleisch / Würste<br><small id="hFleisch">Chargen, Anteile, Bestellungen</small></span><span class="bdg" id="bdFleisch" hidden></span></button>
     <button class="big wide" data-go="wart"><span class="ic">🔧</span><span>Wartung / Reparatur<br><small id="hWart">Anlagen und Termine</small></span><span class="bdg" id="bdWart" hidden></span></button>
   </div>
+</section>
+
+<!-- BRUNST -->
+<section id="v-brunst" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Brunst</h2><button class="back" id="reloadBr" aria-label="Aktualisieren">↻</button></div>
+  <div class="grid" style="margin-top:0">
+    <button class="big" data-go="brerin"><span class="ic">⏰</span>Erinnerungen<small id="hBrErin">nichts offen</small><span class="bdg" id="bdBrErin" hidden></span></button>
+    <button class="big" data-brev="laeufig"><span class="ic">🔥</span>Läufig eintragen<small>Kuh war läufig</small></button>
+    <button class="big" data-brev="besamt"><span class="ic">💉</span>Besamt eintragen<small>mit Abkalbetermin</small></button>
+    <button class="big" data-brev="gekalbt"><span class="ic">🐮</span>Gekalbt eintragen<small>beendet die Erinnerungen</small></button>
+    <button class="big" data-go="bruebs"><span class="ic">📅</span>Übersicht<small id="hBrUebs">Abkalbetermine</small></button>
+    <button class="big" data-go="brkuh"><span class="ic">🏷️</span>Kühe<small id="hBrKuh">Name, Ohrmarke, Rasse</small></button>
+  </div>
+</section>
+<section id="v-brev" hidden>
+  <div class="top"><button class="back" data-go="brunst" aria-label="Zurück">←</button><h2 id="brevTitle">Läufig eintragen</h2></div>
+  <div class="card">
+    <label>Kuh</label><div class="chips" id="brevKuh"></div>
+    <label for="brevDatum" style="margin-top:10px">Datum</label><input type="date" id="brevDatum">
+    <p class="hint" id="brevInfo"></p>
+    <button class="ghost" id="brevOk" style="width:100%;margin-top:10px">Speichern</button>
+    <p class="msg" id="brevMsg" role="status"></p>
+  </div>
+</section>
+<section id="v-brerin" hidden>
+  <div class="top"><button class="back" data-go="brunst" aria-label="Zurück">←</button><h2>Erinnerungen</h2><button class="back" id="reloadBr2" aria-label="Aktualisieren">↻</button></div>
+  <div id="brErinListe"></div>
+  <p class="hint" id="brErinLeer">Im Moment ist nichts offen.</p>
+  <div class="card" id="brSoonBox" hidden><h3>Demnächst</h3><div id="brSoon"></div></div>
+</section>
+<section id="v-bruebs" hidden>
+  <div class="top"><button class="back" data-go="brunst" aria-label="Zurück">←</button><h2>Übersicht</h2><button class="back" id="reloadBr3" aria-label="Aktualisieren">↻</button></div>
+  <div id="brUebsListe"></div>
+</section>
+<section id="v-brkuh" hidden>
+  <div class="top"><button class="back" data-go="brunst" aria-label="Zurück">←</button><h2>Kühe</h2></div>
+  <div class="card"><h3 id="bkTitle">Neue Kuh</h3>
+    <label for="bkName">Name</label><input type="text" id="bkName" maxlength="60" autocomplete="off">
+    <label for="bkOhr" style="margin-top:8px">Ohrmarke</label><input type="text" id="bkOhr" maxlength="30" placeholder="z. B. AT 34 5778 372" autocomplete="off">
+    <label style="margin-top:8px">Rasse</label><div class="chips" id="bkRasse"></div>
+    <p class="hint" id="bkRasseInfo"></p>
+    <div class="inl" style="margin-top:10px"><button class="ghost" id="bkOk" style="flex:1">Speichern</button><button class="ghost" id="bkCancel" hidden>Abbrechen</button></div>
+    <p class="msg" id="bkMsg" role="status"></p></div>
+  <div id="bkListe"></div>
+</section>
+
+<!-- FLEISCH / WÜRSTE -->
+<section id="v-fleisch" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Fleisch / Würste</h2><button class="back" id="reloadFl" aria-label="Aktualisieren">↻</button></div>
+  <div class="chips" id="flChips" style="margin-bottom:12px"></div>
+  <p class="hint" id="flLeer">Lege oben mit „＋ Neue Charge“ die erste Charge an.</p>
+  <div class="grid" style="margin-top:0" id="flGrid">
+    <button class="big" id="flB1"><span class="ic">🧮</span>Berechnung Anteil<small>wer bekommt wie viel</small></button>
+    <button class="big" id="flB2"><span class="ic">📋</span>Bestellliste<small>wer hat bestellt</small></button>
+    <button class="big" id="flB3"><span class="ic">🧾</span>Ausgaben<small>was hat es gekostet</small></button>
+    <button class="big" id="flB4"><span class="ic">🏠</span>Eigenbedarf<small>für den Hof</small></button>
+    <button class="big" id="flB5"><span class="ic">📮</span>Offene Rechnung<small>wer hat noch offen</small><span class="bdg" id="bdFlOffen" hidden></span></button>
+  </div>
+  <button class="ghost warn" id="flRemove" hidden style="width:100%;margin-top:12px">✕ Diese Charge entfernen</button>
+  <div class="card" id="flNeuBox" hidden style="margin-top:12px"><h3>Neue Charge</h3>
+    <label for="flName">Name</label><input type="text" id="flName" maxlength="60" placeholder="z. B. Rindfleisch oder Kalbwürste" autocomplete="off">
+    <label for="flMon" style="margin-top:8px">Monat (MM/JJ)</label><input type="text" id="flMon" inputmode="numeric" maxlength="5" placeholder="03/26" autocomplete="off">
+    <div class="inl" style="margin-top:10px"><button class="ghost" id="flNeuOk" style="flex:1">Anlegen</button><button class="ghost" id="flNeuCancel">Abbrechen</button></div>
+    <p class="msg" id="flNeuMsg" role="status"></p></div>
+</section>
+<section id="v-flplat" hidden>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flplatTitle">Fleisch</h2></div>
+  <div class="card"><p style="margin:0">Dieser Bereich wird mit deiner Excel-Liste aufgebaut. Bis dahin ist hier noch nichts zu erfassen.</p></div>
 </section>
 
 <!-- EINNAHMEN: Untermenü -->
@@ -576,7 +646,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 21;
+  var MIN_VERSION = 22;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -598,7 +668,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   var cfg = rd(LS.cfg, { url: '', code: '', eama: 'https://www.eama.at' });
   var cache = rd(LS.cache, {});
-  ['maschinen', 'fmaschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen', 'wartarten'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; });
+  ['maschinen', 'fmaschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen', 'wartarten', 'chargen'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; })
+  if (!cache.brunst || typeof cache.brunst !== 'object') cache.brunst = { kuehe: [], ereignisse: [], aufgaben: [] };
+  ['kuehe', 'ereignisse', 'aufgaben'].forEach(function (k) { if (!Array.isArray(cache.brunst[k])) cache.brunst[k] = []; });;
   if (!cache.alpe || typeof cache.alpe !== 'object') cache.alpe = { bezug: [], verkauf: [], kosten: [], preise: { std: { bu: 13, sk: 12.5, bk: 14 } } };
   cache.artikel = cache.artikel.map(function (x) { return typeof x === 'string' ? { name: x, kat: 'Sonstiges' } : x; });
   if (typeof cache.anfSatz !== 'number') cache.anfSatz = 40;
@@ -839,6 +911,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'alpekundeaendern': return { action: 'alpekundeaendern', alt: q.alt, name: q.name };
       case 'artikelaendern': return { action: 'artikelaendern', alt: q.alt, name: q.name, kat: q.kat };
       case 'artaendern': return { action: 'listeaendern', liste: q.liste, alt: q.alt, name: q.name };
+      case 'kuh': return { action: 'kuh', eintrag: q.eintrag };
+      case 'kuhaendern': return { action: 'kuhaendern', eintrag: q.eintrag };
+      case 'kuhweg': return { action: 'kuhweg', id: q.id, grund: q.grund || '' };
+      case 'brunstev': return { action: 'brunstev', eintrag: q.eintrag };
+      case 'brunstweg': return { action: 'brunstweg', id: q.id, grund: q.grund || '' };
+      case 'brunstaufgabe': return { action: 'brunstaufgabe', id: q.id, aktion: q.aktion, datum: q.datum || '', evid: q.evid || '' };
+      case 'charge': return { action: 'charge', eintrag: q.eintrag };
+      case 'chargeweg': return { action: 'chargeweg', id: q.id, grund: q.grund || '' };
       case 'bezahlt': return { action: 'bezahlt', art: q.art, ids: q.ids, bezahlt: q.bezahlt };
       default: return { action: 'lohnarbeit', eintrag: q.eintrag };
     }
@@ -898,7 +978,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     })
       .then(function (j) {
         cache = {
-          maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], kunden: j.kunden || [], arten: j.arten || [],
+          maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], kunden: j.kunden || [], arten: j.arten || [],
           lohn: (j.lohn || []).map(norm), ausgaben: (j.ausgaben || []).map(normA), verkaeufe: (j.verkaeufe || []).map(normA),
           varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [], termine: j.termine || [], anlagen: j.anlagen || [], wartungen: j.wartungen || [], kasse: j.kasse || [], zaehlungen: j.zaehlungen || [], alpe: j.alpe || cache.alpe, wartarten: j.wartarten || [],
           anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40
@@ -922,7 +1002,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'brunst', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flplat', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -962,6 +1042,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (v === 'wform') { if (!wEditKeep) wFormClear(); wEditKeep = false; var an2 = anlById(wa); $('wformTitle').textContent = (wEditId ? 'Wartung bearbeiten' : 'Wartung hinzufügen') + (an2 ? ' · ' + an2.name : ''); }
     if (v === 'wprot') { var an3 = anlById(wa); $('wprotTitle').textContent = 'Protokoll' + (an3 ? ' · ' + an3.name : ''); }
     if (v === 'termin' && !$('tDatum').value) $('tDatum').min = today();
+    if (v === 'brev') brevOpen();
+    if (v === 'flplat') $('flplatTitle').textContent = flTitel + (flLabel() ? ' · ' + flLabel() : '');
     renderAll(); window.scrollTo(0, 0);
     if (v !== 'set') sync();
   }
@@ -973,7 +1055,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (p[1] && FK[p[1]]) { if (p[1] !== fk) { editIdA = null; editOrigA = null; clearFormA(); } fk = p[1]; }
     go(p[0]);
   });
-  ['reload', 'reload2', 'reloadA', 'reloadA2', 'reloadU', 'reloadV', 'reloadL', 'reloadO', 'reloadO2', 'reloadK', 'reloadAl', 'reloadAb', 'reloadAo'].forEach(function (i) { $(i).onclick = function () { sync(); }; });
+  ['reload', 'reload2', 'reloadA', 'reloadA2', 'reloadU', 'reloadV', 'reloadL', 'reloadO', 'reloadO2', 'reloadK', 'reloadAl', 'reloadAb', 'reloadAo', 'reloadBr', 'reloadBr2', 'reloadBr3', 'reloadFl'].forEach(function (i) { $(i).onclick = function () { sync(); }; });
 
   /* ============ EINNAHMEN: Lohnarbeit erfassen ============ */
   var ANF = [0, 0.5, 1, 1.5, 2, 3];
@@ -1991,7 +2073,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     setB('bdAlpe', nAo); setB('bdAoffen', nAo);
     setB('bdbk', bo.filter(function (e) { return e.kat === bk; }).length);
     setB('bdwp', wo.filter(function (w) { return w.anlage === wa; }).length);
-    var total = nW + nB + nK + nAo;
+    var nBr = brDue().length; setB('bdBrunst', nBr); setB('bdBrErin', nBr);
+    var total = nW + nB + nK + nAo + nBr;
     try {
       if (total > 0 && navigator.setAppBadge) navigator.setAppBadge(total).catch(function () {});
       else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
@@ -2741,7 +2824,249 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     links = links.filter(function (x) { return x.id !== lkEdit; });
     wr('hof.links', links); lkEdit = null; $('lkBox').hidden = true; renderLinks();
   };
-  function renderAll() { if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderUeb(); renderBeleg(); calc(); hints(); }
+
+  /* ============ Brunst / Abkalben ============ */
+  var RASSEN = { 'Holstein': 283, 'Brown Swiss': 291, 'Fleckvieh': 290, 'Grauvieh': 288, 'Pinzgauer': 287, 'Andere': 285 };
+  var RASSEN_L = ['Holstein', 'Brown Swiss', 'Fleckvieh', 'Grauvieh', 'Pinzgauer', 'Andere'];
+  var brArt = 'laeufig', brKuh = null, bkEdit = null, bkRasse = 'Fleckvieh';
+  var BR_ART = { laeufig: 'Läufig eintragen', besamt: 'Besamt eintragen', gekalbt: 'Gekalbt eintragen' };
+  function brFind(l, id) { for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function brT(evId, suf, kuh, art, b, t) { return { id: (evId + suf).slice(0, 40), kuh: kuh, ev: evId, art: art, beginn: b, termin: t }; }
+  function brKalb(d, rasse) { return addDays(d, RASSEN[rasse] || 285); }
+  function brMake(kuhId, rasse, evId, art, d) {
+    var o = [];
+    if (art === 'laeufig') o.push(brT(evId, 'L', kuhId, 'laeufig', addDays(d, 19), addDays(d, 21)));
+    else if (art === 'besamt') {
+      var k = brKalb(d, rasse);
+      o.push(brT(evId, 'L', kuhId, 'laeufig', addDays(d, 19), addDays(d, 21)));
+      o.push(brT(evId, 'M', kuhId, 'milchprobe', addDays(k, -84), addDays(k, -70)));
+      o.push(brT(evId, 'A', kuhId, 'tierarzt', addDays(k, -70), addDays(k, -56)));
+      o.push(brT(evId, 'T', kuhId, 'trocken', addDays(k, -56), addDays(k, -42)));
+      o.push(brT(evId, 'V', kuhId, 'vorbereiten', addDays(k, -14), k));
+    }
+    return o;
+  }
+  function brAddEv(s, e) {
+    if (brFind(s.ereignisse, e.id)) return;
+    var kuh = brFind(s.kuehe, e.kuh); if (!kuh) return;
+    s.ereignisse.push({ id: e.id, kuh: e.kuh, art: e.art, datum: e.datum });
+    var drop = e.art === 'laeufig' ? ['laeufig'] : e.art === 'besamt' ? ['laeufig', 'milchprobe', 'tierarzt', 'trocken', 'vorbereiten'] : null;
+    s.aufgaben = s.aufgaben.filter(function (t) { return t.kuh !== e.kuh || (drop && drop.indexOf(t.art) < 0); });
+    s.aufgaben = s.aufgaben.concat(brMake(e.kuh, kuh.rasse, e.id, e.art, e.datum));
+  }
+  // Serverstand plus noch nicht gesendete Eingaben (damit alles auch ohne Netz sofort stimmt)
+  function brState() {
+    var s = JSON.parse(JSON.stringify(cache.brunst));
+    queue.forEach(function (q) {
+      if (q.type === 'kuh') { if (!brFind(s.kuehe, q.eintrag.id)) s.kuehe.push({ id: q.eintrag.id, name: q.eintrag.name, ohr: q.eintrag.ohr, rasse: q.eintrag.rasse }); }
+      else if (q.type === 'kuhaendern') { var k = brFind(s.kuehe, q.eintrag.id); if (k) { k.name = q.eintrag.name; k.ohr = q.eintrag.ohr; k.rasse = q.eintrag.rasse; } }
+      else if (q.type === 'kuhweg') {
+        s.kuehe = s.kuehe.filter(function (x) { return x.id !== q.id; });
+        s.ereignisse = s.ereignisse.filter(function (x) { return x.kuh !== q.id; });
+        s.aufgaben = s.aufgaben.filter(function (x) { return x.kuh !== q.id; });
+      }
+      else if (q.type === 'brunstev') brAddEv(s, q.eintrag);
+      else if (q.type === 'brunstweg') {
+        s.ereignisse = s.ereignisse.filter(function (x) { return x.id !== q.id; });
+        s.aufgaben = s.aufgaben.filter(function (x) { return x.ev !== q.id; });
+      }
+      else if (q.type === 'brunstaufgabe') {
+        var t = brFind(s.aufgaben, q.id);
+        if (t) {
+          s.aufgaben = s.aufgaben.filter(function (x) { return x.id !== q.id; });
+          if (t.art === 'laeufig' && q.aktion === 'erledigt' && q.evid && q.datum) brAddEv(s, { id: q.evid, kuh: t.kuh, art: 'laeufig', datum: q.datum });
+        }
+      }
+    });
+    s.kuehe.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    return s;
+  }
+  function brDue() {
+    var s = brState(), t = today();
+    return s.aufgaben.filter(function (a) { return a.beginn <= t && brFind(s.kuehe, a.kuh); }).sort(function (a, b) { return a.termin < b.termin ? -1 : a.termin > b.termin ? 1 : 0; });
+  }
+  function brQ(o) {
+    queue.push(o);
+    if (!wr(LS.queue, queue)) { queue.pop(); return false; }
+    renderAll(); setStatus(); sync(); return true;
+  }
+  function kuhTitel(k) { return k.name + (k.ohr ? ' · ' + k.ohr : ''); }
+  function daysTo(d) { var a = today().split('-'), b = d.split('-'); return Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000); }
+  function inTage(d) { var n = daysTo(d); return n === 0 ? 'heute' : n === 1 ? 'morgen' : n > 0 ? 'in ' + n + ' Tagen' : 'seit ' + (-n) + (n === -1 ? ' Tag' : ' Tagen'); }
+  function askDate(titel, cb) {
+    var m = el('div', 'rmask'), b = el('div', 'rbox');
+    b.appendChild(el('b', null, titel));
+    var inp = el('input'); inp.type = 'date'; inp.value = today(); b.appendChild(inp);
+    var msg = el('p', 'msg'); b.appendChild(msg);
+    function close() { if (m.parentNode) m.parentNode.removeChild(m); }
+    b.appendChild(btns([['Abbrechen', close], ['✓ Speichern', function () {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(inp.value)) { msg.textContent = 'Bitte ein Datum wählen.'; msg.className = 'msg err'; return; }
+      close(); cb(inp.value);
+    }]]));
+    m.appendChild(b); document.body.appendChild(m);
+  }
+  function brevOpen() {
+    $('brevTitle').textContent = BR_ART[brArt]; $('brevDatum').value = today(); $('brevMsg').textContent = ''; brKuh = null; brevRender();
+  }
+  function brevRender() {
+    var s = brState(), box = $('brevKuh'); box.textContent = '';
+    if (!s.kuehe.length) { box.appendChild(el('p', 'hint', 'Lege zuerst unter „Kühe“ eine Kuh an.')); }
+    s.kuehe.forEach(function (k) { chip(box, k.name, brKuh === k.id, function () { brKuh = k.id; brevRender(); }, k.ohr || ''); });
+    var k = brKuh && brFind(s.kuehe, brKuh), d = $('brevDatum').value, info = '';
+    if (k && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      if (brArt === 'besamt') {
+        var kb = brKalb(d, k.rasse);
+        info = 'Abkalben voraussichtlich am ' + deDate(kb) + ' (' + k.rasse + ', ' + (RASSEN[k.rasse] || 285) + ' Tage). Milchprobe ab ' + deDate(addDays(kb, -84)) + ', Trockensteller holen ab ' + deDate(addDays(kb, -70)) + ', trocken stellen ab ' + deDate(addDays(kb, -56)) + ', vorbereiten ab ' + deDate(addDays(kb, -14)) + '. Kontrolle auf Läufigkeit ab ' + deDate(addDays(d, 19)) + '.';
+      } else if (brArt === 'laeufig') info = 'Nächste Läufigkeit etwa am ' + deDate(addDays(d, 21)) + '. Die Erinnerung kommt ab ' + deDate(addDays(d, 19)) + ' täglich.';
+      else info = 'Alle offenen Erinnerungen dieser Kuh werden beendet.';
+    }
+    $('brevInfo').textContent = info;
+  }
+  $('brevDatum').onchange = brevRender; $('brevDatum').oninput = brevRender;
+  $('brevOk').onclick = function () {
+    var s = brState(), k = brKuh && brFind(s.kuehe, brKuh), d = $('brevDatum').value;
+    if (!k) { showMsg('brevMsg', 'Bitte eine Kuh wählen.', false); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { showMsg('brevMsg', 'Bitte ein Datum wählen.', false); return; }
+    if (!brQ({ type: 'brunstev', eintrag: { id: uid(), kuh: k.id, art: brArt, datum: d } })) { showMsg('brevMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
+    showMsg('brevMsg', '✓ ' + k.name + ' gespeichert.', true); brKuh = null; brevRender();
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-brev]'); if (!b) return;
+    brArt = b.getAttribute('data-brev'); go('brev');
+  });
+  var BR_TASK = { laeufig: 'Läufig?', milchprobe: 'Milchprobe', tierarzt: 'Trockensteller holen', trocken: 'Trocken stellen', vorbereiten: 'Vorbereiten' };
+  function brTaskText(s, t) {
+    var ev = brFind(s.ereignisse, t.ev), kuh = brFind(s.kuehe, t.kuh), kb = (ev && ev.art === 'besamt' && kuh) ? brKalb(ev.datum, kuh.rasse) : '';
+    if (t.art === 'laeufig') return (ev && ev.art === 'besamt' ? 'Kontrolle nach der Besamung: ' : '') + 'Läufigkeit erwartet am ' + deDate(t.termin) + ' (' + inTage(t.termin) + '). Bitte täglich schauen.';
+    if (t.art === 'milchprobe') return 'Milchprobe nehmen und einschicken, sonst gibt es keine Trockensteller. Trocken stellen ab ' + deDate(addDays(kb, -56)) + ', Abkalben am ' + deDate(kb) + '.';
+    if (t.art === 'tierarzt') return 'Trockensteller beim Tierarzt abholen. Trocken stellen ab ' + deDate(addDays(kb, -56)) + ', Abkalben am ' + deDate(kb) + '.';
+    if (t.art === 'trocken') return 'Jetzt trocken stellen (8 bis 6 Wochen vor dem Abkalben). Abkalben am ' + deDate(kb) + ' (' + inTage(kb) + ').';
+    return 'Abkalben am ' + deDate(kb) + ' (' + inTage(kb) + '). Kuh vorbereiten.';
+  }
+  function brTaskCard(s, t, mitKnoepfe) {
+    var kuh = brFind(s.kuehe, t.kuh), card = el('div', 'card');
+    card.appendChild(el('h3', null, BR_TASK[t.art]));
+    card.appendChild(el('b', null, kuh ? kuhTitel(kuh) : ''));
+    card.appendChild(el('div', 's', brTaskText(s, t) + (mitKnoepfe ? '' : ' Beginnt am ' + deDate(t.beginn) + '.')));
+    if (!mitKnoepfe) return card;
+    var l = [];
+    if (t.art === 'laeufig') {
+      l.push(['✓ Kuh war läufig', function () { askDate('Kuh war läufig – wann?', function (d) { brQ({ type: 'brunstaufgabe', id: t.id, aktion: 'erledigt', datum: d, evid: uid() }); }); }]);
+      l.push(['Kuh ist nicht läufig', function () { brQ({ type: 'brunstaufgabe', id: t.id, aktion: 'nein' }); }]);
+    } else if (t.art === 'milchprobe') {
+      l.push(['✓ Milchprobe gemacht', function () { brQ({ type: 'brunstaufgabe', id: t.id, aktion: 'erledigt' }); }]);
+      l.push(['Keine Milchprobe nötig', function () { brQ({ type: 'brunstaufgabe', id: t.id, aktion: 'nein' }); }]);
+    } else if (t.art === 'tierarzt') l.push(['✓ Trockensteller geholt', function () { brQ({ type: 'brunstaufgabe', id: t.id, aktion: 'erledigt' }); }]);
+    else if (t.art === 'trocken') l.push(['✓ Kuh ist trocken', function () { brQ({ type: 'brunstaufgabe', id: t.id, aktion: 'erledigt' }); }]);
+    else l.push(['✓ Kuh wird vorbereitet', function () { brQ({ type: 'brunstaufgabe', id: t.id, aktion: 'erledigt' }); }]);
+    card.appendChild(btns(l)); return card;
+  }
+  function bkRasseChips() {
+    var c = $('bkRasse'); c.textContent = '';
+    RASSEN_L.forEach(function (r) { chip(c, r, bkRasse === r, function () { bkRasse = r; bkRasseChips(); }, RASSEN[r] + ' Tage'); });
+  }
+  function bkReset() { bkEdit = null; $('bkName').value = ''; $('bkOhr').value = ''; bkRasse = 'Fleckvieh'; $('bkTitle').textContent = 'Neue Kuh'; $('bkCancel').hidden = true; bkRasseChips(); }
+  $('bkCancel').onclick = function () { bkReset(); $('bkMsg').textContent = ''; };
+  $('bkOk').onclick = function () {
+    var name = $('bkName').value.trim(), ohr = $('bkOhr').value.trim(), s = brState();
+    if (!name) { showMsg('bkMsg', 'Bitte einen Namen eintragen.', false); return; }
+    var nz = ohr.replace(/\s+/g, '').toLowerCase();
+    if (nz && s.kuehe.some(function (k) { return k.id !== bkEdit && k.ohr.replace(/\s+/g, '').toLowerCase() === nz; })) { showMsg('bkMsg', 'Die Ohrmarke „' + ohr + '“ gibt es schon.', false); return; }
+    var e = { id: bkEdit || uid(), name: name, ohr: ohr, rasse: bkRasse };
+    if (!brQ({ type: bkEdit ? 'kuhaendern' : 'kuh', eintrag: e })) { showMsg('bkMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
+    showMsg('bkMsg', '✓ ' + name + ' gespeichert.', true); bkReset();
+  };
+  function renderBrunst() {
+    var any = ['brunst', 'brev', 'brerin', 'bruebs', 'brkuh'].some(function (v) { return !$('v-' + v).hidden; });
+    var due = brDue(), s = brState();
+    if ($('hBrErin')) $('hBrErin').textContent = due.length ? due.length + (due.length === 1 ? ' offen' : ' offen') : 'nichts offen';
+    if (!any) return;
+    if (!$('v-brerin').hidden) {
+      var box = $('brErinListe'); box.textContent = '';
+      due.forEach(function (t) { box.appendChild(brTaskCard(s, t, true)); });
+      $('brErinLeer').hidden = due.length > 0;
+      var t0 = today(), soon = s.aufgaben.filter(function (a) { return a.beginn > t0 && brFind(s.kuehe, a.kuh); }).sort(function (a, b) { return a.beginn < b.beginn ? -1 : 1; }).slice(0, 8);
+      $('brSoonBox').hidden = !soon.length; var sb = $('brSoon'); sb.textContent = '';
+      soon.forEach(function (t) { var k = brFind(s.kuehe, t.kuh), r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, (k ? k.name : '') + ' · ' + BR_TASK[t.art])); a.appendChild(el('div', 's', 'ab ' + deDate(t.beginn))); r.appendChild(a); sb.appendChild(r); });
+    }
+    if (!$('v-brev').hidden) brevRender();
+    if (!$('v-bruebs').hidden) {
+      var ub = $('brUebsListe'); ub.textContent = '';
+      if (!s.kuehe.length) ub.appendChild(el('p', 'hint', 'Noch keine Kuh angelegt. Das geht unter „Kühe“.'));
+      s.kuehe.forEach(function (k) {
+        var evs = s.ereignisse.filter(function (x) { return x.kuh === k.id; }).sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
+        var card = el('div', 'card'); card.appendChild(el('h3', null, kuhTitel(k)));
+        var last = null; evs.forEach(function (x) { if (!last && (x.art === 'besamt' || x.art === 'gekalbt')) last = x; });
+        var lau = null; evs.forEach(function (x) { if (!lau && x.art === 'laeufig') lau = x; });
+        if (last && last.art === 'besamt') {
+          var kb = brKalb(last.datum, k.rasse);
+          [['Besamt am', deDate(last.datum)], ['Abkalben', deDate(kb) + ' (' + inTage(kb) + ')'], ['Trocken stellen ab', deDate(addDays(kb, -56))], ['Vorbereiten ab', deDate(addDays(kb, -14))]].forEach(function (r) { var d = el('div', 's', r[0] + ': ' + r[1]); card.appendChild(d); });
+        } else if (lau) card.appendChild(el('div', 's', 'Nächste Läufigkeit etwa am ' + deDate(addDays(lau.datum, 21)) + ' (' + inTage(addDays(lau.datum, 21)) + ')'));
+        else card.appendChild(el('div', 's', 'Noch nichts eingetragen.'));
+        evs.slice(0, 6).forEach(function (x) {
+          var r = el('div', 'e'), a = el('div');
+          a.appendChild(el('b', null, (x.art === 'laeufig' ? 'läufig' : x.art === 'besamt' ? 'besamt' : 'gekalbt') + ' · ' + deDate(x.datum)));
+          r.appendChild(a);
+          r.appendChild(btns([['✕ Entfernen', function () { askRemove('Eintrag entfernen?', function (g) { brQ({ type: 'brunstweg', id: x.id, grund: g }); }); }, 'warn']]));
+          card.appendChild(r);
+        });
+        ub.appendChild(card);
+      });
+    }
+    if (!$('v-brkuh').hidden) {
+      bkRasseChips();
+      $('bkRasseInfo').textContent = 'Die Rasse bestimmt die Tragezeit. Eine spätere Änderung gilt nur für neue Besamungen.';
+      var lb = $('bkListe'); lb.textContent = '';
+      s.kuehe.forEach(function (k) {
+        var r = el('div', 'e'), a = el('div');
+        a.appendChild(el('b', null, k.name)); a.appendChild(el('div', 's', (k.ohr ? k.ohr + ' · ' : '') + k.rasse)); r.appendChild(a);
+        r.appendChild(btns([['✎ Ändern', function () { bkEdit = k.id; $('bkName').value = k.name; $('bkOhr').value = k.ohr; bkRasse = k.rasse; $('bkTitle').textContent = 'Kuh ändern'; $('bkCancel').hidden = false; bkRasseChips(); window.scrollTo(0, 0); }],
+          ['✕ Entfernen', function () { askRemove('Kuh „' + k.name + '“ entfernen?', function (g) { brQ({ type: 'kuhweg', id: k.id, grund: g }); }); }, 'warn']]));
+        lb.appendChild(r);
+      });
+    }
+  }
+
+  /* ============ Fleisch / Würste (Gerüst, Inhalte folgen mit der Excel-Liste) ============ */
+  var flSel = null, flTitel = '';
+  function flList() {
+    var l = cache.chargen.map(function (x) { return x; }), gone = {};
+    queue.forEach(function (q) {
+      if (q.type === 'charge' && !brFind(l, q.eintrag.id)) l.push({ id: q.eintrag.id, name: q.eintrag.name, monat: q.eintrag.monat });
+      if (q.type === 'chargeweg') gone[q.id] = 1;
+    });
+    return l.filter(function (x) { return !gone[x.id]; });
+  }
+  function flLabel() { var c = flSel && brFind(flList(), flSel); return c ? c.name + ' ' + c.monat : ''; }
+  function renderFleisch() {
+    if ($('v-fleisch').hidden) return;
+    var l = flList(), c = $('flChips'); c.textContent = '';
+    if (flSel && !brFind(l, flSel)) flSel = null;
+    if (!flSel && l.length) flSel = l[l.length - 1].id;
+    l.forEach(function (x) { chip(c, x.name + ' ' + x.monat, flSel === x.id, function () { flSel = x.id; renderFleisch(); }); });
+    chip(c, '＋ Neue Charge', false, function () {
+      var d = new Date(); $('flNeuBox').hidden = false; $('flName').value = ''; $('flMon').value = pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2); $('flNeuMsg').textContent = ''; $('flName').focus();
+    });
+    $('flLeer').hidden = !!l.length; $('flGrid').hidden = !l.length; $('flRemove').hidden = !flSel;
+  }
+  [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung']].forEach(function (x) {
+    $(x[0]).onclick = function () { flTitel = x[1]; go('flplat'); };
+  });
+  $('flNeuCancel').onclick = function () { $('flNeuBox').hidden = true; };
+  $('flNeuOk').onclick = function () {
+    var name = $('flName').value.trim(), mon = $('flMon').value.trim();
+    if (!name) { showMsg('flNeuMsg', 'Bitte einen Namen eintragen, z. B. Rindfleisch.', false); return; }
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(mon)) { showMsg('flNeuMsg', 'Monat bitte so: 03/26', false); return; }
+    if (flList().some(function (x) { return x.name.toLowerCase() === name.toLowerCase() && x.monat === mon; })) { showMsg('flNeuMsg', 'Diese Charge gibt es schon.', false); return; }
+    var id = uid();
+    if (!brQ({ type: 'charge', eintrag: { id: id, name: name, monat: mon } })) { showMsg('flNeuMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
+    flSel = id; $('flNeuBox').hidden = true; renderFleisch();
+  };
+  $('flRemove').onclick = function () {
+    var id = flSel; if (!id) return;
+    askRemove('Charge „' + flLabel() + '“ entfernen?', function (g) { flSel = null; brQ({ type: 'chargeweg', id: id, grund: g }); });
+  };
+  function renderAll() { if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderBrunst(); renderFleisch(); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
   function boot() {
     $('datum').value = today(); $('aDatum').value = today(); applyCfg(); applyBg();
