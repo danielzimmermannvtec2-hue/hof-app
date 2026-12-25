@@ -62,6 +62,7 @@ input[type=date],input[type=text],input[type=password],input[type=url]{width:100
 .inl{display:flex;gap:8px;margin-top:8px}
 .e{padding:10px 0;border-bottom:1px solid #dde6d9;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
 .e:last-child{border:0}
+#flkListe,#flgListe{background:#fff;border-radius:16px;padding:4px 14px;margin-top:12px}#flkListe:empty,#flgListe:empty{display:none}
 .e b{color:var(--g1)}
 .e .s{font-size:13px;color:#456}
 .e .p{font-size:12px;color:#8a6100;font-weight:700}
@@ -201,6 +202,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big" id="flB5"><span class="ic">📮</span>Offene Rechnung<small>wer hat noch offen</small><span class="bdg" id="bdFlOffen" hidden></span></button>
     <button class="big" id="flB6"><span class="ic">👥</span>Kunden<small>Stamm von A bis Z</small></button>
     <button class="big" id="flB7"><span class="ic">🏷️</span>Preise<small>mit Gültig-ab-Datum</small></button>
+    <button class="big" id="flB9"><span class="ic">🧀</span>Zusatzprodukte<small>Bergkäse, Nudeln … mit Preis</small></button>
     <button class="big" id="flB8"><span class="ic">💶</span>Gewinn<small>Einnahmen, Ausgaben, Eigen</small></button>
   </div>
   <button class="ghost" id="flFinish" hidden style="width:100%;margin-top:12px">✔ Charge abschließen (Sicherung, dann löschen)</button>
@@ -216,17 +218,27 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flbTitle">Bestellliste</h2><button class="back" id="reloadFb" aria-label="Aktualisieren">↻</button></div>
   <div class="chips" id="flbTyp" style="margin-bottom:10px"></div>
   <p class="hint hb" id="flbSum" style="font-weight:700"></p>
-  <div class="inl" style="margin-top:8px"><button class="ghost" id="flbNeu" style="flex:1">＋ Neue Bestellung</button></div>
+  <div class="inl" style="margin-top:8px"><button class="ghost" id="flbNeu" style="flex:1">＋ Neue Bestellung</button><button class="ghost" id="flbTab" style="flex:1">📄 Liste ansehen</button></div>
   <div class="inl" style="margin-top:8px"><button class="ghost" id="flbStamm" style="flex:1">Liste aufbauen</button><button class="ghost" id="flbCopy" style="flex:1">Alte Liste übernehmen</button></div>
   <div id="flbListe" style="margin-top:12px"></div>
+</section>
+<section id="v-flliste" hidden>
+  <div class="top"><button class="back" data-go="flbest" aria-label="Zurück">←</button><h2 id="flliTitle">Bestellliste</h2><button class="back" id="reloadFli" aria-label="Aktualisieren">↻</button></div>
+  <div class="chips" id="flliTyp" style="margin-bottom:10px"></div>
+  <p class="hint hb" id="flliSum" style="font-weight:700"></p>
+  <div style="overflow-x:auto"><table class="ft" id="flliTab"></table></div>
+  <div class="inl" style="margin-top:10px"><button class="ghost" id="flliCopy" style="flex:1">Liste kopieren (für Excel)</button></div>
+  <p class="msg" id="flliMsg" role="status"></p>
+  <p class="hint hb">Die gleiche Liste steht im Google Sheet im Blatt „BestelllisteTabelle“.</p>
 </section>
 <section id="v-flform" hidden>
   <div class="top"><button class="back" data-go="flbest" aria-label="Zurück">←</button><h2 id="flfTitle">Neue Bestellung</h2></div>
   <div class="card">
-    <label>Kunde</label><div class="chips" id="flfKunde"></div>
+    <div id="flfKSum" hidden></div>
+    <div id="flfKWrap"><label>Kunde</label><div class="chips" id="flfKunde"></div>
     <p class="hint dbl">Zum Ändern doppelt antippen.</p>
     <input type="text" id="flfSuche" placeholder="Kunde suchen" autocomplete="off" style="margin-top:6px">
-    <div id="flfNeuBox" hidden style="margin-top:8px"><input type="text" id="flfName" maxlength="80" placeholder="Name des neuen Kunden" autocomplete="off"></div>
+    <div id="flfNeuBox" hidden style="margin-top:8px"><input type="text" id="flfName" maxlength="80" placeholder="Name des neuen Kunden" autocomplete="off"></div></div>
     <label for="flfOrt" style="margin-top:10px">Ort</label><input type="text" id="flfOrt" maxlength="60" autocomplete="off">
     <div id="flfPkBox" style="margin-top:10px"><label>Fleischpaket (kg)</label><div class="chips" id="flfPkChips"></div>
       <div class="inl" style="margin-top:6px"><input type="text" id="flfPkKg" inputmode="decimal" placeholder="kg" autocomplete="off"><input type="text" id="flfPkPreis" inputmode="decimal" placeholder="€ pro kg" autocomplete="off"></div></div>
@@ -265,7 +277,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkRf" style="width:22px;height:22px"><span>Rindfleisch im Frühjahr</span></label>
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkRh" style="width:22px;height:22px"><span>Rindfleisch im Herbst</span></label>
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkKa" style="width:22px;height:22px"><span>Kalbfleisch</span></label>
-    <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkWu" style="width:22px;height:22px"><span>Würste</span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkWr" style="width:22px;height:22px"><span>Rindwürste</span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkWk" style="width:22px;height:22px"><span>Kalbwürste</span></label>
+    <label style="margin-top:10px">Nicht mehr anfragen (will das nicht mehr)</label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkNnRi" style="width:22px;height:22px"><span>Kein Rindfleisch mehr</span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkNnKa" style="width:22px;height:22px"><span>Kein Kalbfleisch mehr</span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkNnWu" style="width:22px;height:22px"><span>Keine Würste mehr</span></label>
     <label for="flkUk" style="margin-top:10px">Unterkunden (weitere Zeilen in der Bestellliste)</label><input type="number" id="flkUk" min="0" max="9" value="0" inputmode="numeric">
     <p class="hint" id="flkInfo"></p>
     <div class="inl" style="margin-top:10px"><button class="ghost" id="flkOk" style="flex:1">Speichern</button><button class="ghost" id="flkCancel">Abbrechen</button></div>
@@ -313,6 +330,17 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="ghost" id="flgOk" style="width:100%;margin-top:10px">Speichern</button><p class="msg" id="flgMsg" role="status"></p></div>
   <p class="hint hb" id="flgSum" style="font-weight:700"></p>
   <div id="flgListe"></div>
+</section>
+<section id="v-flangebot" hidden>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="fagTitle">Zusatzprodukte</h2></div>
+  <div class="chips" id="fagTyp" style="margin-bottom:10px"></div>
+  <p class="hint hb">Nur für diese Charge: Trag kurz vor der Auslieferung ein, was diesmal da ist. In der Bestellung tippst du es dann nur an.</p>
+  <div class="card"><h3 id="fagFormT">Produkt eintragen</h3>
+    <label for="fagName">Produkt</label><input type="text" id="fagName" maxlength="60" autocomplete="off">
+    <label style="margin-top:8px">Einheit</label><div class="chips" id="fagEinh"></div>
+    <label for="fagPreis" style="margin-top:8px">Preis in € pro Einheit</label><input type="text" id="fagPreis" inputmode="decimal" autocomplete="off">
+    <button class="ghost" id="fagOk" style="width:100%;margin-top:10px">Speichern</button><p class="msg" id="fagMsg" role="status"></p></div>
+  <div id="fagListe"></div>
 </section>
 <section id="v-flgew" hidden>
   <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="fgeTitle">Gewinn</h2></div>
@@ -765,7 +793,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 25;
+  var MIN_VERSION = 28;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -790,8 +818,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   ['maschinen', 'fmaschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen', 'wartarten', 'chargen'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; })
   if (!cache.brunst || typeof cache.brunst !== 'object') cache.brunst = { kuehe: [], ereignisse: [], aufgaben: [] };
   ['kuehe', 'ereignisse', 'aufgaben'].forEach(function (k) { if (!Array.isArray(cache.brunst[k])) cache.brunst[k] = []; });
-  if (!cache.fleisch || typeof cache.fleisch !== 'object') cache.fleisch = { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [] };
-  ['kunden', 'preise', 'best', 'mengen', 'eigen', 'ausg'].forEach(function (k) { if (!Array.isArray(cache.fleisch[k])) cache.fleisch[k] = []; });;
+  if (!cache.fleisch || typeof cache.fleisch !== 'object') cache.fleisch = { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [], angebot: [] };
+  ['kunden', 'preise', 'best', 'mengen', 'eigen', 'ausg', 'angebot'].forEach(function (k) { if (!Array.isArray(cache.fleisch[k])) cache.fleisch[k] = []; });;
   if (!cache.alpe || typeof cache.alpe !== 'object') cache.alpe = { bezug: [], verkauf: [], kosten: [], preise: { std: { bu: 13, sk: 12.5, bk: 14 } } };
   cache.artikel = cache.artikel.map(function (x) { return typeof x === 'string' ? { name: x, kat: 'Sonstiges' } : x; });
   if (typeof cache.anfSatz !== 'number') cache.anfSatz = 40;
@@ -1047,6 +1075,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'fbestzustand': return { action: 'fbestzustand', id: q.id, geliefert: q.geliefert, bezahlt: q.bezahlt, am: q.am, best: q.best };
       case 'fmenge': return { action: 'fmenge', eintrag: q.eintrag };
       case 'feigen': return { action: 'feigen', eintrag: q.eintrag };
+      case 'fangebot': return { action: 'fangebot', eintrag: q.eintrag };
+      case 'fangebotweg': return { action: 'fangebotweg', id: q.id, grund: q.grund || '' };
       case 'fausg': return { action: 'fausg', eintrag: q.eintrag };
       case 'fausgweg': return { action: 'fausgweg', id: q.id, grund: q.grund || '' };
       case 'charge': return { action: 'charge', eintrag: q.eintrag };
@@ -1111,7 +1141,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     })
       .then(function (j) {
         cache = {
-          maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], fleisch: j.fleisch || { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [] }, kunden: j.kunden || [], arten: j.arten || [],
+          maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], fleisch: j.fleisch || { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [], angebot: [] }, kunden: j.kunden || [], arten: j.arten || [],
           lohn: (j.lohn || []).map(norm), ausgaben: (j.ausgaben || []).map(normA), verkaeufe: (j.verkaeufe || []).map(normA),
           varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [], termine: j.termine || [], anlagen: j.anlagen || [], wartungen: j.wartungen || [], kasse: j.kasse || [], zaehlungen: j.zaehlungen || [], alpe: j.alpe || cache.alpe, wartarten: j.wartarten || [],
           anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40
@@ -1135,7 +1165,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flform', 'flopen', 'flkund', 'flpreis', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -3176,9 +3206,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     return n.indexOf('wurst') >= 0 || n.indexOf('würst') >= 0 ? 'Würste' : n.indexOf('kalb') >= 0 ? 'Kalbfleisch' : 'Rindfleisch';
   }
   function flCharge() { return flSel ? brFind(flList(), flSel) : null; }
+  // Welche Wurst gehört zu einer Charge: wr = Rindwürste, wk = Kalbwürste, wu = nicht erkennbar
+  function flWurstArt(c) {
+    var a = chArt(c); if (a === 'Rindfleisch') return 'wr'; if (a === 'Kalbfleisch') return 'wk';
+    var n = String((c && c.name) || '').toLowerCase(); return n.indexOf('kalb') >= 0 ? 'wk' : n.indexOf('rind') >= 0 ? 'wr' : 'wu';
+  }
   function flMerke(typ) {
     var ch = flCharge(), a = chArt(ch);
-    if (typ === 'Wurst') return 'wu';
+    if (typ === 'Wurst') return flWurstArt(ch);
     if (a === 'Kalbfleisch') return 'ka';
     if (a === 'Rindfleisch') return ch && Number(ch.monat.slice(0, 2)) <= 6 ? 'rf' : 'rh';
     return '';
@@ -3186,7 +3221,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var flArtSel = 'Rindfleisch';
   function flLabel() { var c = flSel && brFind(flList(), flSel); return c ? c.name + ' ' + c.monat : ''; }
   function renderFleisch() {
-    renderFlbest(); renderFlopen(); renderFlkund(); renderFlpreis(); renderFlanteil(); renderFleigen(); renderFlausg(); renderFlgew();
+    renderFlbest(); renderFlliste(); renderFlangebot(); renderFlopen(); renderFlkund(); renderFlpreis(); renderFlanteil(); renderFleigen(); renderFlausg(); renderFlgew();
     if ($('v-fleisch').hidden) return;
     var l = flList(), c = $('flChips'); c.textContent = '';
     if (flSel && !brFind(l, flSel)) flSel = null;
@@ -3229,6 +3264,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   /* ============ Fleisch / Würste: Bestellliste, Kunden, Preise, Anteil, Eigenbedarf, Ausgaben, Gewinn ============ */
   var flTyp = 'Fleisch', flEditId = null, flOrig = null, flK = '', flNewK = false, flPk = { kg: '', preis: '' }, flRows = [], flSnapVak = null, flKEdit = null, flKSort = 'abc';
+  var flAgEdit = null, flAgEinh = 'kg';
   var flPJahr = null, flPEinh = 'kg', flPTyp = 'Fleisch', flPEditArt = null, flNPEinh = 'kg', flNPOpen = false, flAEdit = null;
   var SCHN = [['Hack', 100], ['Gulasch', 100], ['Braten', 100], ['Suppe/Bein', 100], ['Schnitzel', 100], ['Rostbraten', 50], ['Filet', 0]];
   var GROESSEN = [5, 10, 15, 20, 25, 30];
@@ -3238,13 +3274,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function fupsert(l, test, obj) { for (var i = 0; i < l.length; i++) if (test(l[i])) { Object.keys(obj).forEach(function (k) { l[i][k] = obj[k]; }); return; } l.push(obj); }
   function kNorm(k) {
     k.ort = k.ort || ''; k.tel = k.tel || ''; k.bem = k.bem || ''; k.abc = k.abc === 'A' || k.abc === 'B' ? k.abc : 'C';
-    k.rf = !!k.rf; k.rh = !!k.rh; k.ka = !!k.ka; k.wu = !!k.wu; k.uk = Math.max(0, Number(k.uk) || 0); k.lb = Number(k.lb) || 0; k.ll = k.ll || '';
+    k.rf = !!k.rf; k.rh = !!k.rh; k.ka = !!k.ka; k.wu = !!k.wu; k.wr = !!k.wr; k.wk = !!k.wk; if (k.wu && !k.wr && !k.wk) { k.wr = true; k.wk = true; } k.wu = k.wr || k.wk; k.uk = Math.max(0, Number(k.uk) || 0); k.lb = Number(k.lb) || 0; k.ll = k.ll || '';
+    k.nn = (Array.isArray(k.nn) ? k.nn : String(k.nn || '').split(',')).map(function (x) { return String(x).trim(); }).filter(function (x) { return x === 'ri' || x === 'ka' || x === 'wu'; }).join(',');
     return k;
   }
   function fst() {
     var s = JSON.parse(JSON.stringify(cache.fleisch));
     s.preise.forEach(function (p) { if (!p.ab) p.ab = (p.jahr || new Date().getFullYear()) + '-01-01'; });
-    s.kunden.forEach(kNorm);
+    s.kunden.forEach(kNorm); if (!Array.isArray(s.angebot)) s.angebot = [];
     queue.forEach(function (q) {
       if (q.type === 'fkunde') {
         var k = flFindName(s.kunden, q.eintrag.name);
@@ -3261,9 +3298,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         if (b) { b.kunde = e2.kunde; b.ort = e2.ort; b.bem = e2.bem; b.vakuum = !!e2.vakuum; b.best = e2.best !== false; b.pos = e2.pos; }
         else s.best.push({ id: e2.id, charge: e2.charge, typ: e2.typ, kunde: e2.kunde, ort: e2.ort || '', bem: e2.bem || '', vakuum: !!e2.vakuum, best: e2.best !== false, geliefert: '', bezahlt: 'offen', pos: e2.pos });
         var kc = flFindName(s.kunden, e2.kunde);
-        var mk = e2.typ === 'Wurst' ? 'wu' : (e2.merke || '');
+        var mk = e2.typ === 'Wurst' ? ((e2.merke === 'wr' || e2.merke === 'wk') ? e2.merke : 'wu') : (e2.merke || '');
         if (!kc) { kc = kNorm({ name: e2.kunde, ort: e2.ort || '' }); s.kunden.push(kc); }
-        if (mk === 'rf' || mk === 'rh' || mk === 'ka' || mk === 'wu') kc[mk] = true;
+        if (mk === 'rf' || mk === 'rh' || mk === 'ka') kc[mk] = true;
+        if (mk === 'wr' || mk === 'wk') { kc[mk] = true; kc.wu = true; } else if (mk === 'wu') { kc.wu = true; if (!kc.wr && !kc.wk) { kc.wr = true; kc.wk = true; } }
       } else if (q.type === 'fbestweg') {
         s.best = s.best.filter(function (x) { return x.id !== q.id; });
       } else if (q.type === 'fbestzustand') {
@@ -3275,6 +3313,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         var ei = q.eintrag; fupsert(s.eigen, function (x) { return x.charge === ei.charge && x.art === ei.art; }, { charge: ei.charge, art: ei.art, menge: ei.menge, preis: ei.preis });
       } else if (q.type === 'fausg') {
         var a = q.eintrag; fupsert(s.ausg, function (x) { return x.id === a.id; }, { id: a.id, charge: a.charge, bez: a.bez, betrag: a.betrag });
+      } else if (q.type === 'fangebot') {
+        var ag = q.eintrag; fupsert(s.angebot, function (x) { return x.id === ag.id; }, { id: ag.id, charge: ag.charge, typ: ag.typ, art: ag.art, einh: ag.einh, preis: ag.preis });
+      } else if (q.type === 'fangebotweg') {
+        s.angebot = s.angebot.filter(function (x) { return x.id !== q.id; });
       } else if (q.type === 'fausgweg') {
         s.ausg = s.ausg.filter(function (x) { return x.id !== q.id; });
       }
@@ -3300,6 +3342,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function flProdukte(s, typ) {
     return flArts(s, typ).filter(function (a) { return a !== 'Vakuumieren' && a !== 'Fleischpakete'; }).map(function (a) { return flPriceAt(s, a, typ, today()); });
   }
+  function flAngebot(s, typ) { return s.angebot.filter(function (x) { return x.charge === flSel && x.typ === typ; }); }
   function bsum(b) { var t = 0; b.pos.forEach(function (p) { t += p.menge * p.preis; }); return r2(t); }
   function bText(b) {
     if (!b.pos.length) return 'Menge noch offen';
@@ -3371,31 +3414,97 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       c.appendChild(btns(l2)); box.appendChild(c);
     });
   }
+  var flVakNur = false;
+  function flListeData(s, typ) {
+    var abcOf = {}; s.kunden.forEach(function (k) { abcOf[nm(k.name)] = k.abc; });
+    var l = s.best.filter(function (b) { return b.charge === flSel && b.typ === typ && !(flVakNur && typ === 'Fleisch' && !b.vakuum); }).sort(function (a, b) {
+      var A = abcOf[nm(a.kunde)] || 'C', B = abcOf[nm(b.kunde)] || 'C';
+      return A !== B ? (A < B ? -1 : 1) : nm(a.kunde) < nm(b.kunde) ? -1 : nm(a.kunde) > nm(b.kunde) ? 1 : 0;
+    });
+    var head = typ === 'Wurst' ? ['Gr', 'Name', 'Ort', 'Produkte', '€', 'Status'] : ['Gr', 'kg', 'Name', 'Ort', 'Bemerkung', '€', 'Status'], rows = [], tk = 0, te = 0;
+    l.forEach(function (b) {
+      var kg = 0; b.pos.forEach(function (p) { if (p.art === 'Fleischpakete') kg += p.menge; });
+      var st = !b.best ? 'fragen' : b.geliefert ? (b.bezahlt === 'offen' ? 'offen' : b.bezahlt === 'online' ? 'online' : 'bez') : 'bestellt';
+      var eur = b.pos.length ? fmt(bsum(b), 2) : '';
+      if (b.best) { tk += kg; te += bsum(b); }
+      var g = abcOf[nm(b.kunde)] || 'C';
+      if (typ === 'Wurst') rows.push([g, b.kunde, b.ort, b.pos.length ? bText(b) : '', eur, st]);
+      else rows.push([g, kg ? fmt(kg, kg % 1 ? 1 : 0) : '', b.kunde, b.ort, [b.bem, b.vakuum ? 'vakuumiert' : ''].filter(Boolean).join(', '), eur, st]);
+    });
+    return { head: head, rows: rows, kg: tk, eur: r2(te), n: l.length };
+  }
+  function renderFlliste() {
+    if ($('v-flliste').hidden) return;
+    var s = fst(); $('flliTitle').textContent = 'Liste · ' + flLabel();
+    var tb = $('flliTyp'); tb.textContent = '';
+    [['Fleisch', 'Fleisch'], ['Wurst', 'Würste']].forEach(function (x) { chip(tb, x[1], flTyp === x[0], function () { flTyp = x[0]; renderFlliste(); }); });
+    if (flTyp === 'Fleisch') chip(tb, '❄ Nur vakuumieren', flVakNur, function () { flVakNur = !flVakNur; renderFlliste(); });
+    var dd = flListeData(s, flTyp), t = $('flliTab'); t.textContent = '';
+    var hr = el('tr'); dd.head.forEach(function (h) { hr.appendChild(el('th', null, h)); }); t.appendChild(hr);
+    dd.rows.forEach(function (r) { var tr = el('tr'); r.forEach(function (v, i) { var td = el('td', null, v); if (dd.head[i] === 'Name' || dd.head[i] === 'Ort' || dd.head[i] === 'Bemerkung' || dd.head[i] === 'Produkte') td.style.textAlign = 'left'; tr.appendChild(td); }); t.appendChild(tr); });
+    if (!dd.rows.length) { var er = el('tr'), ec = el('td', null, 'Noch keine Bestellungen.'); ec.colSpan = dd.head.length; er.appendChild(ec); t.appendChild(er); }
+    $('flliSum').textContent = dd.n + (dd.n === 1 ? ' Eintrag' : ' Einträge') + (flTyp === 'Fleisch' ? ' · ' + fmt(dd.kg, dd.kg % 1 ? 1 : 0) + ' kg Pakete' : '') + ' · ' + fmt(dd.eur, 2) + ' € (ohne „noch nachfragen“)';
+  }
+  $('flbTab').onclick = function () { go('flliste'); };
+  $('flliCopy').onclick = function () {
+    var dd = flListeData(fst(), flTyp), txt = [dd.head.join('\t')].concat(dd.rows.map(function (r) { return r.join('\t'); })).join('\n');
+    function ok() { showMsg('flliMsg', '✓ Kopiert. In Excel einfügen.', true); }
+    function fb() { var ta = el('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { showMsg('flliMsg', 'Kopieren hat nicht geklappt.', false); } document.body.removeChild(ta); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+  };
+  $('reloadFli').onclick = function () { sync(); };
   $('flbNeu').onclick = function () { flFormOpen(null); };
   function bigOverlay() { var m = el('div', 'rmask'), bx = el('div', 'rbox'); bx.style.cssText = 'max-height:85vh;overflow:auto'; return [m, bx]; }
+  // Periode einer Charge: Kalbfleisch und Kalbwürste Dezember bis Juni, Rindfleisch und Rindwürste Frühjahr (bis Juni) oder Herbst
+  function flPeriode(c, typ) {
+    var m = /^(\d\d)\/(\d\d)$/.exec(String((c && c.monat) || '')); if (!m) return '';
+    var mo = Number(m[1]), yy = Number(m[2]), kalb = typ === 'Wurst' ? flWurstArt(c) === 'wk' : chArt(c) === 'Kalbfleisch';
+    if (typ === 'Wurst' && flWurstArt(c) === 'wu') return '';
+    if (kalb) return mo === 12 ? 'K' + (yy + 1) : mo <= 6 ? 'K' + yy : 'K' + yy + 'x';
+    return (mo <= 6 ? 'F' : 'H') + yy;
+  }
   $('flbStamm').onclick = function () {
     var s = fst(), ch = flCharge(), art = chArt(ch), mo = ch ? Number(ch.monat.slice(0, 2)) : 3;
     var have = {}; s.best.forEach(function (b) { if (b.charge === flSel && b.typ === flTyp) have[nm(b.kunde)] = 1; });
+    var perNow = flPeriode(ch, flTyp), kindNow = flTyp === 'Wurst' ? flWurstArt(ch) : art;
+    function nein(k) {
+      var l = k.nn ? k.nn.split(',') : [];
+      if (flTyp === 'Wurst') return l.indexOf('wu') >= 0;
+      if (art === 'Kalbfleisch') return l.indexOf('ka') >= 0;
+      if (art === 'Rindfleisch') return l.indexOf('ri') >= 0;
+      return l.indexOf('ri') >= 0 && l.indexOf('ka') >= 0;
+    }
+    function schon(k) {
+      if (!perNow) return '';
+      var f = '';
+      s.best.forEach(function (b) {
+        if (f || b.charge === flSel || b.typ !== flTyp || nm(b.kunde) !== nm(k.name) || !b.best || !b.pos.length) return;
+        var c2 = brFind(flList(), b.charge); if (!c2) return;
+        if ((flTyp === 'Wurst' ? flWurstArt(c2) : chArt(c2)) === kindNow && flPeriode(c2, flTyp) === perNow) f = c2.name + ' ' + c2.monat;
+      });
+      if (!f && k.ll) { var mm = /^(.*) (\d\d\/\d\d)$/.exec(k.ll); if (mm) { var pc = { name: mm[1], monat: mm[2] }; if (flTyp === 'Wurst' ? (/w[uü]rst/i.test(mm[1]) && flWurstArt(pc) === kindNow) : chArt(pc) === kindNow) { if (flPeriode(pc, flTyp) === perNow) f = k.ll; } } }
+      return f;
+    }
     function passt(k) {
-      if (flTyp === 'Wurst') return k.wu;
+      if (flTyp === 'Wurst') return kindNow === 'wr' ? k.wr : kindNow === 'wk' ? k.wk : k.wu;
       if (art === 'Kalbfleisch') return k.ka;
       if (art === 'Rindfleisch') return mo <= 6 ? k.rf : k.rh;
       return k.rf || k.rh || k.ka;
     }
-    var passtT = flTyp === 'Wurst' ? 'Würste' : art === 'Kalbfleisch' ? 'Kalbfleisch' : art === 'Rindfleisch' ? (mo <= 6 ? 'Rindfleisch im Frühjahr' : 'Rindfleisch im Herbst') : 'Fleisch';
+    var passtT = flTyp === 'Wurst' ? (kindNow === 'wr' ? 'Rindwürste' : kindNow === 'wk' ? 'Kalbwürste' : 'Würste') : art === 'Kalbfleisch' ? 'Kalbfleisch' : art === 'Rindfleisch' ? (mo <= 6 ? 'Rindfleisch im Frühjahr' : 'Rindfleisch im Herbst') : 'Fleisch';
     var alle = false, checks = [];
     var o = bigOverlay(), m = o[0], bx = o[1];
     function close() { if (m.parentNode) m.parentNode.removeChild(m); }
     var keep = {};
     function build() {
       bx.textContent = ''; checks = [];
-      bx.appendChild(el('b', null, 'Liste aufbauen · ' + (flTyp === 'Wurst' ? 'Würste' : passtT)));
-      bx.appendChild(el('div', 's', 'Zuerst die A-Kunden, dann B. C-Kunden hakst du bei Bedarf an. Vorgewählt sind A und B, die diese Sorte nehmen. Jeder kommt als „noch nachfragen“ in die Liste, Unterkunden mit eigener Zeile.'));
+      bx.appendChild(el('b', null, 'Liste aufbauen · ' + passtT));
+      bx.appendChild(el('div', 's', 'Zuerst die A-Kunden, dann B. C-Kunden hakst du bei Bedarf an. Vorgewählt sind A und B, die diese Sorte nehmen und in dieser Periode noch nichts genommen haben (Kalbfleisch: Dezember bis Juni, Rind: Frühjahr oder Herbst). Jeder kommt als „noch nachfragen“ in die Liste, Unterkunden mit eigener Zeile.'));
       var tg = el('label'); tg.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:8px';
       var tc = el('input'); tc.type = 'checkbox'; tc.checked = alle; tc.style.cssText = 'width:22px;height:22px'; tc.onchange = function () { keepState(); alle = tc.checked; build(); };
       tg.appendChild(tc); tg.appendChild(el('span', null, 'Auch Kunden zeigen, die diese Sorte sonst nicht nehmen')); bx.appendChild(tg);
       ['A', 'B', 'C'].forEach(function (g) {
-        var cand = s.kunden.filter(function (k) { return k.abc === g && !have[nm(k.name)] && (alle || passt(k)); });
+        var cand = s.kunden.filter(function (k) { return k.abc === g && !have[nm(k.name)] && !nein(k) && (alle || passt(k)); });
         var h = el('h3', null, g + '-Kunden (' + cand.length + ')'); h.style.margin = '12px 0 2px'; bx.appendChild(h);
         if (cand.length) {
           var all = el('button', 'edit', 'alle anhaken / abwählen'); all.type = 'button'; var grp = [];
@@ -3404,11 +3513,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
           cand.forEach(function (k) {
             var lab = el('label'); lab.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:6px';
             var cb = el('input'); cb.type = 'checkbox'; cb.style.cssText = 'width:22px;height:22px';
-            cb.checked = keep.hasOwnProperty(k.name) ? keep[k.name] : (g !== 'C' && passt(k));
-            lab.appendChild(cb); lab.appendChild(el('span', null, k.name + (k.ort ? ' · ' + k.ort : '') + (k.uk ? ' (+' + k.uk + ')' : '') + (passt(k) ? '' : ' · sonst nicht'))); bx.appendChild(lab); checks.push([cb, k]); grp.push(cb);
+            var sch = schon(k);
+            cb.checked = keep.hasOwnProperty(k.name) ? keep[k.name] : (g !== 'C' && passt(k) && !sch);
+            lab.appendChild(cb); lab.appendChild(el('span', null, k.name + (k.ort ? ' · ' + k.ort : '') + (k.uk ? ' (+' + k.uk + ')' : '') + (passt(k) ? '' : ' · sonst nicht') + (sch ? ' · schon genommen (' + sch + ')' : ''))); bx.appendChild(lab); checks.push([cb, k]); grp.push(cb);
           });
         } else bx.appendChild(el('div', 's', 'keine'));
       });
+      var nz = s.kunden.filter(nein).length;
+      if (nz) { var nt = el('div', 's', nz + (nz === 1 ? ' Kunde wird' : ' Kunden werden') + ' nicht angezeigt (wollen ' + (flTyp === 'Wurst' ? 'keine Würste' : art === 'Kalbfleisch' ? 'kein Kalbfleisch' : art === 'Rindfleisch' ? 'kein Rindfleisch' : 'kein Fleisch') + ' mehr; im Kundenstamm änderbar).'); nt.style.marginTop = '10px'; bx.appendChild(nt); }
       bx.appendChild(btns([['Abbrechen', close], ['✓ Hinzufügen', function () {
         var n = 0;
         checks.forEach(function (c) {
@@ -3450,7 +3562,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   /* --- Bestellung erfassen / ändern --- */
   function flFormOpen(id) {
     var s = fst(); flEditId = id || null; flOrig = id ? brFind(s.best, id) : null;
-    flPk = { kg: '', preis: '' }; flRows = []; flSnapVak = null; flK = ''; flNewK = false; flNPOpen = false;
+    flPk = { kg: '', preis: '' }; flRows = []; flSnapVak = null; flK = ''; flNewK = false; flNPOpen = false; flKChange = !flOrig;
     if (flOrig) {
       flTyp = flOrig.typ; flK = flOrig.kunde;
       flOrig.pos.forEach(function (p) {
@@ -3464,12 +3576,21 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     $('flfBest').checked = flOrig ? flOrig.best : true; $('flfName').value = ''; $('flfSuche').value = ''; $('flfMsg').textContent = '';
     go('flform'); flFormBuild();
   }
+  var flKChange = true;
   function flKundeChips(s) {
+    var sm = $('flfKSum'); sm.textContent = '';
+    $('flfKWrap').hidden = !flKChange; sm.hidden = flKChange;
+    if (!flKChange) {
+      var row = el('div'); row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px';
+      row.appendChild(el('b', null, 'Kunde: ' + flK));
+      var cb = el('button', 'edit', 'Kunde ändern'); cb.type = 'button'; cb.onclick = function () { flKChange = true; flKundeChips(fst()); }; row.appendChild(cb); sm.appendChild(row);
+      return;
+    }
     var box = $('flfKunde'); box.textContent = ''; var q = nm($('flfSuche').value);
     s.kunden.filter(function (k) { return !q || nm(k.name).indexOf(q) >= 0 || (flK === k.name); }).forEach(function (k) {
       chip(box, k.name, !flNewK && flK === k.name, function () { flNewK = false; flK = k.name; $('flfOrt').value = k.ort || ''; $('flfNeuBox').hidden = true; flKundeChips(fst()); }, k.ort || '', function () {
         askRename('Name ändern', k.name, function (v) {
-          brQ({ type: 'fkundeaendern', alt: k.name, eintrag: { name: v, ort: k.ort, tel: k.tel, bem: k.bem, abc: k.abc, rf: k.rf, rh: k.rh, ka: k.ka, wu: k.wu, uk: k.uk } }); if (flK === k.name) flK = v; flKundeChips(fst());
+          brQ({ type: 'fkundeaendern', alt: k.name, eintrag: { name: v, ort: k.ort, tel: k.tel, bem: k.bem, abc: k.abc, rf: k.rf, rh: k.rh, ka: k.ka, wu: k.wu, wr: k.wr, wk: k.wk, uk: k.uk, nn: k.nn } }); if (flK === k.name) flK = v; flKundeChips(fst());
         }, 'Alle bereits erfassten Bestellungen mit „' + k.name + '“ werden mit geändert (App und Google Sheet).', function (v) {
           return flFindName(s.kunden, v) ? 'Den Namen „' + v + '“ gibt es schon. Es wird nichts zusammengeführt.' : '';
         });
@@ -3510,11 +3631,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     // Produkt hinzufügen
     var pb = $('flfProdChips'); pb.textContent = '';
-    flProdukte(s, flTyp).forEach(function (p) {
+    var ang = flAngebot(s, flTyp), prods = ang.length ? ang : flProdukte(s, flTyp);
+    prods.forEach(function (p) {
       chip(pb, p.art, false, function () {
         if (flRows.some(function (r) { return r.art === p.art; })) return;
         flRows.push({ art: p.art, einh: p.einh, menge: '', preis: String(p.preis).replace('.', ',') }); flRowsBuild(); flFormSum();
-      }, flTyp === 'Wurst' ? '' : fmt(p.preis, 2) + ' €');
+      }, (flTyp === 'Wurst' && !ang.length) ? '' : fmt(p.preis, 2) + ' €');
     });
     chip(pb, '＋ Anderes Produkt', flNPOpen, function () { flNPOpen = !flNPOpen; flRowsBuild(); });
     $('flfNPBox').hidden = !flNPOpen;
@@ -3551,6 +3673,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     flRows.forEach(function (r) {
       if (!(flNum(r.menge) > 0)) return;
       var pe = flPriceAt(s, r.art, flTyp, today()), pr = flNum(r.preis);
+      if (flAngebot(s, flTyp).some(function (x) { return x.art === r.art; })) return;
       if (!pe || (flTyp === 'Wurst' && pe.preis !== pr)) queue.push({ type: 'fpreis', eintrag: { ab: today(), art: r.art, einh: r.einh, preis: pr, typ: flTyp } });
     });
     var e = { id: flEditId || uid(), charge: flSel, typ: flTyp, kunde: name, ort: $('flfOrt').value.trim(), bem: $('flfBem').value.trim(), vakuum: flTyp === 'Fleisch' && $('flfVak').checked, best: $('flfBest').checked, pos: pos, merke: flMerke(flTyp) };
@@ -3592,7 +3715,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function flKAbcChips() { var b = $('flkAbc'); b.textContent = ''; ['A', 'B', 'C'].forEach(function (x) { chip(b, x, flKAbc === x, function () { flKAbc = x; flKAbcChips(); }); }); }
   function flKFill(k) {
     $('flkName').value = k ? k.name : ''; $('flkOrt').value = k ? k.ort : ''; $('flkTel').value = k ? k.tel : ''; $('flkBem').value = k ? k.bem : '';
-    $('flkRf').checked = k ? k.rf : false; $('flkRh').checked = k ? k.rh : false; $('flkKa').checked = k ? k.ka : false; $('flkWu').checked = k ? k.wu : false;
+    $('flkRf').checked = k ? k.rf : false; $('flkRh').checked = k ? k.rh : false; $('flkKa').checked = k ? k.ka : false; $('flkWr').checked = k ? k.wr : false; $('flkWk').checked = k ? k.wk : false;
+    var nnl = k ? k.nn.split(',') : []; $('flkNnRi').checked = nnl.indexOf('ri') >= 0; $('flkNnKa').checked = nnl.indexOf('ka') >= 0; $('flkNnWu').checked = nnl.indexOf('wu') >= 0;
     $('flkUk').value = k ? String(k.uk) : '0'; flKAbc = k ? k.abc : 'C'; flKAbcChips();
     $('flkInfo').textContent = k && k.lb ? 'Bisher in ' + k.lb + ' Listen, zuletzt ' + k.ll + '.' : '';
     $('flkMsg').textContent = '';
@@ -3617,7 +3741,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     l.forEach(function (k) {
       var o = st[nm(k.name)], r = el('div', 'e'), a = el('div');
       a.appendChild(el('b', null, k.abc + ' · ' + k.name));
-      var sorte = [k.rf ? 'Rind Frühjahr' : '', k.rh ? 'Rind Herbst' : '', k.ka ? 'Kalb' : '', k.wu ? 'Würste' : ''].filter(Boolean).join(', ');
+      var sorte = [k.rf ? 'Rind Frühjahr' : '', k.rh ? 'Rind Herbst' : '', k.ka ? 'Kalb' : '', k.wr ? 'Rindwürste' : '', k.wk ? 'Kalbwürste' : ''].filter(Boolean).join(', ');
       a.appendChild(el('div', 's', [k.ort, k.tel, sorte, k.uk ? k.uk + ' Unterkunde' + (k.uk > 1 ? 'n' : '') : ''].filter(Boolean).join(' · ') || 'noch ohne Angaben'));
       a.appendChild(el('div', 's', o ? o.n + (o.n === 1 ? ' Bestellung' : ' Bestellungen') + ' in der App · ' + fmt(o.kg, o.kg % 1 ? 1 : 0) + ' kg Pakete · ' + Object.keys(o.mon).sort(function (x, y) { return o.mon[y] - o.mon[x]; }).slice(0, 6).join(', ') : (k.lb ? 'bisher ' + k.lb + ' Listen, zuletzt ' + k.ll : 'noch nichts bestellt')));
       r.appendChild(a);
@@ -3632,7 +3756,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (!name) { showMsg('flkMsg', 'Bitte einen Namen eintragen.', false); return; }
     var ex = flFindName(s.kunden, name);
     if (ex && ex.name !== flKEdit) { showMsg('flkMsg', 'Den Namen „' + name + '“ gibt es schon. Es wird nichts zusammengeführt.', false); return; }
-    var e = { name: name, ort: $('flkOrt').value.trim(), tel: $('flkTel').value.trim(), bem: $('flkBem').value.trim(), abc: flKAbc, rf: $('flkRf').checked, rh: $('flkRh').checked, ka: $('flkKa').checked, wu: $('flkWu').checked, uk: Math.max(0, Math.min(9, Math.floor(Number($('flkUk').value) || 0))) };
+    var e = { name: name, ort: $('flkOrt').value.trim(), tel: $('flkTel').value.trim(), bem: $('flkBem').value.trim(), abc: flKAbc, rf: $('flkRf').checked, rh: $('flkRh').checked, ka: $('flkKa').checked, wu: $('flkWr').checked || $('flkWk').checked, wr: $('flkWr').checked, wk: $('flkWk').checked, uk: Math.max(0, Math.min(9, Math.floor(Number($('flkUk').value) || 0))), nn: [$('flkNnRi').checked ? 'ri' : '', $('flkNnKa').checked ? 'ka' : '', $('flkNnWu').checked ? 'wu' : ''].filter(Boolean).join(',') };
     if (flKEdit) brQ({ type: 'fkundeaendern', alt: flKEdit, eintrag: e }); else brQ({ type: 'fkunde', eintrag: e });
     flKEdit = null; renderFlkund();
   };
@@ -3763,6 +3887,32 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     wr(LS.queue, queue); renderAll(); setStatus(); sync(); showMsg('fleMsg', '✓ Gespeichert.', true);
   };
 
+  /* --- Zusatzprodukte pro Charge --- */
+  function renderFlangebot() {
+    if ($('v-flangebot').hidden) return;
+    var s = fst(); $('fagTitle').textContent = 'Zusatzprodukte · ' + flLabel();
+    var tb = $('fagTyp'); tb.textContent = '';
+    [['Fleisch', 'Fleisch'], ['Wurst', 'Würste']].forEach(function (x) { chip(tb, x[1], flTyp === x[0], function () { flTyp = x[0]; flAgEdit = null; $('fagName').value = ''; $('fagPreis').value = ''; renderFlangebot(); }); });
+    $('fagFormT').textContent = flAgEdit ? 'Produkt ändern' : 'Produkt eintragen';
+    var eb = $('fagEinh'); eb.textContent = ''; ['kg', 'Pkg', 'Stk'].forEach(function (u) { chip(eb, u, flAgEinh === u, function () { flAgEinh = u; renderFlangebot(); }); });
+    var l = flAngebot(s, flTyp), box = $('fagListe'); box.textContent = '';
+    if (!l.length) box.appendChild(el('p', 'hint hb', 'Noch keine Zusatzprodukte für diese Charge. In der Bestellung werden dann die bisherigen Vorschläge angezeigt.'));
+    l.forEach(function (a) {
+      var r = el('div', 'e'), d = el('div'); d.appendChild(el('b', null, a.art)); d.appendChild(el('div', 's', fmt(a.preis, 2) + ' € pro ' + a.einh)); r.appendChild(d);
+      r.appendChild(btns([['✎ Ändern', function () { flAgEdit = a.id; flAgEinh = a.einh; $('fagName').value = a.art; $('fagPreis').value = String(a.preis).replace('.', ','); window.scrollTo(0, 0); renderFlangebot(); }],
+        ['✕ Entfernen', function () { askRemove('Produkt „' + a.art + '“ entfernen?', function (g) { brQ({ type: 'fangebotweg', id: a.id, grund: g }); }); }, 'warn']]));
+      box.appendChild(r);
+    });
+  }
+  $('fagOk').onclick = function () {
+    var n = $('fagName').value.trim(), p = $('fagPreis').value.trim(), s = fst();
+    if (!n) { showMsg('fagMsg', 'Bitte einen Namen eintragen.', false); return; }
+    if (!p || flNum(p) < 0) { showMsg('fagMsg', 'Bitte einen Preis eintragen.', false); return; }
+    if (flAngebot(s, flTyp).some(function (x) { return nm(x.art) === nm(n) && x.id !== flAgEdit; })) { showMsg('fagMsg', 'Das Produkt „' + n + '“ gibt es schon. Es wird nichts zusammengeführt.', false); return; }
+    brQ({ type: 'fangebot', eintrag: { id: flAgEdit || uid(), charge: flSel, typ: flTyp, art: n, einh: flAgEinh, preis: flNum(p) } });
+    flAgEdit = null; $('fagName').value = ''; $('fagPreis').value = ''; showMsg('fagMsg', '✓ Gespeichert.', true); renderFlangebot();
+  };
+
   /* --- Ausgaben --- */
   function renderFlausg() {
     if ($('v-flausg').hidden) return;
@@ -3815,8 +3965,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     z2(summe, 'Gewinn', fmt(r2(ein - aus), 2) + ' €', true); z2(summe, 'Gewinn mit Eigen', fmt(r2(ein + eig - aus), 2) + ' €', true);
     box.appendChild(summe);
   }
-  var FLB = { flB1: 'flanteil', flB2: 'flbest', flB3: 'flausg', flB4: 'fleigen', flB5: 'flopen', flB6: 'flkund', flB7: 'flpreis', flB8: 'flgew' };
-  Object.keys(FLB).forEach(function (id) { $(id).onclick = function () { if (id === 'flB6') flKEdit = null; if (id === 'flB2') flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; if (id === 'flB1') flAnVals = null; if (id === 'flB4') flEiVals = null; go(FLB[id]); }; });
+  var FLB = { flB1: 'flanteil', flB2: 'flbest', flB3: 'flausg', flB4: 'fleigen', flB5: 'flopen', flB6: 'flkund', flB7: 'flpreis', flB8: 'flgew', flB9: 'flangebot' };
+  Object.keys(FLB).forEach(function (id) { $(id).onclick = function () { if (id === 'flB6') flKEdit = null; if (id === 'flB9') { flAgEdit = null; flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; } if (id === 'flB2') flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; if (id === 'flB1') flAnVals = null; if (id === 'flB4') flEiVals = null; go(FLB[id]); }; });
 
   /* ============ Hauptmenü: Reihenfolge und Ausblenden ============ */
   var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur']];
