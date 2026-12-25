@@ -66,7 +66,7 @@ input[type=date],input[type=text],input[type=password],input[type=url]{width:100
 .e .s{font-size:13px;color:#456}
 .e .p{font-size:12px;color:#8a6100;font-weight:700}
 .e .rt{text-align:right}
-.hint{font-size:13px;color:#456;margin:6px 0 0}.hint.dbl{font-weight:700;color:#234}
+.hint{font-size:13px;color:#456;margin:6px 0 0}.hint.hb{background:#fff;color:#123;border-radius:12px;padding:10px 12px;margin:8px 0}table.ft{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:14px}table.ft th,table.ft td{padding:6px 5px;border-bottom:1px solid #dde;text-align:right}table.ft th:first-child,table.ft td:first-child{text-align:left;font-weight:700}.hint.dbl{font-weight:700;color:#234}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--ink)}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--g2);flex:none}
 select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;background:#fff;color:var(--ink)}
@@ -192,7 +192,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <section id="v-fleisch" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Fleisch / Würste</h2><button class="back" id="reloadFl" aria-label="Aktualisieren">↻</button></div>
   <div class="chips" id="flChips" style="margin-bottom:12px"></div>
-  <p class="hint" id="flLeer">Lege oben mit „＋ Neue Charge“ die erste Charge an.</p>
+  <p class="hint hb" id="flLeer">Lege oben mit „＋ Neue Charge“ die erste Charge an.</p>
   <div class="grid" style="margin-top:0" id="flGrid">
     <button class="big" id="flB1"><span class="ic">🧮</span>Berechnung Anteil<small>wer bekommt wie viel</small></button>
     <button class="big" id="flB2"><span class="ic">📋</span>Bestellliste<small>wer hat bestellt</small></button>
@@ -200,7 +200,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big" id="flB4"><span class="ic">🏠</span>Eigenbedarf<small>für den Hof</small></button>
     <button class="big" id="flB5"><span class="ic">📮</span>Offene Rechnung<small>wer hat noch offen</small><span class="bdg" id="bdFlOffen" hidden></span></button>
     <button class="big" id="flB6"><span class="ic">👥</span>Kunden<small>Stamm von A bis Z</small></button>
-    <button class="big" id="flB7"><span class="ic">🏷️</span>Preise<small>pro Jahr</small></button>
+    <button class="big" id="flB7"><span class="ic">🏷️</span>Preise<small>mit Gültig-ab-Datum</small></button>
+    <button class="big" id="flB8"><span class="ic">💶</span>Gewinn<small>Einnahmen, Ausgaben, Eigen</small></button>
   </div>
   <button class="ghost warn" id="flRemove" hidden style="width:100%;margin-top:12px">✕ Diese Charge entfernen</button>
   <div class="card" id="flNeuBox" hidden style="margin-top:12px"><h3>Neue Charge</h3>
@@ -212,8 +213,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <section id="v-flbest" hidden>
   <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flbTitle">Bestellliste</h2><button class="back" id="reloadFb" aria-label="Aktualisieren">↻</button></div>
   <div class="chips" id="flbTyp" style="margin-bottom:10px"></div>
-  <p class="hint" id="flbSum" style="font-weight:700"></p>
-  <div class="inl" style="margin-top:8px"><button class="ghost" id="flbNeu" style="flex:1">＋ Neue Bestellung</button><button class="ghost" id="flbCopy">Alte Liste übernehmen</button></div>
+  <p class="hint hb" id="flbSum" style="font-weight:700"></p>
+  <div class="inl" style="margin-top:8px"><button class="ghost" id="flbNeu" style="flex:1">＋ Neue Bestellung</button></div>
+  <div class="inl" style="margin-top:8px"><button class="ghost" id="flbStamm" style="flex:1">Aus Kundenstamm</button><button class="ghost" id="flbCopy" style="flex:1">Alte Liste übernehmen</button></div>
   <div id="flbListe" style="margin-top:12px"></div>
 </section>
 <section id="v-flform" hidden>
@@ -223,18 +225,26 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <p class="hint dbl">Zum Ändern doppelt antippen.</p>
     <div id="flfNeuBox" hidden style="margin-top:8px"><input type="text" id="flfName" maxlength="80" placeholder="Name des neuen Kunden" autocomplete="off"></div>
     <label for="flfOrt" style="margin-top:10px">Ort</label><input type="text" id="flfOrt" maxlength="60" autocomplete="off">
-    <div id="flfPos"></div>
-    <label for="flfBem" style="margin-top:10px">Bemerkung (z. B. kein Hackfleisch, mehr Gulasch)</label><input type="text" id="flfBem" maxlength="200" autocomplete="off">
+    <div id="flfPkBox" style="margin-top:10px"><label>Fleischpaket (kg)</label><div class="chips" id="flfPkChips"></div>
+      <div class="inl" style="margin-top:6px"><input type="text" id="flfPkKg" inputmode="decimal" placeholder="kg" autocomplete="off"><input type="text" id="flfPkPreis" inputmode="decimal" placeholder="€ pro kg" autocomplete="off"></div></div>
+    <label for="flfBem" style="margin-top:10px">Bemerkung (z. B. mehr Hack, weniger Gulasch)</label><input type="text" id="flfBem" maxlength="200" autocomplete="off">
     <label id="flfVakBox" style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="flfVak" style="width:22px;height:22px"><span>Vakuumieren (Aufschlag pro kg Paket)</span></label>
-    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="flfBest" style="width:22px;height:22px" checked><span>Kunde hat bestätigt</span></label>
-    <p class="hint" id="flfSum" style="font-weight:700"></p>
+    <h3 style="margin-top:14px">Produkte</h3>
+    <p class="hint" id="flfProdHint"></p>
+    <div id="flfRows"></div>
+    <div class="chips" id="flfProdChips" style="margin-top:6px"></div>
+    <div id="flfNPBox" hidden style="margin-top:8px"><input type="text" id="flfNPName" maxlength="60" placeholder="Name, z. B. Bergkäse" autocomplete="off">
+      <div class="chips" id="flfNPEinh" style="margin-top:6px"></div>
+      <div class="inl" style="margin-top:6px"><input type="text" id="flfNPPreis" inputmode="decimal" placeholder="Preis in €" autocomplete="off"><button class="ghost" id="flfNPOk" type="button">Hinzufügen</button></div></div>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="flfBest" style="width:22px;height:22px" checked><span>Kunde hat bestätigt</span></label>
+    <p class="hint hb" id="flfSum" style="font-weight:700"></p>
     <button class="ghost" id="flfOk" style="width:100%;margin-top:6px">Speichern</button>
     <p class="msg" id="flfMsg" role="status"></p>
   </div>
 </section>
 <section id="v-flopen" hidden>
   <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="floTitle">Offene Rechnung</h2><button class="back" id="reloadFo" aria-label="Aktualisieren">↻</button></div>
-  <p class="hint" id="floSum" style="font-weight:700"></p>
+  <p class="hint hb" id="floSum" style="font-weight:700"></p>
   <div id="floListe"></div>
 </section>
 <section id="v-flkund" hidden>
@@ -246,27 +256,61 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <label for="flkOrt" style="margin-top:8px">Ort</label><input type="text" id="flkOrt" maxlength="60" autocomplete="off">
     <label for="flkTel" style="margin-top:8px">Telefon</label><input type="text" id="flkTel" maxlength="30" inputmode="tel" autocomplete="off">
     <label for="flkBem" style="margin-top:8px">Bemerkung</label><input type="text" id="flkBem" maxlength="200" autocomplete="off">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="flkFl" style="width:22px;height:22px"><span>bestellt Fleisch</span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="flkWu" style="width:22px;height:22px"><span>bestellt Würste</span></label>
     <div class="inl" style="margin-top:10px"><button class="ghost" id="flkOk" style="flex:1">Speichern</button><button class="ghost" id="flkCancel">Abbrechen</button></div>
     <p class="msg" id="flkMsg" role="status"></p></div>
   <div id="flkListe" style="margin-top:12px"></div>
 </section>
 <section id="v-flpreis" hidden>
   <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flpTitle">Preise</h2></div>
-  <div class="card"><h3>Preis ändern oder neuer Artikel</h3>
+  <div class="card"><h3>Neuer Preis</h3>
     <label for="flpArt">Artikel</label><input type="text" id="flpArt" maxlength="60" autocomplete="off" placeholder="z. B. Tafelspitz">
     <label style="margin-top:8px">Einheit</label><div class="chips" id="flpEinh"></div>
     <label for="flpPreis" style="margin-top:8px">Preis in €</label><input type="text" id="flpPreis" inputmode="decimal" autocomplete="off">
+    <label for="flpAb" style="margin-top:8px">Gilt ab</label><input type="date" id="flpAb">
     <label style="margin-top:8px">Gehört zu</label><div class="chips" id="flpTyp"></div>
     <div class="inl" style="margin-top:10px"><button class="ghost" id="flpOk" style="flex:1">Speichern</button><button class="ghost" id="flpCancel">Zurücksetzen</button></div>
     <p class="msg" id="flpMsg" role="status"></p></div>
-  <p class="hint">Die Preise gelten für das Jahr der Charge. Bereits gespeicherte Bestellungen behalten ihren Preis.</p>
+  <p class="hint hb">Ein neuer Preis gilt ab seinem Datum, nie rückwirkend. Der alte Preis bleibt stehen, auch mitten im Jahr. Gespeicherte Bestellungen behalten ihren Preis. Bei Würsten und Sonstigem sind die Preise nur Vorschläge, du kannst sie bei jeder Bestellung ändern.</p>
+  <div class="chips" id="flpJahre" style="margin:8px 0"></div>
   <div id="flpListe"></div>
 </section>
-
-<section id="v-flplat" hidden>
-  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flplatTitle">Fleisch</h2></div>
-  <div class="card"><p style="margin:0">Dieser Bereich wird mit deiner Excel-Liste aufgebaut. Bis dahin ist hier noch nichts zu erfassen.</p></div>
+<section id="v-flanteil" hidden>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flaTitle">Berechnung Anteil</h2></div>
+  <div class="card"><h3>Gewogen beim Metzger (kg)</h3>
+    <p class="hint">Pro Stück die gewogene Menge und rechts, wie viel Prozent davon in die Pakete gehen.</p>
+    <div id="flaEin"></div>
+    <p class="hint hb" id="flaTot" style="font-weight:700"></p>
+    <button class="ghost" id="flaOk" style="width:100%;margin-top:6px">Speichern</button><p class="msg" id="flaMsg" role="status"></p></div>
+  <h3 style="margin:14px 0 6px">kg pro Paket</h3>
+  <table class="ft" id="flaTab"></table>
+  <p class="hint hb">Ab 15 kg Fleischpakete ein Stück Rostbraten im ganzen beilegen (ca. 10 bis 15 cm) und dann mit Schnitzel abwiegen. Die 5-kg-Spalte ist die Hälfte vom 10-kg-Paket.</p>
 </section>
+<section id="v-fleigen" hidden>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="fleTitle">Eigenbedarf</h2></div>
+  <p class="hint hb">Eigenes Fleisch wiegen und eintragen. Was du verschenkst, wird auch als Eigen gelistet.</p>
+  <div class="card"><div id="fleListe"></div>
+    <p class="hint hb" id="fleSum" style="font-weight:700"></p>
+    <button class="ghost" id="fleOk" style="width:100%;margin-top:6px">Speichern</button><p class="msg" id="fleMsg" role="status"></p></div>
+</section>
+<section id="v-flausg" hidden>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flgTitle">Ausgaben</h2></div>
+  <div class="card"><h3>Ausgabe erfassen</h3>
+    <div class="chips" id="flgChips"></div>
+    <label for="flgBez" style="margin-top:8px">Bezeichnung</label><input type="text" id="flgBez" maxlength="80" autocomplete="off">
+    <label for="flgBetrag" style="margin-top:8px">Betrag in €</label><input type="text" id="flgBetrag" inputmode="decimal" autocomplete="off">
+    <button class="ghost" id="flgOk" style="width:100%;margin-top:10px">Speichern</button><p class="msg" id="flgMsg" role="status"></p></div>
+  <p class="hint hb" id="flgSum" style="font-weight:700"></p>
+  <div id="flgListe"></div>
+</section>
+<section id="v-flgew" hidden>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="fgeTitle">Gewinn</h2></div>
+  <p class="hint hb" id="fgeStatus" style="font-weight:700"></p>
+  <div id="fgeBox"></div>
+</section>
+
+
 
 <!-- EINNAHMEN: Untermenü -->
 <section id="v-einn" hidden>
@@ -711,7 +755,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 23;
+  var MIN_VERSION = 24;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -736,8 +780,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   ['maschinen', 'fmaschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen', 'wartarten', 'chargen'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; })
   if (!cache.brunst || typeof cache.brunst !== 'object') cache.brunst = { kuehe: [], ereignisse: [], aufgaben: [] };
   ['kuehe', 'ereignisse', 'aufgaben'].forEach(function (k) { if (!Array.isArray(cache.brunst[k])) cache.brunst[k] = []; });
-  if (!cache.fleisch || typeof cache.fleisch !== 'object') cache.fleisch = { kunden: [], preise: [], best: [] };
-  ['kunden', 'preise', 'best'].forEach(function (k) { if (!Array.isArray(cache.fleisch[k])) cache.fleisch[k] = []; });;
+  if (!cache.fleisch || typeof cache.fleisch !== 'object') cache.fleisch = { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [] };
+  ['kunden', 'preise', 'best', 'mengen', 'eigen', 'ausg'].forEach(function (k) { if (!Array.isArray(cache.fleisch[k])) cache.fleisch[k] = []; });;
   if (!cache.alpe || typeof cache.alpe !== 'object') cache.alpe = { bezug: [], verkauf: [], kosten: [], preise: { std: { bu: 13, sk: 12.5, bk: 14 } } };
   cache.artikel = cache.artikel.map(function (x) { return typeof x === 'string' ? { name: x, kat: 'Sonstiges' } : x; });
   if (typeof cache.anfSatz !== 'number') cache.anfSatz = 40;
@@ -991,6 +1035,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'fbest': return { action: 'fbest', eintrag: q.eintrag };
       case 'fbestweg': return { action: 'fbestweg', id: q.id, grund: q.grund || '' };
       case 'fbestzustand': return { action: 'fbestzustand', id: q.id, geliefert: q.geliefert, bezahlt: q.bezahlt, am: q.am, best: q.best };
+      case 'fmenge': return { action: 'fmenge', eintrag: q.eintrag };
+      case 'feigen': return { action: 'feigen', eintrag: q.eintrag };
+      case 'fausg': return { action: 'fausg', eintrag: q.eintrag };
+      case 'fausgweg': return { action: 'fausgweg', id: q.id, grund: q.grund || '' };
       case 'charge': return { action: 'charge', eintrag: q.eintrag };
       case 'chargeweg': return { action: 'chargeweg', id: q.id, grund: q.grund || '' };
       case 'bezahlt': return { action: 'bezahlt', art: q.art, ids: q.ids, bezahlt: q.bezahlt };
@@ -1052,7 +1100,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     })
       .then(function (j) {
         cache = {
-          maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], fleisch: j.fleisch || { kunden: [], preise: [], best: [] }, kunden: j.kunden || [], arten: j.arten || [],
+          maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], fleisch: j.fleisch || { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [] }, kunden: j.kunden || [], arten: j.arten || [],
           lohn: (j.lohn || []).map(norm), ausgaben: (j.ausgaben || []).map(normA), verkaeufe: (j.verkaeufe || []).map(normA),
           varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [], termine: j.termine || [], anlagen: j.anlagen || [], wartungen: j.wartungen || [], kasse: j.kasse || [], zaehlungen: j.zaehlungen || [], alpe: j.alpe || cache.alpe, wartarten: j.wartarten || [],
           anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40
@@ -1076,7 +1124,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flplat', 'flbest', 'flform', 'flopen', 'flkund', 'flpreis', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flform', 'flopen', 'flkund', 'flpreis', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -1117,8 +1165,6 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (v === 'wprot') { var an3 = anlById(wa); $('wprotTitle').textContent = 'Protokoll' + (an3 ? ' · ' + an3.name : ''); }
     if (v === 'termin' && !$('tDatum').value) $('tDatum').min = today();
     if (v === 'brev') brevOpen();
-    if (v === 'flpreis') flEnsurePrices();
-    if (v === 'flplat') $('flplatTitle').textContent = flTitel + (flLabel() ? ' · ' + flLabel() : '');
     renderAll(); window.scrollTo(0, 0);
     if (v !== 'set') sync();
   }
@@ -3104,7 +3150,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ============ Fleisch / Würste (Gerüst, Inhalte folgen mit der Excel-Liste) ============ */
-  var flSel = null, flTitel = '';
+  var flSel = null;
   function flList() {
     var l = cache.chargen.map(function (x) { return x; }), gone = {};
     queue.forEach(function (q) {
@@ -3115,7 +3161,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function flLabel() { var c = flSel && brFind(flList(), flSel); return c ? c.name + ' ' + c.monat : ''; }
   function renderFleisch() {
-    renderFlbest(); renderFlopen(); renderFlkund(); renderFlpreis();
+    renderFlbest(); renderFlopen(); renderFlkund(); renderFlpreis(); renderFlanteil(); renderFleigen(); renderFlausg(); renderFlgew();
     if ($('v-fleisch').hidden) return;
     var l = flList(), c = $('flChips'); c.textContent = '';
     if (flSel && !brFind(l, flSel)) flSel = null;
@@ -3126,9 +3172,6 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     $('flLeer').hidden = !!l.length; $('flGrid').hidden = !l.length; $('flRemove').hidden = !flSel;
   }
-  [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung']].forEach(function (x) {
-    $(x[0]).onclick = function () { flTitel = x[1]; go('flplat'); };
-  });
   $('flNeuCancel').onclick = function () { $('flNeuBox').hidden = true; };
   $('flNeuOk').onclick = function () {
     var name = $('flName').value.trim(), mon = $('flMon').value.trim();
@@ -3137,78 +3180,90 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (flList().some(function (x) { return x.name.toLowerCase() === name.toLowerCase() && x.monat === mon; })) { showMsg('flNeuMsg', 'Diese Charge gibt es schon.', false); return; }
     var id = uid();
     if (!brQ({ type: 'charge', eintrag: { id: id, name: name, monat: mon } })) { showMsg('flNeuMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
-    flSel = id; flEnsurePrices(); $('flNeuBox').hidden = true; renderFleisch();
+    flSel = id; $('flNeuBox').hidden = true; renderFleisch();
   };
   $('flRemove').onclick = function () {
     var id = flSel; if (!id) return;
     askRemove('Charge „' + flLabel() + '“ entfernen?', function (g) { flSel = null; brQ({ type: 'chargeweg', id: id, grund: g }); });
   };
 
-  /* ============ Fleisch / Würste, Schritt 1: Bestellliste, Kunden, Preise, Offene Rechnung ============ */
-  var flTyp = 'Fleisch', flEditId = null, flOrig = null, flK = '', flNewK = false, flVals = {}, flSnap = {}, flKEdit = null, flKSort = 'abc', flPEdit = null, flPEinh = 'kg', flPTyp = 'Fleisch';
+  /* ============ Fleisch / Würste: Bestellliste, Kunden, Preise, Anteil, Eigenbedarf, Ausgaben, Gewinn ============ */
+  var flTyp = 'Fleisch', flEditId = null, flOrig = null, flK = '', flNewK = false, flPk = { kg: '', preis: '' }, flRows = [], flSnapVak = null, flKEdit = null, flKSort = 'abc';
+  var flPJahr = null, flPEinh = 'kg', flPTyp = 'Fleisch', flPEditArt = null, flNPEinh = 'kg', flNPOpen = false, flAEdit = null;
+  var SCHN = [['Hack', 100], ['Gulasch', 100], ['Braten', 100], ['Suppe/Bein', 100], ['Schnitzel', 100], ['Rostbraten', 50], ['Filet', 0]];
+  var GROESSEN = [5, 10, 15, 20, 25, 30];
   function nm(s) { return String(s || '').trim().toLowerCase(); }
   function flNum(v) { var n = Number(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : 0; }
-  function flJahr() { var c = flSel && brFind(flList(), flSel); return c ? 2000 + Number(c.monat.slice(3)) : new Date().getFullYear(); }
   function flFindName(l, name) { for (var i = 0; i < l.length; i++) if (nm(l[i].name) === nm(name)) return l[i]; return null; }
+  function fupsert(l, test, obj) { for (var i = 0; i < l.length; i++) if (test(l[i])) { Object.keys(obj).forEach(function (k) { l[i][k] = obj[k]; }); return; } l.push(obj); }
   function fst() {
     var s = JSON.parse(JSON.stringify(cache.fleisch));
+    s.preise.forEach(function (p) { if (!p.ab) p.ab = (p.jahr || new Date().getFullYear()) + '-01-01'; });
+    s.kunden.forEach(function (k) { k.fl = !!k.fl; k.wu = !!k.wu; });
     queue.forEach(function (q) {
       if (q.type === 'fkunde') {
         var k = flFindName(s.kunden, q.eintrag.name);
-        if (!k) s.kunden.push({ name: q.eintrag.name, ort: q.eintrag.ort || '', tel: q.eintrag.tel || '', bem: q.eintrag.bem || '' });
+        if (!k) s.kunden.push({ name: q.eintrag.name, ort: q.eintrag.ort || '', tel: q.eintrag.tel || '', bem: q.eintrag.bem || '', fl: !!q.eintrag.fl, wu: !!q.eintrag.wu });
       } else if (q.type === 'fkundeaendern') {
         var k2 = null; s.kunden.forEach(function (x) { if (x.name === q.alt) k2 = x; });
-        if (k2) { k2.name = q.eintrag.name; k2.ort = q.eintrag.ort || ''; k2.tel = q.eintrag.tel || ''; k2.bem = q.eintrag.bem || ''; }
-        else s.kunden.push({ name: q.eintrag.name, ort: q.eintrag.ort || '', tel: q.eintrag.tel || '', bem: q.eintrag.bem || '' });
+        var o = { name: q.eintrag.name, ort: q.eintrag.ort || '', tel: q.eintrag.tel || '', bem: q.eintrag.bem || '', fl: !!q.eintrag.fl, wu: !!q.eintrag.wu };
+        if (k2) Object.keys(o).forEach(function (kk) { k2[kk] = o[kk]; }); else s.kunden.push(o);
         if (q.alt !== q.eintrag.name) s.best.forEach(function (b) { if (b.kunde === q.alt) b.kunde = q.eintrag.name; });
       } else if (q.type === 'fpreis') {
-        var e = q.eintrag, hit = null; s.preise.forEach(function (p) { if (p.jahr === e.jahr && p.art === e.art) hit = p; });
-        if (hit) { hit.einh = e.einh; hit.preis = e.preis; hit.typ = e.typ; } else s.preise.push({ jahr: e.jahr, art: e.art, einh: e.einh, preis: e.preis, typ: e.typ });
-      } else if (q.type === 'fpreisejahr') {
-        if (!s.preise.some(function (p) { return p.jahr === q.jahr; })) s.preise.filter(function (p) { return p.jahr === q.von; }).forEach(function (p) { s.preise.push({ jahr: q.jahr, art: p.art, einh: p.einh, preis: p.preis, typ: p.typ }); });
+        var e = q.eintrag; fupsert(s.preise, function (p) { return p.ab === e.ab && p.art === e.art && p.typ === e.typ; }, { ab: e.ab, art: e.art, einh: e.einh, preis: e.preis, typ: e.typ });
       } else if (q.type === 'fbest') {
         var e2 = q.eintrag, b = brFind(s.best, e2.id);
         if (b) { b.kunde = e2.kunde; b.ort = e2.ort; b.bem = e2.bem; b.vakuum = !!e2.vakuum; b.best = e2.best !== false; b.pos = e2.pos; }
         else s.best.push({ id: e2.id, charge: e2.charge, typ: e2.typ, kunde: e2.kunde, ort: e2.ort || '', bem: e2.bem || '', vakuum: !!e2.vakuum, best: e2.best !== false, geliefert: '', bezahlt: 'offen', pos: e2.pos });
-        if (!flFindName(s.kunden, e2.kunde)) s.kunden.push({ name: e2.kunde, ort: e2.ort || '', tel: '', bem: '' });
+        var kc = flFindName(s.kunden, e2.kunde);
+        if (!kc) s.kunden.push({ name: e2.kunde, ort: e2.ort || '', tel: '', bem: '', fl: e2.typ === 'Fleisch', wu: e2.typ === 'Wurst' });
+        else if (e2.typ === 'Fleisch') kc.fl = true; else kc.wu = true;
       } else if (q.type === 'fbestweg') {
         s.best = s.best.filter(function (x) { return x.id !== q.id; });
       } else if (q.type === 'fbestzustand') {
         var z = brFind(s.best, q.id);
         if (z) { if (q.geliefert !== undefined) z.geliefert = q.geliefert; if (q.bezahlt !== undefined) z.bezahlt = q.bezahlt; if (q.best !== undefined) z.best = !!q.best; }
+      } else if (q.type === 'fmenge') {
+        var m = q.eintrag; fupsert(s.mengen, function (x) { return x.charge === m.charge && x.schnitt === m.schnitt; }, { charge: m.charge, schnitt: m.schnitt, gesamt: m.gesamt, anrech: m.anrech });
+      } else if (q.type === 'feigen') {
+        var ei = q.eintrag; fupsert(s.eigen, function (x) { return x.charge === ei.charge && x.art === ei.art; }, { charge: ei.charge, art: ei.art, menge: ei.menge, preis: ei.preis });
+      } else if (q.type === 'fausg') {
+        var a = q.eintrag; fupsert(s.ausg, function (x) { return x.id === a.id; }, { id: a.id, charge: a.charge, bez: a.bez, betrag: a.betrag });
+      } else if (q.type === 'fausgweg') {
+        s.ausg = s.ausg.filter(function (x) { return x.id !== q.id; });
       }
     });
-    s.kunden.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0; });
+    s.kunden.sort(function (a, b) { return nm(a.name) < nm(b.name) ? -1 : nm(a.name) > nm(b.name) ? 1 : 0; });
     return s;
   }
-  function flPrJahr(s) {
-    var j = flJahr(), ys = {}; s.preise.forEach(function (p) { ys[p.jahr] = 1; });
-    var l = Object.keys(ys).map(Number).sort(function (a, b) { return b - a; });
-    if (ys[j]) return j;
-    for (var i = 0; i < l.length; i++) if (l[i] < j) return l[i];
-    return l[0] || j;
+  // Preis, der an einem Tag gilt: der neueste Eintrag mit Datum bis dahin (sonst der älteste)
+  function flPriceAt(s, art, typ, date) {
+    var best = null, first = null;
+    s.preise.forEach(function (p) {
+      if (p.art !== art || p.typ !== typ) return;
+      if (!first || p.ab < first.ab) first = p;
+      if (p.ab <= date && (!best || p.ab > best.ab)) best = p;
+    });
+    return best || first;
   }
-  function flPriceRows(s, typ) {
-    var j = flPrJahr(s), r = s.preise.filter(function (p) { return p.jahr === j && p.typ === typ && p.art !== 'Vakuumieren'; });
-    r.sort(function (a, b) { return (a.art === 'Fleischpakete' ? 0 : 1) - (b.art === 'Fleischpakete' ? 0 : 1); });
-    return r;
+  function flArts(s, typ) {
+    var seen = {}, l = [];
+    s.preise.forEach(function (p) { if (p.typ === typ && !seen[p.art]) { seen[p.art] = 1; l.push(p.art); } });
+    return l;
   }
-  function flPrice(s, art, dflt) { var j = flPrJahr(s), v = dflt; s.preise.forEach(function (p) { if (p.jahr === j && p.art === art) v = p.preis; }); return v; }
-  function flEnsurePrices() {
-    var s = fst(), j = flJahr();
-    if (s.preise.some(function (p) { return p.jahr === j; })) return;
-    var von = 0; s.preise.forEach(function (p) { if (p.jahr < j && p.jahr > von) von = p.jahr; });
-    if (von) { queue.push({ type: 'fpreisejahr', jahr: j, von: von }); wr(LS.queue, queue); }
+  function flProdukte(s, typ) {
+    return flArts(s, typ).filter(function (a) { return a !== 'Vakuumieren' && a !== 'Fleischpakete'; }).map(function (a) { return flPriceAt(s, a, typ, today()); });
   }
   function bsum(b) { var t = 0; b.pos.forEach(function (p) { t += p.menge * p.preis; }); return r2(t); }
   function bText(b) {
-    var l = b.pos.filter(function (p) { return p.art !== 'Vakuumieren'; }).map(function (p) { return p.art + ' ' + fmt(p.menge, p.menge % 1 ? 1 : 0) + ' ' + p.einh; });
+    if (!b.pos.length) return 'Menge noch offen';
+    var l = b.pos.filter(function (p) { return p.art !== 'Vakuumieren'; }).map(function (p) { return p.art + ' ' + fmt(p.menge, p.menge % 1 ? 1 : 0) + ' ' + p.einh + (b.typ === 'Wurst' ? ' à ' + fmt(p.preis, 2) + ' €' : ''); });
     return l.join(', ') + (b.vakuum ? ' · vakuumiert' : '');
   }
   function flChargeIds() { var o = {}; flList().forEach(function (c) { o[c.id] = 1; }); return o; }
   function flOffenAnz(s, chargeId) {
     var ids = flChargeIds();
-    return s.best.filter(function (b) { return ids[b.charge] && (!chargeId || b.charge === chargeId) && b.best && b.geliefert && b.bezahlt === 'offen'; }).length;
+    return s.best.filter(function (b) { return ids[b.charge] && (!chargeId || b.charge === chargeId) && b.best && b.geliefert && b.bezahlt === 'offen' && b.pos.length; }).length;
   }
   function askPay(titel, cb) {
     var m = el('div', 'rmask'), b = el('div', 'rbox');
@@ -3218,6 +3273,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     m.appendChild(b); document.body.appendChild(m);
   }
   var PAYL = { offen: 'offen', bezahlt: 'bezahlt', online: 'online bezahlt' };
+  function hb(t) { return el('p', 'hint hb', t); }
 
   /* --- Bestellliste --- */
   function renderFlbest() {
@@ -3234,10 +3290,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     t += ' · ' + fmt(sum, 2) + ' €'; if (nf) t += ' · ' + nf + ' noch nachfragen';
     $('flbSum').textContent = t;
     var box = $('flbListe'); box.textContent = '';
-    if (!l.length) box.appendChild(el('p', 'hint', 'Noch keine Bestellung. Mit „＋ Neue Bestellung“ oder „Alte Liste übernehmen“ beginnen.'));
+    if (!l.length) box.appendChild(hb('Noch keine Bestellung. Mit „＋ Neue Bestellung“, „Aus Kundenstamm“ oder „Alte Liste übernehmen“ beginnen.'));
     l.forEach(function (b) {
       var c = el('div', 'card'), h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px';
-      h.appendChild(el('b', null, b.kunde + (b.ort ? ' · ' + b.ort : ''))); h.appendChild(el('b', null, fmt(bsum(b), 2) + ' €')); c.appendChild(h);
+      h.appendChild(el('b', null, b.kunde + (b.ort ? ' · ' + b.ort : ''))); h.appendChild(el('b', null, b.pos.length ? fmt(bsum(b), 2) + ' €' : '')); c.appendChild(h);
       c.appendChild(el('div', 's', bText(b))); if (b.bem) c.appendChild(el('div', 's', 'Bemerkung: ' + b.bem));
       var st = !b.best ? '⚠ noch nachfragen' : b.geliefert ? '✓ zugestellt am ' + deDate(b.geliefert).slice(0, 5) + '. · ' + PAYL[b.bezahlt] : 'bestellt, noch nicht zugestellt';
       var sd = el('div', 's', st); sd.style.fontWeight = '700'; c.appendChild(sd);
@@ -3246,46 +3302,80 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         l2.push(['✓ nimmt', function () { brQ({ type: 'fbestzustand', id: b.id, best: true }); }]);
         l2.push(['✕ nimmt nicht', function () { brQ({ type: 'fbestweg', id: b.id, grund: 'nimmt nicht' }); }, 'warn']);
       } else if (!b.geliefert) {
-        l2.push(['📦 Zugestellt', function () { askPay('Zugestellt – bezahlt?', function (p) { brQ({ type: 'fbestzustand', id: b.id, geliefert: today(), bezahlt: p, am: p === 'offen' ? '' : today() }); }); }]);
+        l2.push(['📦 Zugestellt', function () {
+          if (!b.pos.length) { flFormOpen(b.id); showMsg('flfMsg', 'Bitte zuerst Mengen eintragen, dann zustellen.', false); return; }
+          askPay('Zugestellt – bezahlt?', function (p) { brQ({ type: 'fbestzustand', id: b.id, geliefert: today(), bezahlt: p, am: p === 'offen' ? '' : today() }); });
+        }]);
       } else {
         l2.push(['Zahlung ändern', function () { askPay('Wie wurde bezahlt?', function (p) { brQ({ type: 'fbestzustand', id: b.id, bezahlt: p, am: p === 'offen' ? '' : today() }); }); }]);
         l2.push(['↩ nicht zugestellt', function () { brQ({ type: 'fbestzustand', id: b.id, geliefert: '', bezahlt: 'offen', am: '' }); }]);
       }
-      l2.push(['✎ Ändern', function () { flFormOpen(b.id); }]);
+      l2.push([b.pos.length ? '✎ Ändern' : '✎ Eintragen', function () { flFormOpen(b.id); }]);
       l2.push(['✕ Entfernen', function () { askRemove('Bestellung entfernen?', function (g) { brQ({ type: 'fbestweg', id: b.id, grund: g }); }); }, 'warn']);
       c.appendChild(btns(l2)); box.appendChild(c);
     });
   }
   $('flbNeu').onclick = function () { flFormOpen(null); };
+  function bigOverlay() { var m = el('div', 'rmask'), bx = el('div', 'rbox'); bx.style.cssText = 'max-height:85vh;overflow:auto'; return [m, bx]; }
+  $('flbStamm').onclick = function () {
+    var s = fst(), have = {}; s.best.forEach(function (b) { if (b.charge === flSel && b.typ === flTyp) have[nm(b.kunde)] = 1; });
+    var cand = s.kunden.filter(function (k) { return !have[nm(k.name)]; });
+    var o = bigOverlay(), m = o[0], bx = o[1];
+    bx.appendChild(el('b', null, 'Kunden aus dem Stamm hinzufügen'));
+    bx.appendChild(el('div', 's', flTyp === 'Wurst' ? 'Vorgewählt sind alle, die Würste nehmen. Die Mengen trägst du beim Ausliefern ein.' : 'Vorgewählt sind alle, die Fleisch nehmen. Mengen trägst du beim Anrufen ein.'));
+    function close() { if (m.parentNode) m.parentNode.removeChild(m); }
+    var checks = [];
+    if (!cand.length) bx.appendChild(el('div', 's', 'Alle Kunden aus dem Stamm sind schon in der Liste.'));
+    cand.forEach(function (k) {
+      var lab = el('label'); lab.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:6px';
+      var cb = el('input'); cb.type = 'checkbox'; cb.style.cssText = 'width:22px;height:22px'; cb.checked = flTyp === 'Wurst' ? !!k.wu : !!k.fl;
+      lab.appendChild(cb); lab.appendChild(el('span', null, k.name + (k.ort ? ' · ' + k.ort : ''))); bx.appendChild(lab); checks.push([cb, k]);
+    });
+    bx.appendChild(btns([['Abbrechen', close], ['✓ Hinzufügen', function () {
+      var n = 0; checks.forEach(function (c) { if (!c[0].checked) return; n++; queue.push({ type: 'fbest', eintrag: { id: uid(), charge: flSel, typ: flTyp, kunde: c[1].name, ort: c[1].ort, bem: '', vakuum: false, best: true, pos: [] } }); });
+      close(); if (n) { wr(LS.queue, queue); renderAll(); setStatus(); sync(); }
+    }]]));
+    m.appendChild(bx); document.body.appendChild(m);
+  };
   $('flbCopy').onclick = function () {
-    var s = fst(), ids = flChargeIds(), cand = flList().filter(function (c) { return c.id !== flSel && s.best.some(function (b) { return b.charge === c.id && b.typ === flTyp; }); });
-    var m = el('div', 'rmask'), bx = el('div', 'rbox');
+    var s = fst(), cand = flList().filter(function (c) { return c.id !== flSel && s.best.some(function (b) { return b.charge === c.id && b.typ === flTyp; }); });
+    var o = bigOverlay(), m = o[0], bx = o[1];
     bx.appendChild(el('b', null, 'Alte Liste übernehmen'));
     function close() { if (m.parentNode) m.parentNode.removeChild(m); }
-    if (!cand.length) bx.appendChild(el('div', 's', 'Es gibt keine andere Charge mit ' + (flTyp === 'Wurst' ? 'Wurst' : 'Fleisch') + '-Bestellungen.'));
+    if (!cand.length) { bx.appendChild(el('div', 's', 'Es gibt keine andere Charge mit ' + (flTyp === 'Wurst' ? 'Wurst' : 'Fleisch') + '-Bestellungen.')); bx.appendChild(btns([['OK', close]])); }
     else {
       bx.appendChild(el('div', 's', 'Die Kunden kommen als „noch nachfragen“ in die Liste. Wer schon drin ist, wird übersprungen.'));
-      var list = []; cand.forEach(function (c) { var n = s.best.filter(function (b) { return b.charge === c.id && b.typ === flTyp; }).length; list.push([c.name + ' ' + c.monat + ' (' + n + ')', function () {
-        var have = {}; s.best.forEach(function (b) { if (b.charge === flSel && b.typ === flTyp) have[nm(b.kunde)] = 1; });
-        var rows = flPriceRows(s, flTyp), cnt = 0;
-        s.best.filter(function (b) { return b.charge === c.id && b.typ === flTyp; }).forEach(function (b) {
-          if (have[nm(b.kunde)]) return;
-          var pos = b.pos.map(function (p) { var pr = p.preis; rows.forEach(function (r) { if (r.art === p.art) pr = r.preis; }); if (p.art === 'Vakuumieren') pr = flPrice(s, 'Vakuumieren', p.preis); return { art: p.art, einh: p.einh, menge: p.menge, preis: pr }; });
-          queue.push({ type: 'fbest', eintrag: { id: uid(), charge: flSel, typ: flTyp, kunde: b.kunde, ort: b.ort, bem: b.bem, vakuum: b.vakuum, best: false, pos: pos } }); cnt++;
-        });
-        close(); if (cnt) { wr(LS.queue, queue); renderAll(); setStatus(); sync(); }
-      }]); });
+      var list = []; cand.forEach(function (c) {
+        var n = s.best.filter(function (b) { return b.charge === c.id && b.typ === flTyp; }).length;
+        list.push([c.name + ' ' + c.monat + ' (' + n + ')', function () {
+          var have = {}; s.best.forEach(function (b) { if (b.charge === flSel && b.typ === flTyp) have[nm(b.kunde)] = 1; });
+          var cnt = 0;
+          s.best.filter(function (b) { return b.charge === c.id && b.typ === flTyp; }).forEach(function (b) {
+            if (have[nm(b.kunde)]) return;
+            var pos = b.pos.map(function (p) { var pe = flPriceAt(s, p.art, flTyp, today()); return { art: p.art, einh: p.einh, menge: p.menge, preis: (flTyp === 'Fleisch' && pe) ? pe.preis : p.preis }; });
+            queue.push({ type: 'fbest', eintrag: { id: uid(), charge: flSel, typ: flTyp, kunde: b.kunde, ort: b.ort, bem: b.bem, vakuum: b.vakuum, best: false, pos: pos } }); cnt++;
+          });
+          close(); if (cnt) { wr(LS.queue, queue); renderAll(); setStatus(); sync(); }
+        }]);
+      });
       list.push(['Abbrechen', close]); bx.appendChild(btns(list));
-      m.appendChild(bx); document.body.appendChild(m); return;
     }
-    bx.appendChild(btns([['OK', close]])); m.appendChild(bx); document.body.appendChild(m);
+    m.appendChild(bx); document.body.appendChild(m);
   };
 
   /* --- Bestellung erfassen / ändern --- */
   function flFormOpen(id) {
     var s = fst(); flEditId = id || null; flOrig = id ? brFind(s.best, id) : null;
-    flVals = {}; flSnap = {}; flK = ''; flNewK = false;
-    if (flOrig) { flTyp = flOrig.typ; flK = flOrig.kunde; flOrig.pos.forEach(function (p) { flVals[p.art] = String(p.menge); flSnap[p.art] = p.preis; }); }
+    flPk = { kg: '', preis: '' }; flRows = []; flSnapVak = null; flK = ''; flNewK = false; flNPOpen = false;
+    if (flOrig) {
+      flTyp = flOrig.typ; flK = flOrig.kunde;
+      flOrig.pos.forEach(function (p) {
+        if (p.art === 'Fleischpakete') flPk = { kg: String(p.menge), preis: String(p.preis).replace('.', ',') };
+        else if (p.art === 'Vakuumieren') flSnapVak = p.preis;
+        else flRows.push({ art: p.art, einh: p.einh, menge: String(p.menge).replace('.', ','), preis: String(p.preis).replace('.', ',') });
+      });
+    }
+    if (flTyp === 'Fleisch' && !flPk.preis) { var pe = flPriceAt(s, 'Fleischpakete', 'Fleisch', today()); flPk.preis = pe ? String(pe.preis).replace('.', ',') : ''; }
     $('flfOrt').value = flOrig ? flOrig.ort : ''; $('flfBem').value = flOrig ? flOrig.bem : ''; $('flfVak').checked = flOrig ? flOrig.vakuum : false;
     $('flfBest').checked = flOrig ? flOrig.best : true; $('flfName').value = ''; $('flfMsg').textContent = '';
     go('flform'); flFormBuild();
@@ -3295,7 +3385,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     s.kunden.forEach(function (k) {
       chip(box, k.name, !flNewK && flK === k.name, function () { flNewK = false; flK = k.name; $('flfOrt').value = k.ort || ''; $('flfNeuBox').hidden = true; flKundeChips(fst()); }, k.ort || '', function () {
         askRename('Name ändern', k.name, function (v) {
-          brQ({ type: 'fkundeaendern', alt: k.name, eintrag: { name: v, ort: k.ort, tel: k.tel, bem: k.bem } }); if (flK === k.name) flK = v; flKundeChips(fst());
+          brQ({ type: 'fkundeaendern', alt: k.name, eintrag: { name: v, ort: k.ort, tel: k.tel, bem: k.bem, fl: k.fl, wu: k.wu } }); if (flK === k.name) flK = v; flKundeChips(fst());
         }, 'Alle bereits erfassten Bestellungen mit „' + k.name + '“ werden mit geändert (App und Google Sheet).', function (v) {
           return flFindName(s.kunden, v) ? 'Den Namen „' + v + '“ gibt es schon. Es wird nichts zusammengeführt.' : '';
         });
@@ -3304,41 +3394,80 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     chip(box, '＋ Neuer Kunde', flNewK, function () { flNewK = true; flK = ''; $('flfNeuBox').hidden = false; flKundeChips(fst()); $('flfName').focus(); });
     $('flfNeuBox').hidden = !flNewK;
   }
+  function flAvail(s, art) {
+    var e = null; s.eigen.forEach(function (x) { if (x.charge === flSel && x.art === art) e = x; });
+    if (!e) return 'Eigenbedarf noch nicht gewogen';
+    var sold = 0; s.best.forEach(function (b) { if (b.charge === flSel && b.id !== flEditId) b.pos.forEach(function (p) { if (p.art === art) sold += p.menge; }); });
+    return 'Eigenbedarf gewogen ' + fmt(e.menge, e.menge % 1 ? 1 : 0) + ' kg, schon als Zusatz bestellt ' + fmt(sold, sold % 1 ? 1 : 0) + ' kg';
+  }
   function flBuildPos(s) {
-    var rows = flPriceRows(s, flTyp), pos = [], pk = 0;
-    rows.forEach(function (r) { var m = flNum(flVals[r.art]); if (m > 0) { pos.push({ art: r.art, einh: r.einh, menge: m, preis: flSnap[r.art] != null ? flSnap[r.art] : r.preis }); if (r.art === 'Fleischpakete') pk = m; } });
-    if (flOrig) flOrig.pos.forEach(function (p) { if (p.art !== 'Vakuumieren' && !rows.some(function (r) { return r.art === p.art; })) { var m = flNum(flVals[p.art]); if (m > 0) pos.push({ art: p.art, einh: p.einh, menge: m, preis: p.preis }); } });
-    if (flTyp === 'Fleisch' && $('flfVak').checked && pk > 0) pos.push({ art: 'Vakuumieren', einh: 'kg', menge: pk, preis: flSnap['Vakuumieren'] != null ? flSnap['Vakuumieren'] : flPrice(s, 'Vakuumieren', 1) });
+    var pos = [], pk = flNum(flPk.kg);
+    if (flTyp === 'Fleisch' && pk > 0) pos.push({ art: 'Fleischpakete', einh: 'kg', menge: pk, preis: flNum(flPk.preis) });
+    flRows.forEach(function (r) { var m = flNum(r.menge); if (m > 0) pos.push({ art: r.art, einh: r.einh, menge: m, preis: flNum(r.preis) }); });
+    if (flTyp === 'Fleisch' && $('flfVak').checked && pk > 0) {
+      var pe = flPriceAt(s, 'Vakuumieren', 'Fleisch', today());
+      pos.push({ art: 'Vakuumieren', einh: 'kg', menge: pk, preis: flSnapVak != null ? flSnapVak : (pe ? pe.preis : 1) });
+    }
     return pos;
   }
   function flFormSum() { var pos = flBuildPos(fst()), t = 0; pos.forEach(function (p) { t += p.menge * p.preis; }); $('flfSum').textContent = 'Summe: ' + fmt(r2(t), 2) + ' €'; }
+  function flRowsBuild() {
+    var s = fst(), box = $('flfRows'); box.textContent = '';
+    flRows.forEach(function (r, i) {
+      var c = el('div', 'card'); c.style.cssText = 'padding:10px;margin:8px 0';
+      var h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px';
+      h.appendChild(el('b', null, r.art + ' (' + r.einh + ')'));
+      var x = el('button', 'edit warn', '✕'); x.type = 'button'; x.onclick = function () { flRows.splice(i, 1); flRowsBuild(); flFormSum(); }; h.appendChild(x); c.appendChild(h);
+      if (flTyp === 'Fleisch') c.appendChild(el('div', 's', flAvail(s, r.art)));
+      var inl = el('div', 'inl');
+      var a = el('input'); a.type = 'text'; a.setAttribute('inputmode', 'decimal'); a.placeholder = 'Menge'; a.value = r.menge; a.autocomplete = 'off'; a.oninput = function () { r.menge = a.value; flFormSum(); };
+      var b = el('input'); b.type = 'text'; b.setAttribute('inputmode', 'decimal'); b.placeholder = '€ pro ' + r.einh; b.value = r.preis; b.autocomplete = 'off'; b.oninput = function () { r.preis = b.value; flFormSum(); };
+      inl.appendChild(a); inl.appendChild(b); c.appendChild(inl); box.appendChild(c);
+    });
+    // Produkt hinzufügen
+    var pb = $('flfProdChips'); pb.textContent = '';
+    flProdukte(s, flTyp).forEach(function (p) {
+      chip(pb, p.art, false, function () {
+        if (flRows.some(function (r) { return r.art === p.art; })) return;
+        flRows.push({ art: p.art, einh: p.einh, menge: '', preis: String(p.preis).replace('.', ',') }); flRowsBuild(); flFormSum();
+      }, flTyp === 'Wurst' ? '' : fmt(p.preis, 2) + ' €');
+    });
+    chip(pb, '＋ Anderes Produkt', flNPOpen, function () { flNPOpen = !flNPOpen; flRowsBuild(); });
+    $('flfNPBox').hidden = !flNPOpen;
+    var eb = $('flfNPEinh'); eb.textContent = ''; ['kg', 'Pkg', 'Stk'].forEach(function (u) { chip(eb, u, flNPEinh === u, function () { flNPEinh = u; flRowsBuild(); }); });
+  }
+  $('flfNPOk').onclick = function () {
+    var n = $('flfNPName').value.trim(), pr = $('flfNPPreis').value.trim();
+    if (!n) { showMsg('flfMsg', 'Bitte einen Namen für das Produkt eintragen.', false); return; }
+    if (flRows.some(function (r) { return nm(r.art) === nm(n); })) { showMsg('flfMsg', 'Dieses Produkt ist schon in der Liste.', false); return; }
+    flRows.push({ art: n, einh: flNPEinh, menge: '', preis: pr }); $('flfNPName').value = ''; $('flfNPPreis').value = ''; flNPOpen = false; $('flfMsg').textContent = ''; flRowsBuild(); flFormSum();
+  };
   function flFormBuild() {
     var s = fst(); $('flfTitle').textContent = (flEditId ? 'Bestellung ändern' : 'Neue Bestellung') + ' · ' + (flTyp === 'Wurst' ? 'Würste' : 'Fleisch');
-    $('flfVakBox').hidden = flTyp !== 'Fleisch'; flKundeChips(s);
-    var box = $('flfPos'); box.textContent = '';
-    var rows = flPriceRows(s, flTyp).slice();
-    if (flOrig) flOrig.pos.forEach(function (p) { if (p.art !== 'Vakuumieren' && !rows.some(function (r) { return r.art === p.art; })) rows.push({ art: p.art, einh: p.einh, preis: p.preis }); });
-    rows.forEach(function (r) {
-      var row = el('div'); row.style.marginTop = '10px';
-      row.appendChild(el('label', null, r.art + ' (' + r.einh + ', ' + fmt(flSnap[r.art] != null ? flSnap[r.art] : r.preis, 2) + ' €)'));
-      var inp = el('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'decimal'); inp.placeholder = '0'; inp.autocomplete = 'off'; inp.value = flVals[r.art] || '';
-      inp.oninput = function () { flVals[r.art] = inp.value; flFormSum(); };
-      if (r.art === 'Fleischpakete') {
-        var cb = el('div', 'chips'); cb.style.margin = '6px 0';
-        [5, 10, 15, 20, 25, 30].forEach(function (n) { chip(cb, n + ' kg', false, function () { inp.value = String(n); flVals[r.art] = String(n); flFormSum(); }); });
-        row.appendChild(cb);
-      }
-      row.appendChild(inp); box.appendChild(row);
-    });
-    flFormSum();
+    $('flfVakBox').hidden = flTyp !== 'Fleisch'; $('flfPkBox').hidden = flTyp !== 'Fleisch';
+    $('flfProdHint').textContent = flTyp === 'Fleisch' ? 'Zusatzprodukte erst eintragen, wenn geprüft ist, ob genug da ist (siehe Hinweis bei jedem Produkt).' : 'Produkte mit Menge und Preis eintragen. Neue Produkte und geänderte Preise merkt sich die App als Vorschlag.';
+    flKundeChips(s);
+    $('flfPkKg').value = flPk.kg; $('flfPkPreis').value = flPk.preis;
+    var pb = $('flfPkChips'); pb.textContent = '';
+    [5, 10, 15, 20, 25, 30].forEach(function (n) { chip(pb, n + ' kg', flNum(flPk.kg) === n, function () { flPk.kg = String(n); $('flfPkKg').value = String(n); flFormSum(); flFormBuild2(); }); });
+    flRowsBuild(); flFormSum();
   }
+  function flFormBuild2() { var pb = $('flfPkChips'); pb.textContent = ''; [5, 10, 15, 20, 25, 30].forEach(function (n) { chip(pb, n + ' kg', flNum(flPk.kg) === n, function () { flPk.kg = String(n); $('flfPkKg').value = String(n); flFormSum(); flFormBuild2(); }); }); }
+  $('flfPkKg').oninput = function () { flPk.kg = $('flfPkKg').value; flFormSum(); };
+  $('flfPkPreis').oninput = function () { flPk.preis = $('flfPkPreis').value; flFormSum(); };
   $('flfVak').onchange = flFormSum;
   $('flfOk').onclick = function () {
     var s = fst(), name = flNewK ? $('flfName').value.trim() : flK;
     if (!name) { showMsg('flfMsg', 'Bitte einen Kunden wählen oder neu eintragen.', false); return; }
-    if (flNewK) { var ex = flFindName(s.kunden, name); if (ex) { name = ex.name; } }
+    var ex = flFindName(s.kunden, name); if (ex) name = ex.name;
     var pos = flBuildPos(s);
-    if (!pos.length) { showMsg('flfMsg', 'Bitte mindestens eine Menge eintragen.', false); return; }
+    for (var i = 0; i < flRows.length; i++) if (flNum(flRows[i].menge) > 0 && !(String(flRows[i].preis).trim() !== '')) { showMsg('flfMsg', 'Bitte bei „' + flRows[i].art + '“ einen Preis eintragen.', false); return; }
+    // neue Produkte und (bei Würsten) geänderte Preise als Vorschlag merken
+    flRows.forEach(function (r) {
+      if (!(flNum(r.menge) > 0)) return;
+      var pe = flPriceAt(s, r.art, flTyp, today()), pr = flNum(r.preis);
+      if (!pe || (flTyp === 'Wurst' && pe.preis !== pr)) queue.push({ type: 'fpreis', eintrag: { ab: today(), art: r.art, einh: r.einh, preis: pr, typ: flTyp } });
+    });
     var e = { id: flEditId || uid(), charge: flSel, typ: flTyp, kunde: name, ort: $('flfOrt').value.trim(), bem: $('flfBem').value.trim(), vakuum: flTyp === 'Fleisch' && $('flfVak').checked, best: $('flfBest').checked, pos: pos };
     if (!brQ({ type: 'fbest', eintrag: e })) { showMsg('flfMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
     go('flbest');
@@ -3347,8 +3476,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   /* --- Offene Rechnung --- */
   function renderFlopen() {
     if ($('v-flopen').hidden) return;
-    var s = fst(), ids = flChargeIds();
-    var l = s.best.filter(function (b) { return b.charge === flSel && b.best && b.geliefert && b.bezahlt === 'offen'; }).sort(function (a, b) { return nm(a.kunde) < nm(b.kunde) ? -1 : 1; });
+    var s = fst();
+    var l = s.best.filter(function (b) { return b.charge === flSel && b.best && b.geliefert && b.bezahlt === 'offen' && b.pos.length; }).sort(function (a, b) { return nm(a.kunde) < nm(b.kunde) ? -1 : 1; });
     var sum = 0; l.forEach(function (b) { sum += bsum(b); });
     $('floTitle').textContent = 'Offene Rechnung · ' + flLabel();
     $('floSum').textContent = l.length ? l.length + (l.length === 1 ? ' Rechnung offen' : ' Rechnungen offen') + ' · ' + fmt(sum, 2) + ' €' : 'Nichts offen. Offen sind zugestellte Bestellungen, die noch nicht bezahlt sind.';
@@ -3387,54 +3516,208 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     $('flkBox').hidden = flKEdit === null;
     var box = $('flkListe'); box.textContent = '';
-    if (!l.length) box.appendChild(el('p', 'hint', 'Noch keine Kunden. Sie entstehen automatisch bei der ersten Bestellung oder mit „＋ Neuer Kunde“.'));
+    if (!l.length) box.appendChild(hb('Noch keine Kunden. Sie entstehen automatisch bei der ersten Bestellung oder mit „＋ Neuer Kunde“.'));
     l.forEach(function (k) {
       var o = st[nm(k.name)], r = el('div', 'e'), a = el('div');
-      a.appendChild(el('b', null, k.name)); a.appendChild(el('div', 's', [k.ort, k.tel].filter(Boolean).join(' · ') || 'noch ohne Ort'));
+      a.appendChild(el('b', null, k.name)); a.appendChild(el('div', 's', [k.ort, k.tel, [k.fl ? 'Fleisch' : '', k.wu ? 'Würste' : ''].filter(Boolean).join(' + ')].filter(Boolean).join(' · ') || 'noch ohne Ort'));
       a.appendChild(el('div', 's', o ? o.n + (o.n === 1 ? ' Bestellung' : ' Bestellungen') + ' · ' + fmt(o.kg, o.kg % 1 ? 1 : 0) + ' kg Pakete · ' + Object.keys(o.mon).sort(function (x, y) { return o.mon[y] - o.mon[x]; }).slice(0, 6).join(', ') : 'noch nichts bestellt'));
       r.appendChild(a);
-      r.appendChild(btns([['✎ Ändern', function () { flKEdit = k.name; $('flkName').value = k.name; $('flkOrt').value = k.ort; $('flkTel').value = k.tel; $('flkBem').value = k.bem; $('flkMsg').textContent = ''; $('flkTitle').textContent = 'Kunde ändern'; renderFlkund(); window.scrollTo(0, 0); }]]));
+      r.appendChild(btns([['✎ Ändern', function () { flKEdit = k.name; $('flkName').value = k.name; $('flkOrt').value = k.ort; $('flkTel').value = k.tel; $('flkBem').value = k.bem; $('flkFl').checked = !!k.fl; $('flkWu').checked = !!k.wu; $('flkMsg').textContent = ''; $('flkTitle').textContent = 'Kunde ändern'; renderFlkund(); window.scrollTo(0, 0); }]]));
       box.appendChild(r);
     });
   }
-  $('flkNeu').onclick = function () { flKEdit = ''; $('flkName').value = ''; $('flkOrt').value = ''; $('flkTel').value = ''; $('flkBem').value = ''; $('flkMsg').textContent = ''; $('flkTitle').textContent = 'Neuer Kunde'; renderFlkund(); };
+  $('flkNeu').onclick = function () { flKEdit = ''; $('flkName').value = ''; $('flkOrt').value = ''; $('flkTel').value = ''; $('flkBem').value = ''; $('flkFl').checked = true; $('flkWu').checked = false; $('flkMsg').textContent = ''; $('flkTitle').textContent = 'Neuer Kunde'; renderFlkund(); };
   $('flkCancel').onclick = function () { flKEdit = null; renderFlkund(); };
   $('flkOk').onclick = function () {
     var s = fst(), name = $('flkName').value.trim();
     if (!name) { showMsg('flkMsg', 'Bitte einen Namen eintragen.', false); return; }
     var ex = flFindName(s.kunden, name);
     if (ex && ex.name !== flKEdit) { showMsg('flkMsg', 'Den Namen „' + name + '“ gibt es schon. Es wird nichts zusammengeführt.', false); return; }
-    var e = { name: name, ort: $('flkOrt').value.trim(), tel: $('flkTel').value.trim(), bem: $('flkBem').value.trim() };
+    var e = { name: name, ort: $('flkOrt').value.trim(), tel: $('flkTel').value.trim(), bem: $('flkBem').value.trim(), fl: $('flkFl').checked, wu: $('flkWu').checked };
     if (flKEdit) brQ({ type: 'fkundeaendern', alt: flKEdit, eintrag: e }); else brQ({ type: 'fkunde', eintrag: e });
     flKEdit = null; renderFlkund();
   };
 
-  /* --- Preise --- */
+  /* --- Preise (mit Datum, nie rückwirkend) --- */
   function renderFlpreis() {
     if ($('v-flpreis').hidden) return;
-    var s = fst(), j = flPrJahr(s); $('flpTitle').textContent = 'Preise ' + j;
+    var s = fst(), cur = new Date().getFullYear(), ys = {}; ys[cur] = 1; s.preise.forEach(function (p) { ys[Number(p.ab.slice(0, 4))] = 1; });
+    var years = Object.keys(ys).map(Number).sort(function (a, b) { return b - a; });
+    if (!flPJahr || !ys[flPJahr]) flPJahr = cur;
+    var yb = $('flpJahre'); yb.textContent = ''; years.forEach(function (y) { chip(yb, String(y), flPJahr === y, function () { flPJahr = y; renderFlpreis(); }); });
     var eb = $('flpEinh'); eb.textContent = ''; ['kg', 'Pkg', 'Stk'].forEach(function (u) { chip(eb, u, flPEinh === u, function () { flPEinh = u; renderFlpreis(); }); });
-    var tb = $('flpTyp'); tb.textContent = ''; [['Fleisch', 'Fleisch'], ['Wurst', 'Wurst / Sonstiges']].forEach(function (x) { chip(tb, x[1], flPTyp === x[0], function () { flPTyp = x[0]; renderFlpreis(); }); });
+    var tb = $('flpTyp'); tb.textContent = ''; [['Fleisch', 'Fleisch'], ['Wurst', 'Wurst / Sonstiges'], ['Eigen', 'Eigenbedarf']].forEach(function (x) { chip(tb, x[1], flPTyp === x[0], function () { flPTyp = x[0]; renderFlpreis(); }); });
+    $('flpAb').min = today(); if (!$('flpAb').value) $('flpAb').value = today();
     var box = $('flpListe'); box.textContent = '';
-    s.preise.filter(function (p) { return p.jahr === j; }).forEach(function (p) {
-      var r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, p.art)); a.appendChild(el('div', 's', (p.typ === 'Wurst' ? 'Wurst' : 'Fleisch') + ' · ' + fmt(p.preis, 2) + ' € pro ' + p.einh));
-      r.appendChild(a);
-      r.appendChild(btns([['✎ Ändern', function () { flPEdit = p.art; $('flpArt').value = p.art; $('flpArt').readOnly = true; $('flpPreis').value = String(p.preis).replace('.', ','); flPEinh = p.einh; flPTyp = p.typ; renderFlpreis(); window.scrollTo(0, 0); }]]));
-      box.appendChild(r);
+    var y0 = flPJahr + '-01-01', y1 = flPJahr + '-12-31';
+    [['Fleisch', 'Fleisch'], ['Wurst', 'Wurst / Sonstiges (Vorschläge)'], ['Eigen', 'Eigenbedarf']].forEach(function (g) {
+      var arts = flArts(s, g[0]); if (!arts.length) return;
+      var card = el('div', 'card'); card.appendChild(el('h3', null, g[1]));
+      arts.forEach(function (art) {
+        var es = s.preise.filter(function (p) { return p.art === art && p.typ === g[0]; }).sort(function (a, b) { return a.ab < b.ab ? -1 : 1; });
+        var before = null; es.forEach(function (p) { if (p.ab < y0) before = p; });
+        var inY = es.filter(function (p) { return p.ab >= y0 && p.ab <= y1; });
+        if (!before && !inY.length) return;
+        var r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, art + ' (' + (inY[0] || before).einh + ')'));
+        if (before) a.appendChild(el('div', 's', fmt(before.preis, 2) + ' € (seit ' + deDate(before.ab) + ')'));
+        inY.forEach(function (p) { a.appendChild(el('div', 's', fmt(p.preis, 2) + ' € ab ' + deDate(p.ab))); });
+        r.appendChild(a);
+        if (flPJahr >= cur) r.appendChild(btns([['✎ Neuer Preis', function () { var last = es[es.length - 1]; flPEditArt = art; $('flpArt').value = art; $('flpArt').readOnly = true; $('flpPreis').value = String(last.preis).replace('.', ','); flPEinh = last.einh; flPTyp = g[0]; $('flpAb').value = today(); $('flpMsg').textContent = ''; renderFlpreis(); window.scrollTo(0, 0); }]]));
+        card.appendChild(r);
+      });
+      box.appendChild(card);
     });
   }
   $('flpOk').onclick = function () {
-    var s = fst(), j = flPrJahr(s), art = $('flpArt').value.trim(), pr = flNum($('flpPreis').value);
+    var art = $('flpArt').value.trim(), pr = $('flpPreis').value.trim(), ab = $('flpAb').value;
     if (!art) { showMsg('flpMsg', 'Bitte einen Artikel eintragen.', false); return; }
-    if (!($('flpPreis').value.trim()) || pr < 0) { showMsg('flpMsg', 'Bitte einen Preis eintragen.', false); return; }
-    brQ({ type: 'fpreis', eintrag: { jahr: j, art: art, einh: flPEinh, preis: pr, typ: flPTyp } });
-    flPEdit = null; $('flpArt').value = ''; $('flpArt').readOnly = false; $('flpPreis').value = ''; showMsg('flpMsg', '✓ Preis gespeichert.', true);
+    if (!pr || flNum(pr) < 0) { showMsg('flpMsg', 'Bitte einen Preis eintragen.', false); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ab)) { showMsg('flpMsg', 'Bitte ein Datum wählen, ab dem der Preis gilt.', false); return; }
+    if (ab < today()) { showMsg('flpMsg', 'Preise gelten nie rückwirkend. Bitte heute oder später wählen.', false); return; }
+    brQ({ type: 'fpreis', eintrag: { ab: ab, art: art, einh: flPEinh, preis: flNum(pr), typ: flPTyp } });
+    flPEditArt = null; $('flpArt').value = ''; $('flpArt').readOnly = false; $('flpPreis').value = ''; $('flpAb').value = today(); showMsg('flpMsg', '✓ Preis gespeichert, gilt ab ' + deDate(ab) + '.', true);
   };
-  $('flpCancel').onclick = function () { flPEdit = null; $('flpArt').value = ''; $('flpArt').readOnly = false; $('flpPreis').value = ''; $('flpMsg').textContent = ''; };
-  $('flB2').onclick = function () { go('flbest'); };
-  $('flB5').onclick = function () { go('flopen'); };
-  $('flB6').onclick = function () { flKEdit = null; go('flkund'); };
-  $('flB7').onclick = function () { go('flpreis'); };
+  $('flpCancel').onclick = function () { flPEditArt = null; $('flpArt').value = ''; $('flpArt').readOnly = false; $('flpPreis').value = ''; $('flpAb').value = today(); $('flpMsg').textContent = ''; renderFlpreis(); };
+
+  /* --- Berechnung Anteil (gewogenes Fleisch vom Metzger) --- */
+  function flMengeVon(s, schnitt) { var r = null; s.mengen.forEach(function (m) { if (m.charge === flSel && m.schnitt === schnitt) r = m; }); return r; }
+  function flAnteil(vals) {
+    // vals: [{schnitt, gesamt, anrech}] -> kg pro 10-kg-Paket je Schnitt
+    var sum = 0; vals.forEach(function (v) { v.eff = v.gesamt * v.anrech / 100; sum += v.eff; });
+    return { sum: sum, rows: vals.map(function (v) { return { schnitt: v.schnitt, a10: sum > 0 ? v.eff / sum * 10 : 0, aktiv: v.eff > 0 }; }) };
+  }
+  var flAnVals = null;
+  function renderFlanteil() {
+    if ($('v-flanteil').hidden) return;
+    var s = fst(); $('flaTitle').textContent = 'Berechnung Anteil · ' + flLabel();
+    var box = $('flaEin'); 
+    if (!flAnVals || flAnVals.charge !== flSel) {
+      flAnVals = { charge: flSel, v: SCHN.map(function (x) { var m = flMengeVon(s, x[0]); return { schnitt: x[0], gesamt: m ? String(m.gesamt).replace('.', ',') : '', anrech: m ? String(m.anrech) : String(x[1]) }; }) };
+      box.textContent = '';
+      flAnVals.v.forEach(function (v) {
+        var row = el('div', 'inl'); row.style.marginTop = '8px'; var lab = el('b', null, v.schnitt); lab.style.cssText = 'flex:1;min-width:90px;align-self:center';
+        var a = el('input'); a.type = 'text'; a.setAttribute('inputmode', 'decimal'); a.placeholder = 'kg'; a.value = v.gesamt; a.autocomplete = 'off'; a.oninput = function () { v.gesamt = a.value; flAnErg(); };
+        var b = el('input'); b.type = 'text'; b.setAttribute('inputmode', 'numeric'); b.placeholder = '%'; b.value = v.anrech; b.style.maxWidth = '70px'; b.autocomplete = 'off'; b.oninput = function () { v.anrech = b.value; flAnErg(); };
+        row.appendChild(lab); row.appendChild(a); row.appendChild(b); box.appendChild(row);
+      });
+    }
+    flAnErg();
+  }
+  function flAnErg() {
+    var vals = flAnVals.v.map(function (v) { return { schnitt: v.schnitt, gesamt: flNum(v.gesamt), anrech: Math.max(0, Math.min(100, flNum(v.anrech))) }; });
+    var tot = 0; vals.forEach(function (v) { tot += v.gesamt; });
+    $('flaTot').textContent = 'Gesamt gewogen: ' + fmt(r2(tot), 2) + ' kg · davon in die Pakete: ' + fmt(r2(flAnteil(vals).sum), 2) + ' kg';
+    var res = flAnteil(vals), tb = $('flaTab'); tb.textContent = '';
+    var head = el('tr'); head.appendChild(el('th', null, 'Stück')); GROESSEN.forEach(function (g) { head.appendChild(el('th', null, g + ' kg')); }); tb.appendChild(head);
+    var a10 = {}; res.rows.forEach(function (r) { a10[r.schnitt] = r.a10; });
+    res.rows.forEach(function (r) {
+      if (!r.aktiv) return;
+      var tr = el('tr'); tr.appendChild(el('td', null, r.schnitt));
+      GROESSEN.forEach(function (g) {
+        var f = g / 10, txt;
+        if (g >= 15 && a10.Rostbraten > 0 && a10.Schnitzel > 0 && r.schnitt === 'Schnitzel') txt = 'mit Rost';
+        else if (g >= 15 && a10.Rostbraten > 0 && a10.Schnitzel > 0 && r.schnitt === 'Rostbraten') txt = fmt(r2((a10.Rostbraten + a10.Schnitzel) * f), 2);
+        else txt = fmt(r2(r.a10 * f), 2);
+        tr.appendChild(el('td', null, txt));
+      });
+      tb.appendChild(tr);
+    });
+    if (tb.children.length === 1) { var er = el('tr'); var c = el('td', null, 'Noch keine Mengen eingetragen.'); c.colSpan = 7; er.appendChild(c); tb.appendChild(er); }
+  }
+  $('flaOk').onclick = function () {
+    flAnVals.v.forEach(function (v) {
+      var s = fst(), alt = flMengeVon(s, v.schnitt), g = flNum(v.gesamt), a = Math.max(0, Math.min(100, flNum(v.anrech)));
+      if (!alt && !(g > 0)) return; if (alt && alt.gesamt === g && alt.anrech === a) return;
+      queue.push({ type: 'fmenge', eintrag: { charge: flSel, schnitt: v.schnitt, gesamt: g, anrech: a } });
+    });
+    wr(LS.queue, queue); renderAll(); setStatus(); sync(); showMsg('flaMsg', '✓ Gespeichert.', true);
+  };
+
+  /* --- Eigenbedarf --- */
+  var flEiVals = null;
+  function renderFleigen() {
+    if ($('v-fleigen').hidden) return;
+    var s = fst(); $('fleTitle').textContent = 'Eigenbedarf · ' + flLabel();
+    if (!flEiVals || flEiVals.charge !== flSel) {
+      var box = $('fleListe'); box.textContent = '';
+      flEiVals = { charge: flSel, v: [] };
+      flArts(s, 'Eigen').forEach(function (art) {
+        var e = null; s.eigen.forEach(function (x) { if (x.charge === flSel && x.art === art) e = x; });
+        var pe = flPriceAt(s, art, 'Eigen', today());
+        var v = { art: art, menge: e ? String(e.menge).replace('.', ',') : '', preis: e ? e.preis : (pe ? pe.preis : 0), vorhanden: !!e }; flEiVals.v.push(v);
+        var row = el('div', 'inl'); row.style.marginTop = '8px'; var lab = el('div'); lab.style.cssText = 'flex:1;min-width:120px;align-self:center';
+        lab.appendChild(el('b', null, art)); lab.appendChild(el('div', 's', fmt(v.preis, 2) + ' € pro kg'));
+        var a = el('input'); a.type = 'text'; a.setAttribute('inputmode', 'decimal'); a.placeholder = 'kg'; a.value = v.menge; a.autocomplete = 'off'; a.style.maxWidth = '110px'; a.oninput = function () { v.menge = a.value; flEiSum(); };
+        row.appendChild(lab); row.appendChild(a); box.appendChild(row);
+      });
+    }
+    flEiSum();
+  }
+  function flEiSum() { var t = 0, kg = 0; flEiVals.v.forEach(function (v) { var m = flNum(v.menge); kg += m; t += m * v.preis; }); $('fleSum').textContent = 'Eigenbedarf: ' + fmt(r2(kg), 2) + ' kg · Wert ' + fmt(r2(t), 2) + ' €'; }
+  $('fleOk').onclick = function () {
+    var s = fst();
+    flEiVals.v.forEach(function (v) {
+      var m = flNum(v.menge); if (!v.vorhanden && !(m > 0)) return;
+      var e = null; s.eigen.forEach(function (x) { if (x.charge === flSel && x.art === v.art) e = x; }); if (e && e.menge === m) return;
+      queue.push({ type: 'feigen', eintrag: { charge: flSel, art: v.art, menge: m, preis: v.preis } }); v.vorhanden = true;
+    });
+    wr(LS.queue, queue); renderAll(); setStatus(); sync(); showMsg('fleMsg', '✓ Gespeichert.', true);
+  };
+
+  /* --- Ausgaben --- */
+  function renderFlausg() {
+    if ($('v-flausg').hidden) return;
+    var s = fst(); $('flgTitle').textContent = 'Ausgaben · ' + flLabel();
+    var pb = $('flgChips'); pb.textContent = '';
+    ['Metzger', 'Wurstfleisch', 'Kühlanhänger', 'Trinkgeld'].forEach(function (n) { chip(pb, n, nm($('flgBez').value) === nm(n), function () { $('flgBez').value = n; renderFlausg(); }); });
+    var l = s.ausg.filter(function (a) { return a.charge === flSel; }), t = 0; l.forEach(function (a) { t += a.betrag; });
+    $('flgSum').textContent = l.length ? 'Ausgaben gesamt: ' + fmt(r2(t), 2) + ' €' : 'Noch keine Ausgaben eingetragen.';
+    var box = $('flgListe'); box.textContent = '';
+    l.forEach(function (a) {
+      var r = el('div', 'e'), d = el('div'); d.appendChild(el('b', null, a.bez)); d.appendChild(el('div', 's', fmt(a.betrag, 2) + ' €')); r.appendChild(d);
+      r.appendChild(btns([['✎ Ändern', function () { flAEdit = a.id; $('flgBez').value = a.bez; $('flgBetrag').value = String(a.betrag).replace('.', ','); window.scrollTo(0, 0); renderFlausg(); }],
+        ['✕ Entfernen', function () { askRemove('Ausgabe entfernen?', function (g) { brQ({ type: 'fausgweg', id: a.id, grund: g }); }); }, 'warn']]));
+      box.appendChild(r);
+    });
+  }
+  $('flgBez').oninput = function () { renderFlausg(); };
+  $('flgOk').onclick = function () {
+    var bez = $('flgBez').value.trim(), b = $('flgBetrag').value.trim();
+    if (!bez) { showMsg('flgMsg', 'Bitte eine Bezeichnung wählen oder eintippen.', false); return; }
+    if (!b || flNum(b) < 0) { showMsg('flgMsg', 'Bitte einen Betrag eintragen.', false); return; }
+    brQ({ type: 'fausg', eintrag: { id: flAEdit || uid(), charge: flSel, bez: bez, betrag: flNum(b) } });
+    flAEdit = null; $('flgBez').value = ''; $('flgBetrag').value = ''; showMsg('flgMsg', '✓ Gespeichert.', true); renderFlausg();
+  };
+
+  /* --- Gewinn --- */
+  function renderFlgew() {
+    if ($('v-flgew').hidden) return;
+    var s = fst(); $('fgeTitle').textContent = 'Gewinn · ' + flLabel();
+    var bl = s.best.filter(function (b) { return b.charge === flSel && b.best; });
+    var ein = 0, bez = 0, art = {}, offenN = 0, nichtZ = 0;
+    bl.forEach(function (b) {
+      var t = bsum(b); ein += t; if (b.bezahlt !== 'offen') bez += t;
+      if (b.pos.length) { if (!b.geliefert) nichtZ++; else if (b.bezahlt === 'offen') offenN++; }
+      b.pos.forEach(function (p) { var k = p.art + '|' + p.einh; art[k] = art[k] || { art: p.art, einh: p.einh, menge: 0, betrag: 0 }; art[k].menge += p.menge; art[k].betrag += p.menge * p.preis; });
+    });
+    var eig = 0; s.eigen.forEach(function (e) { if (e.charge === flSel) eig += e.menge * e.preis; });
+    var aus = 0; s.ausg.forEach(function (a) { if (a.charge === flSel) aus += a.betrag; });
+    ein = r2(ein); eig = r2(eig); aus = r2(aus);
+    var fertig = bl.length > 0 && !offenN && !nichtZ && bl.every(function (b) { return b.pos.length; });
+    $('fgeStatus').textContent = !bl.length ? 'Noch keine bestätigten Bestellungen.' : fertig ? '✓ Alles zugestellt und bezahlt. Die Berechnung ist endgültig.' : 'Vorläufig: ' + (nichtZ ? nichtZ + ' noch nicht zugestellt' : '') + (nichtZ && offenN ? ', ' : '') + (offenN ? offenN + ' noch nicht bezahlt' : '') + (bl.some(function (b) { return !b.pos.length; }) ? ' (einzelne Bestellungen ohne Menge)' : '') + '.';
+    var box = $('fgeBox'); box.textContent = '';
+    function zeile(l, v, fett) { var r = el('div', 'e'); var a = el('div', null, l); var b = el('div', 'rt'); b.appendChild(el('b', null, v)); if (fett) { a.style.fontWeight = '700'; } r.appendChild(a); r.appendChild(b); box.appendChild(r); }
+    var c1 = el('div', 'card'); c1.appendChild(el('h3', null, 'Einnahmen')); box.appendChild(c1);
+    box.textContent = ''; box.appendChild(c1);
+    Object.keys(art).sort().forEach(function (k) { var a = art[k], r = el('div', 'e'); r.appendChild(el('div', null, a.art + ' · ' + fmt(a.menge, a.menge % 1 ? 1 : 0) + ' ' + a.einh)); var b = el('div', 'rt'); b.appendChild(el('b', null, fmt(r2(a.betrag), 2) + ' €')); r.appendChild(b); c1.appendChild(r); });
+    var summe = el('div', 'card');
+    function z2(parent, l, v, fett) { var r = el('div', 'e'); var a = el('div', null, l); if (fett) a.style.fontWeight = '700'; var b = el('div', 'rt'); var bb = el('b', null, v); b.appendChild(bb); r.appendChild(a); r.appendChild(b); parent.appendChild(r); }
+    z2(summe, 'Einnahmen', fmt(ein, 2) + ' €'); z2(summe, 'davon bezahlt', fmt(r2(bez), 2) + ' €'); z2(summe, 'Eigenbedarf (Wert)', fmt(eig, 2) + ' €'); z2(summe, 'Ausgaben', fmt(aus, 2) + ' €');
+    z2(summe, 'Gewinn', fmt(r2(ein - aus), 2) + ' €', true); z2(summe, 'Gewinn mit Eigen', fmt(r2(ein + eig - aus), 2) + ' €', true);
+    box.appendChild(summe);
+  }
+  var FLB = { flB1: 'flanteil', flB2: 'flbest', flB3: 'flausg', flB4: 'fleigen', flB5: 'flopen', flB6: 'flkund', flB7: 'flpreis', flB8: 'flgew' };
+  Object.keys(FLB).forEach(function (id) { $(id).onclick = function () { if (id === 'flB6') flKEdit = null; if (id === 'flB1') flAnVals = null; if (id === 'flB4') flEiVals = null; go(FLB[id]); }; });
 
   /* ============ Hauptmenü: Reihenfolge und Ausblenden ============ */
   var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur']];
