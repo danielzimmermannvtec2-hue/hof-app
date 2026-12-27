@@ -205,19 +205,19 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- FLEISCH / WÜRSTE -->
 <section id="v-fleisch" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Fleisch / Würste</h2><button class="back" id="reloadFl" aria-label="Aktualisieren">↻</button></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Fleisch / Würste</h2><button class="back" data-ms="fleisch" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="reloadFl" aria-label="Aktualisieren">↻</button></div>
   <div class="chips" id="flChips" style="margin-bottom:12px"></div>
   <p class="hint hb" id="flLeer">Lege oben mit „＋ Neue Charge“ die erste Charge an.</p>
   <div class="grid" style="margin-top:0" id="flGrid">
-    <button class="big" id="flB1"><span class="ic">🧮</span>Berechnung Anteil<small>wer bekommt wie viel</small></button>
-    <button class="big" id="flB2"><span class="ic">📋</span>Bestellliste<small>wer hat bestellt</small></button>
-    <button class="big" id="flB3"><span class="ic">🧾</span>Ausgaben<small>was hat es gekostet</small></button>
-    <button class="big" id="flB4"><span class="ic">🏠</span>Eigenbedarf<small>für den Hof</small></button>
-    <button class="big" id="flB5"><span class="ic">📮</span>Offene Rechnung<small>wer hat noch offen</small><span class="bdg" id="bdFlOffen" hidden></span></button>
-    <button class="big" id="flB6"><span class="ic">👥</span>Kunden<small>Stamm von A bis Z</small></button>
-    <button class="big" id="flB7"><span class="ic">🏷️</span>Preise<small>mit Gültig-ab-Datum</small></button>
-    <button class="big" id="flB9"><span class="ic">🧀</span>Zusatzprodukte<small>Bergkäse, Nudeln … mit Preis</small></button>
-    <button class="big" id="flB8"><span class="ic">💶</span>Gewinn<small>Einnahmen, Ausgaben, Eigen</small></button>
+    <button class="big wide" data-mk="flB1" id="flB1"><span class="ic">🧮</span><span>Berechnung Anteil<br><small>wer bekommt wie viel</small></span></button>
+    <button class="big wide" data-mk="flB2" id="flB2"><span class="ic">📋</span><span>Bestellliste<br><small>wer hat bestellt</small></span></button>
+    <button class="big wide" data-mk="flB3" id="flB3"><span class="ic">🧾</span><span>Ausgaben<br><small>was hat es gekostet</small></span></button>
+    <button class="big wide" data-mk="flB4" id="flB4"><span class="ic">🏠</span><span>Eigenbedarf<br><small>für den Hof</small></span></button>
+    <button class="big wide" data-mk="flB5" id="flB5"><span class="ic">📮</span><span>Offene Rechnung<br><small>wer hat noch offen</small></span><span class="bdg" id="bdFlOffen" hidden></span></button>
+    <button class="big wide" data-mk="flB6" id="flB6"><span class="ic">👥</span><span>Kunden<br><small>Stamm von A bis Z</small></span></button>
+    <button class="big wide" data-mk="flB7" id="flB7"><span class="ic">🏷️</span><span>Preise<br><small>mit Gültig-ab-Datum</small></span></button>
+    <button class="big wide" data-mk="flB9" id="flB9"><span class="ic">🧀</span><span>Zusatzprodukte<br><small>Bergkäse, Nudeln … mit Preis</small></span></button>
+    <button class="big wide" data-mk="flB8" id="flB8"><span class="ic">💶</span><span>Gewinn<br><small>Einnahmen, Ausgaben, Eigen</small></span></button>
   </div>
   <button class="ghost" id="flFinish" hidden style="width:100%;margin-top:12px">✔ Charge abschließen (Sicherung, dann löschen)</button>
   <button class="ghost warn" id="flRemove" hidden style="width:100%;margin-top:12px">✕ Diese Charge entfernen</button>
@@ -366,23 +366,31 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- EINNAHMEN: Untermenü -->
 <section id="v-einn" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Einnahmen</h2></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Einnahmen</h2><button class="back" data-ms="einn" aria-label="Menü ordnen" title="Menü ordnen">☰</button></div>
   <div class="grid" style="margin-top:0">
-    <button class="big" data-go="lohn"><span class="ic">🚜</span>Lohnarbeit<small>erfassen</small></button>
-    <button class="big" data-go="liste"><span class="ic">📋</span>Lohnarbeit Einträge<small id="hListe">offen</small></button>
-    <button class="big" data-go="aform:verk"><span class="ic">🏷️</span>Verkauf<small>erfassen</small></button>
-    <button class="big" data-go="vliste"><span class="ic">📋</span>Verkauf Einträge<small id="hVListe">offen</small></button>
+    <div class="gruppe" data-mk="lohn">
+      <button class="big wide light" data-go="lohn"><span class="ic">🚜</span><span>Lohnarbeit erfassen<br><small>neuer Eintrag</small></span></button>
+      <button class="big wide light" data-go="liste"><span class="ic">📋</span><span>Lohnarbeit Übersicht<br><small id="hListe">offen</small></span></button>
+    </div>
+    <div class="gruppe" data-mk="verk">
+      <button class="big wide light" data-go="aform:verk"><span class="ic">🏷️</span><span>Verkauf erfassen<br><small>neuer Eintrag</small></span></button>
+      <button class="big wide light" data-go="vliste"><span class="ic">📋</span><span>Verkauf Übersicht<br><small id="hVListe">offen</small></span></button>
+    </div>
   </div>
 </section>
 
 <!-- AUSGABEN: Untermenü -->
 <section id="v-ausg" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Ausgaben</h2></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Ausgaben</h2><button class="back" data-ms="ausg" aria-label="Menü ordnen" title="Menü ordnen">☰</button></div>
   <div class="grid" style="margin-top:0">
-    <button class="big" data-go="lform"><span class="ic">🚜</span>Lohnarbeit<small>erfassen</small></button>
-    <button class="big" data-go="laliste"><span class="ic">📋</span>Lohnarbeit Einträge<small id="hLAListe">offen</small></button>
-    <button class="big" data-go="aform:ausg"><span class="ic">🧾</span>Ausgabe<small>erfassen</small></button>
-    <button class="big" data-go="aliste"><span class="ic">📋</span>Ausgabe Einträge<small id="hAListe">offen</small></button>
+    <div class="gruppe" data-mk="lohn">
+      <button class="big wide light" data-go="lform"><span class="ic">🚜</span><span>Lohnarbeit erfassen<br><small>neuer Eintrag</small></span></button>
+      <button class="big wide light" data-go="laliste"><span class="ic">📋</span><span>Lohnarbeit Übersicht<br><small id="hLAListe">offen</small></span></button>
+    </div>
+    <div class="gruppe" data-mk="ausg">
+      <button class="big wide light" data-go="aform:ausg"><span class="ic">🧾</span><span>Ausgabe erfassen<br><small>neuer Eintrag</small></span></button>
+      <button class="big wide light" data-go="aliste"><span class="ic">📋</span><span>Ausgabe Übersicht<br><small id="hAListe">offen</small></span></button>
+    </div>
   </div>
 </section>
 
@@ -494,13 +502,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- BESTELLUNGEN: Kategorien -->
 <section id="v-best" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Bestellungen</h2><button class="back" id="bestGear" aria-label="Erinnerungs-Zeiten" title="Erinnerungs-Zeiten">⚙️</button></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Bestellungen</h2><button class="back" data-ms="best" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="bestGear" aria-label="Erinnerungs-Zeiten" title="Erinnerungs-Zeiten">⚙️</button></div>
   <div class="grid" style="margin-top:0">
-    <button class="big" data-go="bkat:Stall"><span class="ic">🐄</span>Stall<small id="hk-Stall">offen</small><span class="bdg" id="bdb-Stall" hidden></span></button>
-    <button class="big" data-go="bkat:Garage"><span class="ic">🚗</span>Garage<small id="hk-Garage">offen</small><span class="bdg" id="bdb-Garage" hidden></span></button>
-    <button class="big" data-go="bkat:Maschinen"><span class="ic">🚜</span>Maschinen<small id="hk-Maschinen">offen</small><span class="bdg" id="bdb-Maschinen" hidden></span></button>
-    <button class="big" data-go="bkat:Haushalt"><span class="ic">🏠</span>Haushalt<small id="hk-Haushalt">offen</small><span class="bdg" id="bdb-Haushalt" hidden></span></button>
-    <button class="big" data-go="bkat:Sonstiges"><span class="ic">📦</span>Sonstiges<small id="hk-Sonstiges">offen</small><span class="bdg" id="bdb-Sonstiges" hidden></span></button>
+    <button class="big wide" data-mk="Stall" data-go="bkat:Stall"><span class="ic">🐄</span><span>Stall<br><small id="hk-Stall">offen</small></span><span class="bdg" id="bdb-Stall" hidden></span></button>
+    <button class="big wide" data-mk="Garage" data-go="bkat:Garage"><span class="ic">🚗</span><span>Garage<br><small id="hk-Garage">offen</small></span><span class="bdg" id="bdb-Garage" hidden></span></button>
+    <button class="big wide" data-mk="Maschinen" data-go="bkat:Maschinen"><span class="ic">🚜</span><span>Maschinen<br><small id="hk-Maschinen">offen</small></span><span class="bdg" id="bdb-Maschinen" hidden></span></button>
+    <button class="big wide" data-mk="Haushalt" data-go="bkat:Haushalt"><span class="ic">🏠</span><span>Haushalt<br><small id="hk-Haushalt">offen</small></span><span class="bdg" id="bdb-Haushalt" hidden></span></button>
+    <button class="big wide" data-mk="Sonstiges" data-go="bkat:Sonstiges"><span class="ic">📦</span><span>Sonstiges<br><small id="hk-Sonstiges">offen</small></span><span class="bdg" id="bdb-Sonstiges" hidden></span></button>
   </div>
   <div class="card" style="margin-top:14px"><h3>Alle offenen Bestellungen teilen</h3>
     <div class="inl" style="margin-top:0"><button class="ghost" id="oAllPdf" style="flex:1;padding:14px">📄 Als PDF teilen</button></div>
@@ -581,14 +589,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- ALPE: Untermenü -->
 <section id="v-alpe" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Alpe</h2><button class="back" id="reloadAl" aria-label="Aktualisieren">↻</button></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Alpe</h2><button class="back" data-ms="alpe" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="reloadAl" aria-label="Aktualisieren">↻</button></div>
   <div class="chips" id="ajc0" style="margin-bottom:12px"></div>
   <div class="grid" style="margin-top:0">
-    <button class="big" data-go="abezug"><span class="ic">📦</span>Bezug von der Alpe<small id="hAbezug">kg erfassen</small></button>
-    <button class="big" data-go="averk"><span class="ic">🧀</span>Verkauf<small id="hAverk">wer hat was gekauft</small></button>
-    <button class="big" data-go="akost"><span class="ic">💶</span>Alpkosten<small id="hAkost">Alpung, Überzug …</small></button>
-    <button class="big" data-go="aoffen"><span class="ic">📮</span>Offene Rechnungen<small id="hAoffen">wer hat noch offen</small><span class="bdg" id="bdAoffen" hidden></span></button>
-    <button class="big" data-go="abil"><span class="ic">📊</span>Übersicht<small id="hAbil">Bilanz</small></button>
+    <button class="big wide" data-mk="abezug" data-go="abezug"><span class="ic">📦</span><span>Bezug von der Alpe<br><small id="hAbezug">kg erfassen</small></span></button>
+    <button class="big wide" data-mk="averk" data-go="averk"><span class="ic">🧀</span><span>Verkauf<br><small id="hAverk">wer hat was gekauft</small></span></button>
+    <button class="big wide" data-mk="akost" data-go="akost"><span class="ic">💶</span><span>Alpkosten<br><small id="hAkost">Alpung, Überzug …</small></span></button>
+    <button class="big wide" data-mk="aoffen" data-go="aoffen"><span class="ic">📮</span><span>Offene Rechnungen<br><small id="hAoffen">wer hat noch offen</small></span><span class="bdg" id="bdAoffen" hidden></span></button>
+    <button class="big wide" data-mk="abil" data-go="abil"><span class="ic">📊</span><span>Übersicht<br><small id="hAbil">Bilanz</small></span></button>
   </div>
   <div class="card" id="alNeuBox" hidden style="margin-top:12px"><h3>Neuer Alpsommer</h3>
     <input type="text" id="alNeuJahr" inputmode="numeric" maxlength="4" placeholder="Jahr, z. B. 2027" autocomplete="off">
@@ -692,13 +700,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- WARTUNG / REPARATUR -->
 <section id="v-wart" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Wartung / Reparatur</h2><button class="back" id="wartGear" aria-label="Erinnerungs-Zeiten" title="Erinnerungs-Zeiten">⚙️</button></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Wartung / Reparatur</h2><button class="back" data-ms="wart" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="wartGear" aria-label="Erinnerungs-Zeiten" title="Erinnerungs-Zeiten">⚙️</button></div>
   <div class="grid" style="margin-top:0">
-    <button class="big" data-go="wber:Stall"><span class="ic">🐄</span>Stall<small id="wk-Stall">–</small><span class="bdg" id="bdw-Stall" hidden></span></button>
-    <button class="big" data-go="wber:Garage"><span class="ic">🚗</span>Garage<small id="wk-Garage">–</small><span class="bdg" id="bdw-Garage" hidden></span></button>
-    <button class="big" data-go="wber:Maschinen"><span class="ic">🚜</span>Maschinen<small id="wk-Maschinen">–</small><span class="bdg" id="bdw-Maschinen" hidden></span></button>
-    <button class="big" data-go="wber:Haushalt"><span class="ic">🏠</span>Haushalt<small id="wk-Haushalt">–</small><span class="bdg" id="bdw-Haushalt" hidden></span></button>
-    <button class="big" data-go="wber:Sonstiges"><span class="ic">📦</span>Sonstiges<small id="wk-Sonstiges">–</small><span class="bdg" id="bdw-Sonstiges" hidden></span></button>
+    <button class="big wide" data-mk="Stall" data-go="wber:Stall"><span class="ic">🐄</span><span>Stall<br><small id="wk-Stall">–</small></span><span class="bdg" id="bdw-Stall" hidden></span></button>
+    <button class="big wide" data-mk="Garage" data-go="wber:Garage"><span class="ic">🚗</span><span>Garage<br><small id="wk-Garage">–</small></span><span class="bdg" id="bdw-Garage" hidden></span></button>
+    <button class="big wide" data-mk="Maschinen" data-go="wber:Maschinen"><span class="ic">🚜</span><span>Maschinen<br><small id="wk-Maschinen">–</small></span><span class="bdg" id="bdw-Maschinen" hidden></span></button>
+    <button class="big wide" data-mk="Haushalt" data-go="wber:Haushalt"><span class="ic">🏠</span><span>Haushalt<br><small id="wk-Haushalt">–</small></span><span class="bdg" id="bdw-Haushalt" hidden></span></button>
+    <button class="big wide" data-mk="Sonstiges" data-go="wber:Sonstiges"><span class="ic">📦</span><span>Sonstiges<br><small id="wk-Sonstiges">–</small></span><span class="bdg" id="bdw-Sonstiges" hidden></span></button>
   </div>
   <div class="card" style="margin-top:14px"><h3>Übersicht teilen (alle Bereiche)</h3>
     <div class="inl" style="margin-top:0"><button class="ghost" id="wAllPdf" style="flex:1;padding:12px">📄 Als PDF teilen</button></div>
@@ -4181,22 +4189,34 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   /* ============ Hauptmenü: Reihenfolge und Ausblenden ============ */
   var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur']];
   var MENU_BR = [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']];
+  var KAT5 = [['Stall', 'Stall'], ['Garage', 'Garage'], ['Maschinen', 'Maschinen'], ['Haushalt', 'Haushalt'], ['Sonstiges', 'Sonstiges']];
+  var SC = {
+    home: { ls: LS.menu, items: MENU, grid: '#v-home .grid', view: 'home' },
+    brunst: { ls: LS.menubr, items: MENU_BR, grid: '#v-brunst .grid', view: 'brunst' },
+    best: { ls: 'hof.menu.best', items: KAT5, grid: '#v-best .grid', view: 'best' },
+    wart: { ls: 'hof.menu.wart', items: KAT5, grid: '#v-wart .grid', view: 'wart' },
+    alpe: { ls: 'hof.menu.alpe', items: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['abil', 'Übersicht']], grid: '#v-alpe .grid', view: 'alpe' },
+    einn: { ls: 'hof.menu.einn', items: [['lohn', 'Lohnarbeit (erfassen und Übersicht)'], ['verk', 'Verkauf (erfassen und Übersicht)']], grid: '#v-einn .grid', view: 'einn' },
+    fleisch: { ls: 'hof.menu.fleisch', items: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']], grid: '#flGrid', view: 'fleisch' },
+    ausg: { ls: 'hof.menu.ausg', items: [['lohn', 'Lohnarbeit (erfassen und Übersicht)'], ['ausg', 'Ausgabe (erfassen und Übersicht)']], grid: '#v-ausg .grid', view: 'ausg' }
+  };
   var menuScope = 'home';
-  function menuDef() { return menuScope === 'brunst' ? { ls: LS.menubr, items: MENU_BR } : { ls: LS.menu, items: MENU }; }
+  function menuDef() { return SC[menuScope]; }
   function menuEl(k, scope) {
     if (scope === 'brunst') return document.querySelector('#v-brunst .grid > [data-go="' + k + '"], #v-brunst .grid > [data-brev="' + k + '"]');
-    return k === 'gruppe' ? document.querySelector('#v-home .gruppe') : document.querySelector('#v-home .grid > [data-go="' + k + '"]');
+    if (scope === 'home') return k === 'gruppe' ? document.querySelector('#v-home .gruppe') : document.querySelector('#v-home .grid > [data-go="' + k + '"]');
+    return document.querySelector(SC[scope].grid + ' > [data-mk="' + k + '"]');
   }
   function menuCfg(scope) {
-    var d = scope === 'brunst' ? { ls: LS.menubr, items: MENU_BR } : { ls: LS.menu, items: MENU };
+    var d = SC[scope];
     var m = rd(d.ls, {}), keys = d.items.map(function (x) { return x[0]; });
     var order = (Array.isArray(m.order) ? m.order : []).filter(function (k) { return keys.indexOf(k) >= 0; });
     keys.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
     return { order: order, hide: (Array.isArray(m.hide) ? m.hide : []).filter(function (k) { return keys.indexOf(k) >= 0; }) };
   }
   function menuApply() {
-    ['home', 'brunst'].forEach(function (scope) {
-      var m = menuCfg(scope), grid = document.querySelector(scope === 'brunst' ? '#v-brunst .grid' : '#v-home .grid');
+    Object.keys(SC).forEach(function (scope) {
+      var m = menuCfg(scope), grid = document.querySelector(SC[scope].grid);
       m.order.forEach(function (k) { var e = menuEl(k, scope); if (!e) return; grid.appendChild(e); e.style.display = m.hide.indexOf(k) >= 0 ? 'none' : ''; });
     });
   }
@@ -4216,7 +4236,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   $('menuOrdnen').onclick = function () { menuScope = 'home'; go('menu'); };
   $('brMenu').onclick = function () { menuScope = 'brunst'; go('menu'); };
-  $('menuBack').onclick = function () { go(menuScope === 'brunst' ? 'brunst' : 'home'); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ms]'), function (b) { b.onclick = function () { menuScope = b.getAttribute('data-ms'); go('menu'); }; });
+  $('menuBack').onclick = function () { go(SC[menuScope].view); };
   $('menuReset').onclick = function () { menuSave({ order: menuDef().items.map(function (x) { return x[0]; }), hide: [] }); };
   function renderAll() { erTexte();  if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderBrunst(); renderFleisch(); menuRender(); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
