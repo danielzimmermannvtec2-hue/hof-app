@@ -339,7 +339,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flgTitle">Ausgaben</h2></div>
   <div class="card"><h3>Ausgabe erfassen</h3>
     <div class="chips" id="flgChips"></div>
-    <label for="flgBez" style="margin-top:8px">Bezeichnung</label><input type="text" id="flgBez" maxlength="80" autocomplete="off">
+    <div class="inl" id="flgNeuBox" hidden><input type="text" id="flgNeuName" placeholder="Neue Ausgabe, z. B. Verpackung" maxlength="80" autocomplete="off"><button class="ghost" id="flgNeuOk">OK</button><button class="ghost" id="flgNeuCancel" hidden>✕</button></div>
+    <button class="ghost warn" id="flgNeuWeg" hidden style="width:100%;margin-top:8px">✕ Diese Ausgabe aus der Auswahl entfernen</button>
+    <p class="hint dbl">Zum Umbenennen oder Entfernen doppelt antippen.</p>
     <label for="flgBetrag" style="margin-top:8px">Betrag in €</label><input type="text" id="flgBetrag" inputmode="decimal" autocomplete="off">
     <button class="ghost" id="flgOk" style="width:100%;margin-top:10px">Speichern</button><p class="msg" id="flgMsg" role="status"></p></div>
   <p class="hint hb" id="flgSum" style="font-weight:700"></p>
@@ -816,7 +818,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { menubr: 'hof.menubr', cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 34;
+  var MIN_VERSION = 36;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -841,7 +843,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   ['maschinen', 'fmaschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen', 'wartarten', 'chargen'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; })
   if (!cache.brunst || typeof cache.brunst !== 'object') cache.brunst = { kuehe: [], ereignisse: [], aufgaben: [] };
   ['kuehe', 'ereignisse', 'aufgaben'].forEach(function (k) { if (!Array.isArray(cache.brunst[k])) cache.brunst[k] = []; });
-  if (!cache.fleisch || typeof cache.fleisch !== 'object') cache.fleisch = { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [], angebot: [] };
+  if (!cache.fleisch || typeof cache.fleisch !== 'object') cache.fleisch = { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [], angebot: [], ausgarten: null };
   ['kunden', 'preise', 'best', 'mengen', 'eigen', 'ausg', 'angebot'].forEach(function (k) { if (!Array.isArray(cache.fleisch[k])) cache.fleisch[k] = []; });;
   if (!cache.alpe || typeof cache.alpe !== 'object') cache.alpe = { bezug: [], verkauf: [], kosten: [], preise: { std: { bu: 13, sk: 12.5, bk: 14 } } };
   cache.artikel = cache.artikel.map(function (x) { return typeof x === 'string' ? { name: x, kat: 'Sonstiges' } : x; });
@@ -1036,7 +1038,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   /* ---------- Verbindung ---------- */
   function post(body) {
     var ctl = new AbortController();
-    var t = setTimeout(function () { ctl.abort(); }, 25000);
+    var t = setTimeout(function () { ctl.abort(); }, 90000);
     body.code = getCode();
     return fetch(cfg.url, { method: 'POST', body: JSON.stringify(body), signal: ctl.signal })
       .then(function (r) { clearTimeout(t); return r.json(); })
@@ -1106,6 +1108,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'fangebotweg': return { action: 'fangebotweg', id: q.id, grund: q.grund || '' };
       case 'fausg': return { action: 'fausg', eintrag: q.eintrag };
       case 'fausgweg': return { action: 'fausgweg', id: q.id, grund: q.grund || '' };
+      case 'fausgart': return { action: 'fausgart', name: q.name };
+      case 'fausgartaendern': return { action: 'fausgartaendern', alt: q.alt, name: q.name };
+      case 'fausgartweg': return { action: 'fausgartweg', name: q.name, grund: q.grund || '' };
       case 'charge': return { action: 'charge', eintrag: q.eintrag };
       case 'chargeabschluss': return { action: 'chargeabschluss', id: q.id };
       case 'chargeweg': return { action: 'chargeweg', id: q.id, grund: q.grund || '' };
@@ -1175,7 +1180,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         };
         applyPending(); wr(LS.cache, cache); lastErr = rej;
       })
-      .catch(function (e) { lastErr = (e && e.name === 'AbortError') ? 'Keine Verbindung' : (e && e.message === 'Failed to fetch') ? 'Keine Verbindung' : ((e && e.message) || 'Fehler'); })
+      .catch(function (e) { lastErr = (e && e.name === 'AbortError') ? 'Das Google-Skript antwortet zu langsam' : (e && e.message === 'Failed to fetch') ? 'Keine Verbindung' : ((e && e.message) || 'Fehler'); })
       .then(function () {
         syncing = false; setStatus(); renderAll();
         if (!lastErr && queue.length) sync();
@@ -3500,6 +3505,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var s = JSON.parse(JSON.stringify(cache.fleisch));
     s.preise.forEach(function (p) { if (!p.ab) p.ab = (p.jahr || new Date().getFullYear()) + '-01-01'; });
     s.kunden.forEach(kNorm); if (!Array.isArray(s.angebot)) s.angebot = [];
+    s.ausgarten = Array.isArray(s.ausgarten) ? s.ausgarten.slice() : ['Metzger', 'Wurstfleisch', 'Kühlanhänger', 'Trinkgeld'];
     queue.forEach(function (q) {
       if (q.type === 'fkunde') {
         var k = flFindName(s.kunden, q.eintrag.name);
@@ -3537,6 +3543,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         s.angebot = s.angebot.filter(function (x) { return x.id !== q.id; });
       } else if (q.type === 'fausgweg') {
         s.ausg = s.ausg.filter(function (x) { return x.id !== q.id; });
+      } else if (q.type === 'fausgart') {
+        if (!s.ausgarten.some(function (x) { return nm(x) === nm(q.name); })) s.ausgarten.push(q.name);
+      } else if (q.type === 'fausgartaendern') {
+        s.ausgarten = s.ausgarten.map(function (x) { return nm(x) === nm(q.alt) ? q.name : x; });
+        s.ausg.forEach(function (x) { if (nm(x.bez) === nm(q.alt)) x.bez = q.name; });
+      } else if (q.type === 'fausgartweg') {
+        s.ausgarten = s.ausgarten.filter(function (x) { return nm(x) !== nm(q.name); });
       }
     });
     s.kunden.sort(function (a, b) { return a.abc < b.abc ? -1 : a.abc > b.abc ? 1 : nm(a.name) < nm(b.name) ? -1 : nm(a.name) > nm(b.name) ? 1 : 0; });
@@ -4132,28 +4145,54 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   };
 
   /* --- Ausgaben --- */
+  var flgSel = '', flgEdit = null;
+  function flgClose() { flgEdit = null; $('flgNeuBox').hidden = true; $('flgNeuName').value = ''; $('flgNeuOk').textContent = 'OK'; $('flgNeuCancel').hidden = true; $('flgNeuWeg').hidden = true; }
+  function flgOpen(name) {
+    flgEdit = name; $('flgNeuBox').hidden = false; $('flgNeuName').value = name; $('flgNeuOk').textContent = 'Speichern'; $('flgNeuCancel').hidden = false; $('flgNeuWeg').hidden = false; $('flgNeuName').focus();
+  }
   function renderFlausg() {
     if ($('v-flausg').hidden) return;
     var s = fst(); $('flgTitle').textContent = 'Ausgaben · ' + flLabel();
     var pb = $('flgChips'); pb.textContent = '';
-    ['Metzger', 'Wurstfleisch', 'Kühlanhänger', 'Trinkgeld'].forEach(function (n) { chip(pb, n, nm($('flgBez').value) === nm(n), function () { $('flgBez').value = n; renderFlausg(); }); });
+    sortDe(s.ausgarten.slice()).forEach(function (n) { chip(pb, n, nm(flgSel) === nm(n), function () { flgSel = n; renderFlausg(); }, null, function () { flgOpen(n); }); });
+    chip(pb, '＋ Neue Ausgabe erfassen', false, function () { flgClose(); $('flgNeuBox').hidden = false; $('flgNeuName').focus(); });
     var l = s.ausg.filter(function (a) { return a.charge === flSel; }), t = 0; l.forEach(function (a) { t += a.betrag; });
     $('flgSum').textContent = l.length ? 'Ausgaben gesamt: ' + fmt(r2(t), 2) + ' €' : 'Noch keine Ausgaben eingetragen.';
     var box = $('flgListe'); box.textContent = '';
     l.forEach(function (a) {
       var r = el('div', 'e'), d = el('div'); d.appendChild(el('b', null, a.bez)); d.appendChild(el('div', 's', fmt(a.betrag, 2) + ' €')); r.appendChild(d);
-      r.appendChild(btns([['✎ Ändern', function () { flAEdit = a.id; $('flgBez').value = a.bez; $('flgBetrag').value = String(a.betrag).replace('.', ','); window.scrollTo(0, 0); renderFlausg(); }],
+      r.appendChild(btns([['✎ Ändern', function () { flAEdit = a.id; flgSel = a.bez; $('flgBetrag').value = String(a.betrag).replace('.', ','); window.scrollTo(0, 0); renderFlausg(); }],
         ['✕ Entfernen', function () { askRemove('Ausgabe entfernen?', function (g) { brQ({ type: 'fausgweg', id: a.id, grund: g }); }); }, 'warn']]));
       box.appendChild(r);
     });
   }
-  $('flgBez').oninput = function () { renderFlausg(); };
+  $('flgNeuCancel').onclick = function () { flgClose(); $('flgMsg').textContent = ''; };
+  $('flgNeuOk').onclick = function () {
+    var v = $('flgNeuName').value.trim(); if (!v) return;
+    var list = fst().ausgarten;
+    if (flgEdit) {
+      var alt = flgEdit;
+      if (list.some(function (x) { return nm(x) !== nm(alt) && nm(x) === nm(v); })) { showMsg('flgMsg', 'Den Namen „' + v + '“ gibt es schon. Es wird nichts zusammengeführt.', false); return; }
+      if (v !== alt && !brQ({ type: 'fausgartaendern', alt: alt, name: v })) { showMsg('flgMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
+      if (nm(flgSel) === nm(alt)) flgSel = v;
+      flgClose(); $('flgMsg').textContent = ''; renderFlausg(); return;
+    }
+    if (list.some(function (x) { return nm(x) === nm(v); })) { showMsg('flgMsg', 'Den Namen „' + v + '“ gibt es schon. Es wird nichts zusammengeführt.', false); return; }
+    if (!brQ({ type: 'fausgart', name: v })) { showMsg('flgMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
+    flgSel = v; flgClose(); $('flgMsg').textContent = ''; renderFlausg();
+  };
+  $('flgNeuWeg').onclick = function () {
+    var n = flgEdit; if (!n) return;
+    askRemove('„' + n + '“ aus der Auswahl entfernen?', function (g) {
+      brQ({ type: 'fausgartweg', name: n, grund: g }); if (nm(flgSel) === nm(n)) flgSel = ''; flgClose(); renderFlausg();
+    }, ['Bereits erfasste Ausgaben mit diesem Namen bleiben erhalten. Nur der Auswahl-Button verschwindet.']);
+  };
   $('flgOk').onclick = function () {
-    var bez = $('flgBez').value.trim(), b = $('flgBetrag').value.trim();
-    if (!bez) { showMsg('flgMsg', 'Bitte eine Bezeichnung wählen oder eintippen.', false); return; }
+    var bez = flgSel, b = $('flgBetrag').value.trim();
+    if (!bez) { showMsg('flgMsg', 'Bitte eine Ausgabe wählen oder mit „＋ Neue Ausgabe erfassen“ anlegen.', false); return; }
     if (!b || flNum(b) < 0) { showMsg('flgMsg', 'Bitte einen Betrag eintragen.', false); return; }
     brQ({ type: 'fausg', eintrag: { id: flAEdit || uid(), charge: flSel, bez: bez, betrag: flNum(b) } });
-    flAEdit = null; $('flgBez').value = ''; $('flgBetrag').value = ''; showMsg('flgMsg', '✓ Gespeichert.', true); renderFlausg();
+    flAEdit = null; flgSel = ''; $('flgBetrag').value = ''; showMsg('flgMsg', '✓ Gespeichert.', true); renderFlausg();
   };
 
   /* --- Gewinn --- */
@@ -4184,7 +4223,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     box.appendChild(summe);
   }
   var FLB = { flB1: 'flanteil', flB2: 'flbest', flB3: 'flausg', flB4: 'fleigen', flB5: 'flopen', flB6: 'flkund', flB7: 'flpreis', flB8: 'flgew', flB9: 'flangebot' };
-  Object.keys(FLB).forEach(function (id) { $(id).onclick = function () { if (id === 'flB6') flKEdit = null; if (id === 'flB9') { flAgEdit = null; flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; } if (id === 'flB2') flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; if (id === 'flB1') flAnVals = null; if (id === 'flB4') flEiVals = null; go(FLB[id]); }; });
+  Object.keys(FLB).forEach(function (id) { $(id).onclick = function () { if (id === 'flB3') { flgSel = ''; flAEdit = null; flgClose(); $('flgBetrag').value = ''; $('flgMsg').textContent = ''; } if (id === 'flB6') flKEdit = null; if (id === 'flB9') { flAgEdit = null; flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; } if (id === 'flB2') flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; if (id === 'flB1') flAnVals = null; if (id === 'flB4') flEiVals = null; go(FLB[id]); }; });
 
   /* ============ Hauptmenü: Reihenfolge und Ausblenden ============ */
   var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur']];
