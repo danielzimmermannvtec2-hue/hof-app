@@ -35,6 +35,7 @@ h1{margin:10px 0 6px;font-size:27px;line-height:1.15;color:var(--g1);text-shadow
 .big.wide.light{min-height:70px;background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.45);color:#12331c;text-shadow:0 0 5px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9)}
 .big.wide.light small{color:#1d3a25}
 .statusrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.statusrow .gr{margin-left:auto}
 .gear{border:0;width:38px;height:38px;border-radius:50%;background:var(--card);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .status{display:inline-block;margin:0;padding:6px 12px;border-radius:99px;background:var(--card);font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .status.ok{color:var(--g2)}.status.bad{color:var(--warn)}.status.wait{color:#8a6100}
@@ -119,7 +120,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <!-- HAUPTMENÜ -->
 <section id="v-home">
   <h1>🌾 Burahof Zimmermann</h1>
-  <div class="statusrow"><div class="status" id="status" role="status"></div><button class="gear" data-go="set" aria-label="Einstellungen" title="Einstellungen">⚙️</button></div>
+  <div class="statusrow"><div class="status" id="status" role="status"></div><button class="gear gr" data-go="set" aria-label="Einstellungen" title="Einstellungen">⚙️</button><button class="gear" id="menuOrdnen" aria-label="Menü ordnen" title="Menü ordnen">☰</button></div>
   <div class="grid">
     <button class="big wide" data-go="links"><span class="ic">🌐</span><span>Portale<br><small>Links &amp; Anmeldungen</small></span></button>
     <div class="gruppe">
@@ -133,29 +134,42 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-go="brunst"><span class="ic">🐄</span><span>Brunst<br><small id="hBrunst">Läufig, Besamung, Abkalben</small></span><span class="bdg" id="bdBrunst" hidden></span></button>
     <button class="big wide" data-go="fleisch"><span class="ic">🥩</span><span>Fleisch / Würste<br><small id="hFleisch">Chargen, Anteile, Bestellungen</small></span><span class="bdg" id="bdFleisch" hidden></span></button>
     <button class="big wide" data-go="wart"><span class="ic">🔧</span><span>Wartung / Reparatur<br><small id="hWart">Anlagen und Termine</small></span><span class="bdg" id="bdWart" hidden></span></button>
-    <button class="ghost" id="menuOrdnen" data-go="menu" style="grid-column:span 2">☰ Menü ordnen</button>
   </div>
 </section>
 
 <!-- MENÜ ORDNEN -->
 <section id="v-menu" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Menü ordnen</h2></div>
-  <p class="hint">Mit ↑ und ↓ verschiebst du ein Modul im Hauptmenü. „Ausblenden“ versteckt es, zurückholen kannst du es hier jederzeit.</p>
+  <div class="top"><button class="back" id="menuBack" aria-label="Zurück">←</button><h2>Menü ordnen</h2></div>
+  <p class="hint">Mit ↑ und ↓ verschiebst du einen Punkt im Menü. „Ausblenden“ versteckt es, zurückholen kannst du es hier jederzeit.</p>
   <div class="card" id="menuListe"></div>
   <button class="ghost" id="menuReset" style="width:100%">Standardreihenfolge wiederherstellen</button>
 </section>
 
 <!-- BRUNST -->
 <section id="v-brunst" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Brunst</h2><button class="back" id="reloadBr" aria-label="Aktualisieren">↻</button></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Brunst</h2><button class="back" id="brMenu" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="brGear" aria-label="Erinnerungs-Zeiten" title="Erinnerungs-Zeiten">⚙️</button><button class="back" id="reloadBr" aria-label="Aktualisieren">↻</button></div>
   <div class="grid" style="margin-top:0">
-    <button class="big" data-go="brerin"><span class="ic">⏰</span>Erinnerungen<small id="hBrErin">nichts offen</small><span class="bdg" id="bdBrErin" hidden></span></button>
-    <button class="big" data-brev="laeufig"><span class="ic">🔥</span>Läufig eintragen<small>Kuh war läufig</small></button>
-    <button class="big" data-brev="besamt"><span class="ic">💉</span>Besamt eintragen<small>mit Abkalbetermin</small></button>
-    <button class="big" data-brev="gekalbt"><span class="ic">🐮</span>Gekalbt eintragen<small>beendet die Erinnerungen</small></button>
-    <button class="big" data-go="bruebs"><span class="ic">📅</span>Übersicht<small id="hBrUebs">Abkalbetermine</small></button>
-    <button class="big" data-go="brkuh"><span class="ic">🏷️</span>Kühe<small id="hBrKuh">Name, Ohrmarke, Rasse</small></button>
+    <button class="big wide" data-go="brerin"><span class="ic">⏰</span><span>Erinnerungen<br><small id="hBrErin">nichts offen</small></span><span class="bdg" id="bdBrErin" hidden></span></button>
+    <button class="big wide" data-brev="laeufig"><span class="ic">🔥</span><span>Läufig eintragen<br><small>Kuh war läufig</small></span></button>
+    <button class="big wide" data-brev="besamt"><span class="ic">💉</span><span>Besamt eintragen<br><small>mit Abkalbetermin</small></span></button>
+    <button class="big wide" data-brev="gekalbt"><span class="ic">🐮</span><span>Gekalbt eintragen<br><small>beendet die Erinnerungen</small></span></button>
+    <button class="big wide" data-go="bruebs"><span class="ic">📅</span><span>Übersicht<br><small id="hBrUebs">Abkalbetermine</small></span></button>
+    <button class="big wide" data-go="brkuh"><span class="ic">🏷️</span><span>Kühe<br><small id="hBrKuh">Name, Ohrmarke, Rasse</small></span></button>
   </div>
+</section>
+<section id="v-eein" hidden>
+  <div class="top"><button class="back" id="eeinBack" aria-label="Zurück">←</button><h2 id="eeinTitle">Erinnerungs-Zeiten</h2></div>
+  <p class="hint hb" id="eeinHint"></p>
+  <div id="eeinListe"></div>
+  <div class="inl" style="margin-top:10px"><button class="ghost" id="eeinOk" style="flex:1">Speichern</button><button class="ghost" id="eeinStd">Standardwerte</button></div>
+  <p class="msg" id="eeinMsg" role="status"></p>
+</section>
+<section id="v-brein" hidden>
+  <div class="top"><button class="back" data-go="brunst" aria-label="Zurück">←</button><h2>Erinnerungs-Zeiten</h2></div>
+  <p class="hint hb">Hier legst du pro Erinnerung fest, ab wann sie täglich kommt und bis wann sie fällig ist. Angaben in Tagen vor dem Abkalbetermin. Die neuen Zeiten gelten auch für schon offene Erinnerungen.</p>
+  <div id="breinListe"></div>
+  <div class="inl" style="margin-top:10px"><button class="ghost" id="breinOk" style="flex:1">Speichern</button><button class="ghost" id="breinStd">Standardwerte</button></div>
+  <p class="msg" id="breinMsg" role="status"></p>
 </section>
 <section id="v-brev" hidden>
   <div class="top"><button class="back" data-go="brunst" aria-label="Zurück">←</button><h2 id="brevTitle">Läufig eintragen</h2></div>
@@ -480,7 +494,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- BESTELLUNGEN: Kategorien -->
 <section id="v-best" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Bestellungen</h2></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Bestellungen</h2><button class="back" id="bestGear" aria-label="Erinnerungs-Zeiten" title="Erinnerungs-Zeiten">⚙️</button></div>
   <div class="grid" style="margin-top:0">
     <button class="big" data-go="bkat:Stall"><span class="ic">🐄</span>Stall<small id="hk-Stall">offen</small><span class="bdg" id="bdb-Stall" hidden></span></button>
     <button class="big" data-go="bkat:Garage"><span class="ic">🚗</span>Garage<small id="hk-Garage">offen</small><span class="bdg" id="bdb-Garage" hidden></span></button>
@@ -510,7 +524,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   </div>
   <div class="card" id="oSelCard" hidden><h3>Ausgewählt</h3><div id="oSel"></div></div>
   <div class="card"><h3>Bestelltermin (Pflicht)</h3><input type="date" id="oTermin">
-    <p class="hint">Bis dahin soll bestellt sein. Ab 7 Tage vorher erinnert dich dein Handy jeden Tag um 7:00 Uhr (über Google Kalender), bis die Artikel als bestellt markiert sind. Das heutige Datum wird automatisch als Anlagedatum gespeichert.</p></div>
+    <p class="hint">Bis dahin soll bestellt sein. Ab <span class="erB">7</span> Tage vorher erinnert dich dein Handy jeden Tag um <span class="erU">7:00</span> Uhr (über Google Kalender), bis die Artikel als bestellt markiert sind. Das heutige Datum wird automatisch als Anlagedatum gespeichert.</p></div>
   <button class="save" id="oSave">Bestellung speichern</button>
   <p class="msg" id="oMsg" role="status"></p>
 </section>
@@ -531,7 +545,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="top"><button class="back" data-go="best" aria-label="Zurück">←</button><h2>Bestelltermin</h2></div>
   <div class="card"><h3>Für welche Bestellungen</h3><div class="chips" id="tKat"></div></div>
   <div class="card"><h3>Termin (Datum)</h3><input type="date" id="tDatum">
-    <p class="hint">Ab 7 Tage vorher erinnert dich dein Handy jeden Tag um 7:00 Uhr (über Google Kalender), bis zum Termin.</p></div>
+    <p class="hint">Ab <span class="erB">7</span> Tage vorher erinnert dich dein Handy jeden Tag um <span class="erU">7:00</span> Uhr (über Google Kalender), bis zum Termin.</p></div>
   <button class="save" id="tSave">Erinnerung anlegen</button>
   <p class="msg" id="tMsg" role="status"></p>
   <div id="tListe"></div>
@@ -539,7 +553,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- KASSE -->
 <section id="v-kasse" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Kasse</h2><button class="back" id="reloadK" aria-label="Aktualisieren">↻</button></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Kasse</h2><button class="back" id="kasseGear" aria-label="Erinnerungs-Zeiten" title="Erinnerungs-Zeiten">⚙️</button><button class="back" id="reloadK" aria-label="Aktualisieren">↻</button></div>
   <div class="card"><div class="sum"><span>Inhalt laut App</span><span id="kSaldo">0,00 €</span></div><p class="hint" id="kLast" style="margin:6px 0 0"></p></div>
   <div class="card" id="kDue" hidden style="border:2px solid var(--warn)"><h3>⏰ Kasse zählen</h3>
     <p class="hint" style="margin:0" id="kDueTxt">In diesem Quartal wurde die Kasse noch nicht gezählt.</p></div>
@@ -678,7 +692,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- WARTUNG / REPARATUR -->
 <section id="v-wart" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Wartung / Reparatur</h2></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Wartung / Reparatur</h2><button class="back" id="wartGear" aria-label="Erinnerungs-Zeiten" title="Erinnerungs-Zeiten">⚙️</button></div>
   <div class="grid" style="margin-top:0">
     <button class="big" data-go="wber:Stall"><span class="ic">🐄</span>Stall<small id="wk-Stall">–</small><span class="bdg" id="bdw-Stall" hidden></span></button>
     <button class="big" data-go="wber:Garage"><span class="ic">🚗</span>Garage<small id="wk-Garage">–</small><span class="bdg" id="bdw-Garage" hidden></span></button>
@@ -719,6 +733,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="top"><button class="back" data-go="wanl" aria-label="Zurück">←</button><h2 id="wformTitle">Wartung hinzufügen</h2></div>
   <div class="card"><h3 id="wFormTitle">Wartung anlegen</h3>
     <div class="chips" id="wTitelChips"></div>
+    <p class="hint hb">Wartungsart entfernen: Button doppelt antippen.</p>
     <div class="inl" id="wNeuBox" hidden><input type="text" id="wNeuName" placeholder="Neue Wartung, z. B. Ölwechsel" maxlength="80"><button class="ghost" id="wNeuOk">OK</button></div>
     <textarea id="wText" placeholder="Beschreibung (Details, Teile, Hinweise)" maxlength="600" rows="4" style="width:100%;margin-top:10px;padding:12px;border:2px solid #c5d3c0;border-radius:10px;font:inherit;color:var(--ink)"></textarea>
     <h3 style="margin-top:12px">Intervall</h3><div class="chips" id="wInt"></div>
@@ -791,9 +806,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <script>
 (function () {
   'use strict';
-  var LS = { cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
+  var LS = { menubr: 'hof.menubr', cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 28;
+  var MIN_VERSION = 34;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -854,9 +869,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   function delIds(art) { var o = {}; queue.forEach(function (q) { if (q.type === 'loeschen' && q.art === art) o[q.id] = 1; }); return o; }
   // Abfrage "Grund" (Pflicht, Freitext) vor jedem Entfernen
-  function askRemove(titel, cb) {
+  function askRemove(titel, cb, info) {
     var m = el('div', 'rmask'), b = el('div', 'rbox');
     b.appendChild(el('b', null, titel));
+    (info || []).forEach(function (t) { b.appendChild(el('div', 's', t)); });
     b.appendChild(el('div', 's', 'Warum wird das entfernt? (Pflichtfeld)'));
     var inp = el('input'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = 'Grund eintippen'; b.appendChild(inp);
     var msg = el('p', 'msg'); b.appendChild(msg);
@@ -1046,6 +1062,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'kasse': return { action: 'kasse', eintrag: q.eintrag };
       case 'kassezaehlung': return { action: 'kassezaehlung', eintrag: q.eintrag };
       case 'wartart': return { action: 'wartart', name: q.name, bereich: q.bereich };
+      case 'wartartweg': return { action: 'wartartweg', name: q.name, bereich: q.bereich, grund: q.grund || '' };
       case 'anlage': return { action: 'anlage', eintrag: q.eintrag };
       case 'anlageaendern': return { action: 'anlageaendern', id: q.id, name: q.name };
       case 'wartung': return { action: 'wartung', eintrag: q.eintrag };
@@ -1063,6 +1080,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'kuh': return { action: 'kuh', eintrag: q.eintrag };
       case 'kuhaendern': return { action: 'kuhaendern', eintrag: q.eintrag };
       case 'kuhweg': return { action: 'kuhweg', id: q.id, grund: q.grund || '' };
+      case 'erinneinst': return { action: 'erinneinst', werte: q.werte };
+      case 'brunsteinst': return { action: 'brunsteinst', einst: q.einst };
       case 'brunstev': return { action: 'brunstev', eintrag: q.eintrag };
       case 'brunstweg': return { action: 'brunstweg', id: q.id, grund: q.grund || '' };
       case 'brunstaufgabe': return { action: 'brunstaufgabe', id: q.id, aktion: q.aktion, datum: q.datum || '', evid: q.evid || '' };
@@ -1141,7 +1160,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     })
       .then(function (j) {
         cache = {
-          maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], fleisch: j.fleisch || { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [], angebot: [] }, kunden: j.kunden || [], arten: j.arten || [],
+          erinn: j.erinn || null, maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], fleisch: j.fleisch || { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [], angebot: [] }, kunden: j.kunden || [], arten: j.arten || [],
           lohn: (j.lohn || []).map(norm), ausgaben: (j.ausgaben || []).map(normA), verkaeufe: (j.verkaeufe || []).map(normA),
           varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [], termine: j.termine || [], anlagen: j.anlagen || [], wartungen: j.wartungen || [], kasse: j.kasse || [], zaehlungen: j.zaehlungen || [], alpe: j.alpe || cache.alpe, wartarten: j.wartarten || [],
           anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40
@@ -1165,7 +1184,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -1206,6 +1225,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (v === 'wprot') { var an3 = anlById(wa); $('wprotTitle').textContent = 'Protokoll' + (an3 ? ' · ' + an3.name : ''); }
     if (v === 'termin' && !$('tDatum').value) $('tDatum').min = today();
     if (v === 'brev') brevOpen();
+    if (v === 'brein') breinOpen();
+    if (v === 'eein') eeinOpen();
     renderAll(); window.scrollTo(0, 0);
     if (v !== 'set') sync();
   }
@@ -1828,8 +1849,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   /* ============ Wartung / Reparatur ============ */
   var wb = 'Stall', wa = null, wEditId = null, wEditKeep = false, wInt = 'monat';
-  var INTL = { tag: 'täglich', woche: 'wöchentlich', monat: 'monatlich', jahr: 'jährlich', einmalig: 'einmalig' };
-  var INTS = ['tag', 'woche', 'monat', 'jahr', 'einmalig'];
+  var INTL = { tag: 'täglich', woche: 'wöchentlich', woche2: 'alle 2 Wochen', monat: 'monatlich', jahr: 'jährlich', einmalig: 'einmalig' };
+  var INTS = ['woche2', 'monat', 'jahr', 'einmalig'];
   function addDays(t, n) { var p = t.split('-'); return ymd(new Date(+p[0], +p[1] - 1, +p[2] + n, 12)); }
   function addMonths(t, n) {
     var p = t.split('-'), y = +p[0], m = +p[1] - 1 + n, d = +p[2];
@@ -1842,7 +1863,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (iv === 'tag') return addDays(heute, 1);
     var grenze = termin > heute ? termin : heute;
     for (var k = 1; k < 5000; k++) {
-      var t = iv === 'woche' ? addDays(anker, 7 * k) : addMonths(anker, (iv === 'monat' ? 1 : 12) * k);
+      var t = iv === 'woche' ? addDays(anker, 7 * k) : iv === 'woche2' ? addDays(anker, 14 * k) : addMonths(anker, (iv === 'monat' ? 1 : 12) * k);
       if (t > grenze) return t;
     }
     return '';
@@ -1867,6 +1888,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         out = out.map(function (w) { return w.id === q.eintrag.id ? Object.assign({}, w, q.eintrag, { anker: (w.termin === q.eintrag.termin && w.anker) ? w.anker : q.eintrag.termin, pending: true }) : w; });
       } else if (q.type === 'wartungweg') {
         out = out.filter(function (w) { return w.id !== q.id; });
+      } else if (q.type === 'wartartweg') {
+        out = out.filter(function (w) { var a = anlById(w.anlage); return !(a && a.bereich === q.bereich && w.titel.toLowerCase() === q.name.toLowerCase()); });
       } else if (q.type === 'wartungfertig') {
         out = out.filter(function (w) {
           if (w.id !== q.id) return true;
@@ -1911,14 +1934,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     }
     if (!$('v-wform').hidden) {
       var ct = $('wTitelChips'); ct.textContent = '';
-      wArten().forEach(function (n) { chip(ct, n, wTitelSel === n, function () { wTitelSel = n; renderWart(); }); });
+      wArten().forEach(function (n) { chip(ct, n, wTitelSel === n, function () { wTitelSel = n; renderWart(); }, '', function () { wArtWeg(n); }); });
       chip(ct, '＋ Neue Wartung', false, function () { $('wNeuBox').hidden = false; $('wNeuName').focus(); });
       var ci = $('wInt'); ci.textContent = '';
       INTS.forEach(function (k) { chip(ci, INTL[k], wInt === k, function () { wInt = k; renderWart(); }); });
-      $('wTermLbl').textContent = wInt === 'einmalig' ? 'Termin (Datum)' : wInt === 'tag' ? 'Beginn (leer = heute)' : 'Nächster Termin';
-      $('wHint').textContent = (wInt === 'woche' || wInt === 'monat' || wInt === 'jahr' ? 'Der Termin bleibt fest (z. B. immer im April), auch wenn du die Wartung später erledigst. ' : '') + (wInt === 'einmalig' || wInt === 'monat' || wInt === 'jahr'
-        ? 'Ab 7 Tage vorher erinnert dich dein Handy jeden Tag um 7:00 Uhr bis zum Termin.'
-        : wInt === 'woche' ? 'Das Handy erinnert dich jede Woche am Tag des Termins um 7:00 Uhr.' : 'Das Handy erinnert dich jeden Tag um 7:00 Uhr.');
+      $('wTermLbl').textContent = wInt === 'einmalig' ? 'Termin (Datum)' : 'Nächster Termin';
+      $('wHint').textContent = (wInt === 'woche2' || wInt === 'monat' || wInt === 'jahr' ? 'Der Termin bleibt fest (z. B. immer im April), auch wenn du die Wartung später erledigst. ' : '') + 'Ab ' + erinn().wart[wInt] + ' Tage vorher erinnert dich dein Handy jeden Tag um ' + erUhrTxt(erinn().uhr.wart) + ' Uhr bis zum Termin.';
     }
     if (!$('v-wprot').hidden) {
       var l2 = $('wListe'); l2.textContent = '';
@@ -1948,9 +1969,26 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var b = wBereich(), out = [];
     function add(n) { if (!out.some(function (x) { return x.toLowerCase() === n.toLowerCase(); })) out.push(n); }
     cache.wartarten.forEach(function (x) { if (x.bereich === b) add(x.name); });
-    queue.forEach(function (q) { if (q.type === 'wartart' && q.bereich === b) add(q.name); });
+    queue.forEach(function (q) {
+      if (q.bereich !== b) return;
+      if (q.type === 'wartart') add(q.name);
+      else if (q.type === 'wartartweg') out = out.filter(function (x) { return x.toLowerCase() !== q.name.toLowerCase(); });
+    });
     if (wTitelSel) add(wTitelSel);
     return sortDe(out);
+  }
+  // Wartungsart entfernen (Doppeltipp auf den Button): auch alle offenen Wartungen mit diesem Namen in diesem Bereich samt Kalender-Erinnerung
+  function wArtWeg(n) {
+    var b = wBereich(), low = n.toLowerCase();
+    var betr = allWart().filter(function (w) { var a = anlById(w.anlage); return a && a.bereich === b && w.titel.toLowerCase() === low; })
+      .map(function (w) { var a = anlById(w.anlage); return '• ' + a.name + ' · Termin ' + deDate(w.termin); });
+    var info = betr.length ? ['Diese ' + betr.length + (betr.length === 1 ? ' offene Wartung wird' : ' offenen Wartungen werden') + ' samt Kalender-Erinnerung entfernt:'].concat(betr, ['Erledigte Wartungen bleiben im Sheet.']) : ['Es gibt dazu keine offene Wartung. Nur der Auswahl-Button verschwindet.'];
+    askRemove('Wartungsart „' + n + '“ im Bereich ' + b + ' entfernen?', function (g) {
+      queue.push({ type: 'wartartweg', name: n, bereich: b, grund: g });
+      if (!wr(LS.queue, queue)) { queue.pop(); showMsg('wMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+      if (wTitelSel && wTitelSel.toLowerCase() === low) wTitelSel = '';
+      renderAll(); setStatus(); sync();
+    }, info);
   }
   $('wNeuOk').onclick = function () {
     var n = $('wNeuName').value.trim();
@@ -1974,7 +2012,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     $('wFormTitle').textContent = 'Wartung anlegen'; $('wSave').textContent = 'Wartung speichern'; $('wCancel').hidden = true; $('wRemove').hidden = true; $('wRemConf').hidden = true;
   }
   function wEdit(w) {
-    wEditId = w.id; wTitelSel = w.titel; $('wText').value = w.text || ''; $('wTermin').value = w.termin; wInt = w.intervall;
+    wEditId = w.id; wTitelSel = w.titel; $('wText').value = w.text || ''; $('wTermin').value = w.termin; wInt = (w.intervall === 'tag' || w.intervall === 'woche') ? 'woche2' : w.intervall;
     $('wFormTitle').textContent = 'Wartung bearbeiten'; $('wSave').textContent = 'Änderung speichern'; $('wCancel').hidden = false; $('wRemove').hidden = false; $('wRemConf').hidden = true;
     wEditKeep = true; go('wform');
   }
@@ -1998,7 +2036,6 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var titel = wTitelSel, text = $('wText').value.trim(), termin = $('wTermin').value;
     if (!wa) { showMsg('wMsg', 'Keine Anlage gewählt.', false); return; }
     if (!titel) { showMsg('wMsg', 'Bitte die Wartung auswählen oder mit „＋ Neue Wartung“ anlegen.', false); return; }
-    if (!termin && wInt === 'tag') termin = today();
     if (!termin) { showMsg('wMsg', 'Bitte einen Termin wählen.', false); return; }
     var e = { id: wEditId || uid(), anlage: wa, titel: titel, text: text, intervall: wInt, termin: termin, erinn: true };
     queue.push({ type: wEditId ? 'wartungaendern' : 'wartung', eintrag: e });
@@ -2212,7 +2249,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     return out.sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
   }
   // Quartal = Jan–Mär, Apr–Jun, Jul–Sep, Okt–Dez. Fällig, wenn im laufenden Quartal noch nicht gezählt wurde.
-  function quartalStart() { var d = new Date(), m = Math.floor(d.getMonth() / 3) * 3; return d.getFullYear() + '-' + pad(m + 1) + '-01'; }
+  function quartalStart() { var d = new Date(), n = erinn().kasse, m = Math.floor(d.getMonth() / n) * n; return d.getFullYear() + '-' + pad(m + 1) + '-01'; }
   function kDue() { var q = quartalStart(); return !allZaehl().some(function (z) { return z.datum >= q; }); }
   function rechTxt(r) { return r === 'ja' ? ' · Rechnung: ja' : r === 'nein' ? ' · Rechnung: nein' : ''; }
   // Rote Zahlen: wie viele Aufgaben fällig oder überfällig sind (Wartungen, Bestellungen, Kassenzählung)
@@ -2245,6 +2282,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function kHints() {
     if (!$('hKasse')) return;
+    $('kDueTxt').textContent = erinn().kasse === 3 ? 'In diesem Quartal wurde die Kasse noch nicht gezählt.' : 'In diesem Zeitraum (alle ' + erinn().kasse + (erinn().kasse === 1 ? ' Monat' : ' Monate') + ') wurde die Kasse noch nicht gezählt.';
     $('hKasse').textContent = kDue() ? '⏰ Zählung fällig · ' + fmt(kSaldo(), 2) + ' €' : 'Inhalt ' + fmt(kSaldo(), 2) + ' €';
   }
   function renderKasse() {
@@ -2995,17 +3033,46 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var BR_ART = { laeufig: 'Läufig eintragen', besamt: 'Besamt eintragen', gekalbt: 'Gekalbt eintragen' };
   function brFind(l, id) { for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function brT(evId, suf, kuh, art, b, t) { return { id: (evId + suf).slice(0, 40), kuh: kuh, ev: evId, art: art, beginn: b, termin: t }; }
-  function brKalb(d, rasse) { return addDays(d, RASSEN[rasse] || 285); }
-  function brMake(kuhId, rasse, evId, art, d) {
+  var BR_STD = { laeufig: { a: 21, b: 2 }, milchprobe: { a: 84, b: 70 }, tierarzt: { a: 70, b: 56 }, trocken: { a: 56, b: 42 }, vorbereiten: { a: 14, b: 0 } };
+  var BR_ARTEN = ['laeufig', 'milchprobe', 'tierarzt', 'trocken', 'vorbereiten'];
+  function brEinstOk(art, a, b) {
+    if (!BR_STD[art] || !isFinite(a) || !isFinite(b) || a % 1 || b % 1 || a < 0 || b < 0) return false;
+    return art === 'laeufig' ? (a >= 1 && a <= 60 && b <= a) : (a <= 400 && b <= a);
+  }
+  function brE(s) {
+    var o = {};
+    BR_ARTEN.forEach(function (art) {
+      var x = s && s.einst && s.einst[art];
+      o[art] = (x && brEinstOk(art, Number(x.a), Number(x.b))) ? { a: Number(x.a), b: Number(x.b) } : { a: BR_STD[art].a, b: BR_STD[art].b };
+    });
+    return o;
+  }
+  var brTageNow = RASSEN;
+  function brTage(s) {
+    var o = {}, x = s && s.einst && s.einst.tage;
+    RASSEN_L.forEach(function (r) { var v = x ? Number(x[r]) : NaN; o[r] = (isFinite(v) && v % 1 === 0 && v >= 200 && v <= 400) ? v : RASSEN[r]; });
+    return o;
+  }
+  function brKalb(d, rasse) { return addDays(d, brTageNow[rasse] || 285); }
+  // Neue Zeiten gelten auch für schon offene Erinnerungen
+  function brPlan(s) {
+    var E = brE(s);
+    s.aufgaben.forEach(function (t) {
+      var ev = brFind(s.ereignisse, t.ev); if (!ev || !E[t.art]) return;
+      if (t.art === 'laeufig') { t.termin = addDays(ev.datum, E.laeufig.a); t.beginn = addDays(ev.datum, E.laeufig.a - E.laeufig.b); return; }
+      var kuh = brFind(s.kuehe, t.kuh); if (ev.art !== 'besamt' || !kuh) return;
+      var kb = brKalb(ev.datum, kuh.rasse); t.beginn = addDays(kb, -E[t.art].a); t.termin = addDays(kb, -E[t.art].b);
+    });
+  }
+  function brMake(kuhId, rasse, evId, art, d, E) {
     var o = [];
-    if (art === 'laeufig') o.push(brT(evId, 'L', kuhId, 'laeufig', addDays(d, 19), addDays(d, 21)));
+    if (art === 'laeufig') o.push(brT(evId, 'L', kuhId, 'laeufig', addDays(d, E.laeufig.a - E.laeufig.b), addDays(d, E.laeufig.a)));
     else if (art === 'besamt') {
       var k = brKalb(d, rasse);
-      o.push(brT(evId, 'L', kuhId, 'laeufig', addDays(d, 19), addDays(d, 21)));
-      o.push(brT(evId, 'M', kuhId, 'milchprobe', addDays(k, -84), addDays(k, -70)));
-      o.push(brT(evId, 'A', kuhId, 'tierarzt', addDays(k, -70), addDays(k, -56)));
-      o.push(brT(evId, 'T', kuhId, 'trocken', addDays(k, -56), addDays(k, -42)));
-      o.push(brT(evId, 'V', kuhId, 'vorbereiten', addDays(k, -14), k));
+      o.push(brT(evId, 'L', kuhId, 'laeufig', addDays(d, E.laeufig.a - E.laeufig.b), addDays(d, E.laeufig.a)));
+      [['milchprobe', 'M'], ['tierarzt', 'A'], ['trocken', 'T'], ['vorbereiten', 'V']].forEach(function (p) {
+        o.push(brT(evId, p[1], kuhId, p[0], addDays(k, -E[p[0]].a), addDays(k, -E[p[0]].b)));
+      });
     }
     return o;
   }
@@ -3015,11 +3082,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     s.ereignisse.push({ id: e.id, kuh: e.kuh, art: e.art, datum: e.datum });
     var drop = e.art === 'laeufig' ? ['laeufig'] : e.art === 'besamt' ? ['laeufig', 'milchprobe', 'tierarzt', 'trocken', 'vorbereiten'] : null;
     s.aufgaben = s.aufgaben.filter(function (t) { return t.kuh !== e.kuh || (drop && drop.indexOf(t.art) < 0); });
-    s.aufgaben = s.aufgaben.concat(brMake(e.kuh, kuh.rasse, e.id, e.art, e.datum));
+    s.aufgaben = s.aufgaben.concat(brMake(e.kuh, kuh.rasse, e.id, e.art, e.datum, brE(s)));
   }
   // Serverstand plus noch nicht gesendete Eingaben (damit alles auch ohne Netz sofort stimmt)
   function brState() {
     var s = JSON.parse(JSON.stringify(cache.brunst));
+    brTageNow = brTage(s);
     queue.forEach(function (q) {
       if (q.type === 'kuh') { if (!brFind(s.kuehe, q.eintrag.id)) s.kuehe.push({ id: q.eintrag.id, name: q.eintrag.name, ohr: q.eintrag.ohr, rasse: q.eintrag.rasse }); }
       else if (q.type === 'kuhaendern') { var k = brFind(s.kuehe, q.eintrag.id); if (k) { k.name = q.eintrag.name; k.ohr = q.eintrag.ohr; k.rasse = q.eintrag.rasse; } }
@@ -3028,6 +3096,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         s.ereignisse = s.ereignisse.filter(function (x) { return x.kuh !== q.id; });
         s.aufgaben = s.aufgaben.filter(function (x) { return x.kuh !== q.id; });
       }
+      else if (q.type === 'brunsteinst') { s.einst = q.einst; brTageNow = brTage(s); brPlan(s); }
       else if (q.type === 'brunstev') brAddEv(s, q.eintrag);
       else if (q.type === 'brunstweg') {
         s.ereignisse = s.ereignisse.filter(function (x) { return x.id !== q.id; });
@@ -3079,8 +3148,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (k && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
       if (brArt === 'besamt') {
         var kb = brKalb(d, k.rasse);
-        info = 'Abkalben voraussichtlich am ' + deDate(kb) + ' (' + k.rasse + ', ' + (RASSEN[k.rasse] || 285) + ' Tage). Milchprobe ab ' + deDate(addDays(kb, -84)) + ', Trockensteller holen ab ' + deDate(addDays(kb, -70)) + ', trocken stellen ab ' + deDate(addDays(kb, -56)) + ', vorbereiten ab ' + deDate(addDays(kb, -14)) + '. Kontrolle auf Läufigkeit ab ' + deDate(addDays(d, 19)) + '.';
-      } else if (brArt === 'laeufig') info = 'Nächste Läufigkeit etwa am ' + deDate(addDays(d, 21)) + '. Die Erinnerung kommt ab ' + deDate(addDays(d, 19)) + ' täglich.';
+        info = 'Abkalben voraussichtlich am ' + deDate(kb) + ' (' + k.rasse + ', ' + (brTageNow[k.rasse] || 285) + ' Tage). Milchprobe ab ' + deDate(addDays(kb, -brE(s).milchprobe.a)) + ', Trockensteller holen ab ' + deDate(addDays(kb, -brE(s).tierarzt.a)) + ', trocken stellen ab ' + deDate(addDays(kb, -brE(s).trocken.a)) + ', vorbereiten ab ' + deDate(addDays(kb, -brE(s).vorbereiten.a)) + '. Kontrolle auf Läufigkeit ab ' + deDate(addDays(d, brE(s).laeufig.a - brE(s).laeufig.b)) + '.';
+      } else if (brArt === 'laeufig') info = 'Nächste Läufigkeit etwa am ' + deDate(addDays(d, brE(s).laeufig.a)) + '. Die Erinnerung kommt ab ' + deDate(addDays(d, brE(s).laeufig.a - brE(s).laeufig.b)) + ' täglich.';
       else info = 'Alle offenen Erinnerungen dieser Kuh werden beendet.';
     }
     $('brevInfo').textContent = info;
@@ -3097,12 +3166,153 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var b = e.target.closest('[data-brev]'); if (!b) return;
     brArt = b.getAttribute('data-brev'); go('brev');
   });
+  /* ---------- Erinnerungs-Zeiten für Bestellungen, Wartung, Kasse ---------- */
+  var ER_STD = { best: 7, wart: { woche2: 7, monat: 7, jahr: 7, einmalig: 7 }, kasse: 3, uhr: { best: '07:00', wart: '07:00', brunst: '06:30', kasse: '08:00' } };
+  function erUhrOk(t) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t)); }
+  function erUhrTxt(t) { return String(t).replace(/^0/, ''); }
+  var KASSE_M = [1, 2, 3, 4, 6, 12];
+  function erVorlaufOk(n) { return isFinite(n) && n % 1 === 0 && n >= 0 && n <= 60; }
+  function erinn() {
+    var o = { best: ER_STD.best, wart: { woche2: 7, monat: 7, jahr: 7, einmalig: 7 }, kasse: ER_STD.kasse, uhr: { best: '07:00', wart: '07:00', brunst: '06:30', kasse: '08:00' } }, c = cache.erinn;
+    function ap(x) {
+      if (!x) return;
+      if (x.best !== undefined && erVorlaufOk(Number(x.best))) o.best = Number(x.best);
+      if (x.wart) Object.keys(o.wart).forEach(function (iv) { if (x.wart[iv] !== undefined && erVorlaufOk(Number(x.wart[iv]))) o.wart[iv] = Number(x.wart[iv]); });
+      if (x.kasse !== undefined && KASSE_M.indexOf(Number(x.kasse)) >= 0) o.kasse = Number(x.kasse);
+      if (x.uhr) Object.keys(o.uhr).forEach(function (b) { if (x.uhr[b] !== undefined && erUhrOk(x.uhr[b])) o.uhr[b] = String(x.uhr[b]); });
+    }
+    ap(c); queue.forEach(function (q) { if (q.type === 'erinneinst') ap(q.werte); });
+    return o;
+  }
+  function erTexte() { var e = erinn(), n = document.querySelectorAll('.erB'), u = document.querySelectorAll('.erU'), i; for (i = 0; i < n.length; i++) n[i].textContent = e.best; for (i = 0; i < u.length; i++) u[i].textContent = erUhrTxt(e.uhr.best); }
+  var eeinScope = 'best', eeinIn = {}, eeinKasse = 3, eeinUhr = null;
+  function eeinUhrFeld(c, wert) {
+    var l = el('label', null, 'Uhrzeit der Erinnerung'), i = el('input'); i.type = 'time'; i.value = wert; l.style.marginTop = '8px'; c.appendChild(l); c.appendChild(i); eeinUhr = i;
+  }
+  function eeinNum(c, label, val) {
+    var l = el('label', null, label), i = el('input'); i.type = 'number'; i.inputMode = 'numeric'; i.min = '0'; i.max = '60'; i.step = '1'; i.value = val; l.style.marginTop = '8px';
+    c.appendChild(l); c.appendChild(i); return i;
+  }
+  function eeinFill(E) {
+    if (eeinScope === 'best') eeinIn.best.value = E.best;
+    else if (eeinScope === 'wart') Object.keys(E.wart).forEach(function (iv) { eeinIn[iv].value = E.wart[iv]; });
+    else { eeinKasse = E.kasse; eeinKasseChips(); }
+    if (eeinUhr) eeinUhr.value = E.uhr[eeinScope];
+  }
+  function eeinKasseChips() {
+    var b = $('eeinKasseBox'); if (!b) return; b.textContent = '';
+    KASSE_M.forEach(function (m) { chip(b, m === 1 ? 'jeden Monat' : m === 3 ? 'alle 3 Monate (Quartal)' : 'alle ' + m + ' Monate', eeinKasse === m, function () { eeinKasse = m; eeinKasseChips(); }); });
+  }
+  function eeinOpen() {
+    var box = $('eeinListe'); box.textContent = ''; eeinIn = {}; eeinUhr = null; $('eeinMsg').textContent = '';
+    var E = erinn();
+    if (eeinScope === 'best') {
+      $('eeinTitle').textContent = 'Bestellungen · Erinnerung';
+      $('eeinHint').textContent = 'Wie viele Tage vor dem Bestelltermin soll dich dein Handy täglich erinnern? Gilt auch für schon eingetragene Termine.';
+      var c = el('div', 'card'); c.appendChild(el('h3', null, 'Bestelltermin'));
+      eeinIn.best = eeinNum(c, 'Täglich erinnern ab … Tage vor dem Termin', E.best); eeinUhrFeld(c, E.uhr.best); box.appendChild(c);
+    } else if (eeinScope === 'wart') {
+      $('eeinTitle').textContent = 'Wartung · Erinnerung';
+      $('eeinHint').textContent = 'Pro Intervall: Wie viele Tage vor dem Termin soll die tägliche Erinnerung (7:00 Uhr) beginnen? Die Uhrzeit gilt für alle Wartungen. Gilt auch für schon eingetragene Wartungen.';
+      [['woche2', 'Alle 2 Wochen'], ['monat', 'Monatlich'], ['jahr', 'Jährlich'], ['einmalig', 'Einmalig']].forEach(function (x) {
+        var c2 = el('div', 'card'); c2.appendChild(el('h3', null, x[1]));
+        eeinIn[x[0]] = eeinNum(c2, 'Täglich erinnern ab … Tage vor dem Termin', E.wart[x[0]]); box.appendChild(c2);
+      });
+      var cu = el('div', 'card'); cu.appendChild(el('h3', null, 'Uhrzeit')); eeinUhrFeld(cu, E.uhr.wart); box.appendChild(cu);
+    } else {
+      $('eeinTitle').textContent = 'Kasse zählen · Erinnerung';
+      $('eeinHint').textContent = 'Wie oft soll die Kasse gezählt werden? Der Kalender erinnert am Monatsanfang zur eingestellten Uhrzeit, in der App steht dann „Zählung fällig“, bis du gezählt hast.';
+      var c3 = el('div', 'card'); c3.appendChild(el('h3', null, 'Kasse zählen')); var kb = el('div', 'chips'); kb.id = 'eeinKasseBox'; c3.appendChild(kb); eeinUhrFeld(c3, E.uhr.kasse); box.appendChild(c3);
+      eeinKasse = E.kasse; eeinKasseChips();
+    }
+  }
+  $('bestGear').onclick = function () { eeinScope = 'best'; go('eein'); };
+  $('wartGear').onclick = function () { eeinScope = 'wart'; go('eein'); };
+  $('kasseGear').onclick = function () { eeinScope = 'kasse'; go('eein'); };
+  $('brGear').onclick = function () { go('brein'); };
+  $('eeinBack').onclick = function () { go(eeinScope === 'wart' ? 'wart' : eeinScope === 'kasse' ? 'kasse' : 'best'); };
+  $('eeinStd').onclick = function () { eeinFill(ER_STD); showMsg('eeinMsg', 'Standardwerte eingesetzt. Mit „Speichern“ übernehmen.', true); };
+  $('eeinOk').onclick = function () {
+    var w = {};
+    if (eeinScope === 'best') {
+      var v = eeinIn.best.value.trim();
+      if (v === '' || !erVorlaufOk(Number(v))) { showMsg('eeinMsg', 'Bitte ganze Tage von 0 bis 60 eingeben.', false); return; }
+      w.best = Number(v);
+    } else if (eeinScope === 'wart') {
+      w.wart = {};
+      var ks = Object.keys(eeinIn);
+      for (var i = 0; i < ks.length; i++) {
+        var t = eeinIn[ks[i]].value.trim();
+        if (t === '' || !erVorlaufOk(Number(t))) { showMsg('eeinMsg', 'Bitte ganze Tage von 0 bis 60 eingeben.', false); return; }
+        w.wart[ks[i]] = Number(t);
+      }
+    } else w.kasse = eeinKasse;
+    if (!erUhrOk(eeinUhr.value)) { showMsg('eeinMsg', 'Bitte eine Uhrzeit eingeben.', false); return; }
+    w.uhr = {}; w.uhr[eeinScope] = eeinUhr.value;
+    if (!brQ({ type: 'erinneinst', werte: w })) { showMsg('eeinMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
+    showMsg('eeinMsg', '✓ Gespeichert. Auch schon eingetragene Erinnerungen haben die neuen Zeiten.', true);
+  };
+  var breinIn = {}, breinUhr = null;
+  var BR_EIN = {
+    laeufig: ['Läufig?', 'Kuh beobachten, ob sie wieder läufig wird', 'Nächste Läufigkeit nach … Tagen', 'Täglich erinnern ab … Tage vorher'],
+    milchprobe: ['Milchprobe', 'Milchprobe nehmen und einschicken', 'Täglich erinnern ab … Tage vor dem Abkalben', 'Fällig … Tage vor dem Abkalben'],
+    tierarzt: ['Trockensteller holen', 'Trockensteller beim Tierarzt holen', 'Täglich erinnern ab … Tage vor dem Abkalben', 'Fällig … Tage vor dem Abkalben'],
+    trocken: ['Trocken stellen', 'Kuh trocken stellen', 'Täglich erinnern ab … Tage vor dem Abkalben', 'Fällig … Tage vor dem Abkalben'],
+    vorbereiten: ['Vorbereiten', 'Kuh auf das Abkalben vorbereiten', 'Täglich erinnern ab … Tage vor dem Abkalben', 'Fällig … Tage vor dem Abkalben']
+  };
+  function breinFill(E) {
+    BR_ARTEN.forEach(function (art) { breinIn[art].a.value = E[art].a; breinIn[art].b.value = E[art].b; });
+    var T = E.tage || brTageNow; RASSEN_L.forEach(function (r) { breinIn.tage[r].value = T[r]; });
+  }
+  function breinOpen() {
+    var box = $('breinListe'); box.textContent = ''; breinIn = {};
+    BR_ARTEN.forEach(function (art) {
+      var c = el('div', 'card'), t = BR_EIN[art];
+      c.appendChild(el('h3', null, t[0])); c.appendChild(el('div', 's', t[1]));
+      var la = el('label', null, t[2]), ia = el('input'); ia.type = 'number'; ia.inputMode = 'numeric'; ia.min = '0'; ia.step = '1';
+      var lb = el('label', null, t[3]), ib = el('input'); ib.type = 'number'; ib.inputMode = 'numeric'; ib.min = '0'; ib.step = '1';
+      la.style.marginTop = '8px'; lb.style.marginTop = '8px';
+      c.appendChild(la); c.appendChild(ia); c.appendChild(lb); c.appendChild(ib); box.appendChild(c);
+      breinIn[art] = { a: ia, b: ib };
+    });
+    var ct = el('div', 'card'); ct.appendChild(el('h3', null, 'Tragezeit pro Rasse')); ct.appendChild(el('div', 's', 'Tage von der Besamung bis zum Abkalben'));
+    breinIn.tage = {};
+    RASSEN_L.forEach(function (r) {
+      var l = el('label', null, r), i = el('input'); i.type = 'number'; i.inputMode = 'numeric'; i.min = '200'; i.max = '400'; i.step = '1'; l.style.marginTop = '8px';
+      ct.appendChild(l); ct.appendChild(i); breinIn.tage[r] = i;
+    });
+    box.appendChild(ct);
+    var cu = el('div', 'card'); cu.appendChild(el('h3', null, 'Uhrzeit')); cu.appendChild(el('div', 's', 'Zu dieser Uhrzeit kommt die Kalender-Erinnerung.'));
+    var ul = el('label', null, 'Uhrzeit der Erinnerung'), ui = el('input'); ui.type = 'time'; ui.value = erinn().uhr.brunst; ul.style.marginTop = '8px'; cu.appendChild(ul); cu.appendChild(ui); breinUhr = ui; box.appendChild(cu);
+    var sx = brState(); breinFill(brE(sx)); $('breinMsg').textContent = '';
+  }
+  $('breinStd').onclick = function () { if (breinUhr) breinUhr.value = ER_STD.uhr.brunst; var Z = {}; BR_ARTEN.forEach(function (a) { Z[a] = BR_STD[a]; }); Z.tage = RASSEN; breinFill(Z); showMsg('breinMsg', 'Standardwerte eingesetzt. Mit „Speichern“ übernehmen.', true); };
+  $('breinOk').onclick = function () {
+    var e = {};
+    for (var i = 0; i < BR_ARTEN.length; i++) {
+      var art = BR_ARTEN[i], a = breinIn[art].a.value.trim(), b = breinIn[art].b.value.trim();
+      if (a === '' || b === '' || !brEinstOk(art, Number(a), Number(b))) {
+        showMsg('breinMsg', BR_EIN[art][0] + ': bitte ganze Tage eingeben' + (art === 'laeufig' ? ' (Zyklus 1 bis 60, Vorlauf nicht größer als der Zyklus).' : ' (Beginn nicht später als die Fälligkeit).'), false); return;
+      }
+      e[art] = { a: Number(a), b: Number(b) };
+    }
+    e.tage = {};
+    for (var j = 0; j < RASSEN_L.length; j++) {
+      var tv = breinIn.tage[RASSEN_L[j]].value.trim();
+      if (tv === '' || Number(tv) % 1 || Number(tv) < 200 || Number(tv) > 400) { showMsg('breinMsg', 'Tragezeit ' + RASSEN_L[j] + ': bitte ganze Tage zwischen 200 und 400 eingeben.', false); return; }
+      e.tage[RASSEN_L[j]] = Number(tv);
+    }
+    if (!erUhrOk(breinUhr.value)) { showMsg('breinMsg', 'Bitte eine Uhrzeit eingeben.', false); return; }
+    if (!brQ({ type: 'brunsteinst', einst: e })) { showMsg('breinMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
+    if (breinUhr.value !== erinn().uhr.brunst && !brQ({ type: 'erinneinst', werte: { uhr: { brunst: breinUhr.value } } })) { showMsg('breinMsg', 'Speichern nicht möglich (Speicher voll).', false); return; }
+    showMsg('breinMsg', '✓ Gespeichert. Offene Erinnerungen haben die neuen Zeiten.', true);
+  };
   var BR_TASK = { laeufig: 'Läufig?', milchprobe: 'Milchprobe', tierarzt: 'Trockensteller holen', trocken: 'Trocken stellen', vorbereiten: 'Vorbereiten' };
   function brTaskText(s, t) {
     var ev = brFind(s.ereignisse, t.ev), kuh = brFind(s.kuehe, t.kuh), kb = (ev && ev.art === 'besamt' && kuh) ? brKalb(ev.datum, kuh.rasse) : '';
     if (t.art === 'laeufig') return (ev && ev.art === 'besamt' ? 'Kontrolle nach der Besamung: ' : '') + 'Läufigkeit erwartet am ' + deDate(t.termin) + ' (' + inTage(t.termin) + '). Bitte täglich schauen.';
-    if (t.art === 'milchprobe') return 'Milchprobe nehmen und einschicken, sonst gibt es keine Trockensteller. Trocken stellen ab ' + deDate(addDays(kb, -56)) + ', Abkalben am ' + deDate(kb) + '.';
-    if (t.art === 'tierarzt') return 'Trockensteller beim Tierarzt abholen. Trocken stellen ab ' + deDate(addDays(kb, -56)) + ', Abkalben am ' + deDate(kb) + '.';
+    if (t.art === 'milchprobe') return 'Milchprobe nehmen und einschicken, sonst gibt es keine Trockensteller. Trocken stellen ab ' + deDate(addDays(kb, -brE(s).trocken.a)) + ', Abkalben am ' + deDate(kb) + '.';
+    if (t.art === 'tierarzt') return 'Trockensteller beim Tierarzt abholen. Trocken stellen ab ' + deDate(addDays(kb, -brE(s).trocken.a)) + ', Abkalben am ' + deDate(kb) + '.';
     if (t.art === 'trocken') return 'Jetzt trocken stellen (8 bis 6 Wochen vor dem Abkalben). Abkalben am ' + deDate(kb) + ' (' + inTage(kb) + ').';
     return 'Abkalben am ' + deDate(kb) + ' (' + inTage(kb) + '). Kuh vorbereiten.';
   }
@@ -3126,7 +3336,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function bkRasseChips() {
     var c = $('bkRasse'); c.textContent = '';
-    RASSEN_L.forEach(function (r) { chip(c, r, bkRasse === r, function () { bkRasse = r; bkRasseChips(); }, RASSEN[r] + ' Tage'); });
+    RASSEN_L.forEach(function (r) { chip(c, r, bkRasse === r, function () { bkRasse = r; bkRasseChips(); }, brTageNow[r] + ' Tage'); });
   }
   function bkReset() { bkEdit = null; $('bkName').value = ''; $('bkOhr').value = ''; bkRasse = 'Fleckvieh'; $('bkTitle').textContent = 'Neue Kuh'; $('bkCancel').hidden = true; bkRasseChips(); }
   $('bkCancel').onclick = function () { bkReset(); $('bkMsg').textContent = ''; };
@@ -3140,7 +3350,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     showMsg('bkMsg', '✓ ' + name + ' gespeichert.', true); bkReset();
   };
   function renderBrunst() {
-    var any = ['brunst', 'brev', 'brerin', 'bruebs', 'brkuh'].some(function (v) { return !$('v-' + v).hidden; });
+    var any = ['brunst', 'brev', 'brerin', 'bruebs', 'brkuh', 'brein'].some(function (v) { return !$('v-' + v).hidden; });
     var due = brDue(), s = brState();
     if ($('hBrErin')) $('hBrErin').textContent = due.length ? due.length + (due.length === 1 ? ' offen' : ' offen') : 'nichts offen';
     if (!any) return;
@@ -3163,8 +3373,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         var lau = null; evs.forEach(function (x) { if (!lau && x.art === 'laeufig') lau = x; });
         if (last && last.art === 'besamt') {
           var kb = brKalb(last.datum, k.rasse);
-          [['Besamt am', deDate(last.datum)], ['Abkalben', deDate(kb) + ' (' + inTage(kb) + ')'], ['Trocken stellen ab', deDate(addDays(kb, -56))], ['Vorbereiten ab', deDate(addDays(kb, -14))]].forEach(function (r) { var d = el('div', 's', r[0] + ': ' + r[1]); card.appendChild(d); });
-        } else if (lau) card.appendChild(el('div', 's', 'Nächste Läufigkeit etwa am ' + deDate(addDays(lau.datum, 21)) + ' (' + inTage(addDays(lau.datum, 21)) + ')'));
+          [['Besamt am', deDate(last.datum)], ['Abkalben', deDate(kb) + ' (' + inTage(kb) + ')'], ['Trocken stellen ab', deDate(addDays(kb, -brE(s).trocken.a))], ['Vorbereiten ab', deDate(addDays(kb, -brE(s).vorbereiten.a))]].forEach(function (r) { var d = el('div', 's', r[0] + ': ' + r[1]); card.appendChild(d); });
+        } else if (lau) card.appendChild(el('div', 's', 'Nächste Läufigkeit etwa am ' + deDate(addDays(lau.datum, brE(s).laeufig.a)) + ' (' + inTage(addDays(lau.datum, brE(s).laeufig.a)) + ')'));
         else card.appendChild(el('div', 's', 'Noch nichts eingetragen.'));
         evs.slice(0, 6).forEach(function (x) {
           var r = el('div', 'e'), a = el('div');
@@ -3970,24 +4180,32 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   /* ============ Hauptmenü: Reihenfolge und Ausblenden ============ */
   var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur']];
-  function menuEl(k) { return k === 'gruppe' ? document.querySelector('#v-home .gruppe') : document.querySelector('#v-home .grid > [data-go="' + k + '"]'); }
-  function menuCfg() {
-    var m = rd(LS.menu, {}), keys = MENU.map(function (x) { return x[0]; });
+  var MENU_BR = [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']];
+  var menuScope = 'home';
+  function menuDef() { return menuScope === 'brunst' ? { ls: LS.menubr, items: MENU_BR } : { ls: LS.menu, items: MENU }; }
+  function menuEl(k, scope) {
+    if (scope === 'brunst') return document.querySelector('#v-brunst .grid > [data-go="' + k + '"], #v-brunst .grid > [data-brev="' + k + '"]');
+    return k === 'gruppe' ? document.querySelector('#v-home .gruppe') : document.querySelector('#v-home .grid > [data-go="' + k + '"]');
+  }
+  function menuCfg(scope) {
+    var d = scope === 'brunst' ? { ls: LS.menubr, items: MENU_BR } : { ls: LS.menu, items: MENU };
+    var m = rd(d.ls, {}), keys = d.items.map(function (x) { return x[0]; });
     var order = (Array.isArray(m.order) ? m.order : []).filter(function (k) { return keys.indexOf(k) >= 0; });
     keys.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
     return { order: order, hide: (Array.isArray(m.hide) ? m.hide : []).filter(function (k) { return keys.indexOf(k) >= 0; }) };
   }
   function menuApply() {
-    var m = menuCfg(), grid = document.querySelector('#v-home .grid');
-    m.order.forEach(function (k) { var e = menuEl(k); if (!e) return; grid.appendChild(e); e.style.display = m.hide.indexOf(k) >= 0 ? 'none' : ''; });
-    grid.appendChild($('menuOrdnen'));
+    ['home', 'brunst'].forEach(function (scope) {
+      var m = menuCfg(scope), grid = document.querySelector(scope === 'brunst' ? '#v-brunst .grid' : '#v-home .grid');
+      m.order.forEach(function (k) { var e = menuEl(k, scope); if (!e) return; grid.appendChild(e); e.style.display = m.hide.indexOf(k) >= 0 ? 'none' : ''; });
+    });
   }
-  function menuSave(m) { wr(LS.menu, m); menuApply(); menuRender(); }
+  function menuSave(m) { wr(menuDef().ls, m); menuApply(); menuRender(); }
   function menuRender() {
     if ($('v-menu').hidden) return;
-    var m = menuCfg(), box = $('menuListe'); box.textContent = '';
+    var d = menuDef(), m = menuCfg(menuScope), box = $('menuListe'); box.textContent = '';
     m.order.forEach(function (k, i) {
-      var name = MENU.filter(function (x) { return x[0] === k; })[0][1], off = m.hide.indexOf(k) >= 0;
+      var name = d.items.filter(function (x) { return x[0] === k; })[0][1], off = m.hide.indexOf(k) >= 0;
       var r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, name)); if (off) a.appendChild(el('div', 's', 'ausgeblendet')); r.appendChild(a);
       var l = [];
       if (i > 0) l.push(['↑', function () { var o = m.order.slice(); o[i - 1] = k; o[i] = m.order[i - 1]; menuSave({ order: o, hide: m.hide }); }]);
@@ -3996,10 +4214,15 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       r.appendChild(btns(l)); box.appendChild(r);
     });
   }
-  $('menuReset').onclick = function () { menuSave({ order: MENU.map(function (x) { return x[0]; }), hide: [] }); };
-  function renderAll() { if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderBrunst(); renderFleisch(); menuRender(); renderUeb(); renderBeleg(); calc(); hints(); }
+  $('menuOrdnen').onclick = function () { menuScope = 'home'; go('menu'); };
+  $('brMenu').onclick = function () { menuScope = 'brunst'; go('menu'); };
+  $('menuBack').onclick = function () { go(menuScope === 'brunst' ? 'brunst' : 'home'); };
+  $('menuReset').onclick = function () { menuSave({ order: menuDef().items.map(function (x) { return x[0]; }), hide: [] }); };
+  function renderAll() { erTexte();  if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderBrunst(); renderFleisch(); menuRender(); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
   function boot() {
+    // Bitte den Browser, die gespeicherten Einstellungen (Verbindung) nicht von selbst zu löschen
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) { /* egal */ }
     menuApply();
     $('datum').value = today(); $('aDatum').value = today(); applyCfg(); applyBg();
     if (cfg.code && cfg.ask === undefined && hasCrypto()) {
