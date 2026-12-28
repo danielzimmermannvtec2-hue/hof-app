@@ -205,8 +205,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- FLEISCH / WÜRSTE -->
 <section id="v-fleisch" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Fleisch / Würste</h2><button class="back" data-ms="fleisch" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="reloadFl" aria-label="Aktualisieren">↻</button></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Fleisch / Würste</h2><button class="back" id="flGear" aria-label="Stammdaten Preise" title="Stammdaten Preise">⚙️</button><button class="back" data-ms="fleisch" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="reloadFl" aria-label="Aktualisieren">↻</button></div>
   <div class="chips" id="flChips" style="margin-bottom:12px"></div>
+  <div id="flChipsAbg" hidden style="margin-bottom:12px"></div>
   <p class="hint hb" id="flLeer">Lege oben mit „＋ Neue Charge“ die erste Charge an.</p>
   <div class="grid" style="margin-top:0" id="flGrid">
     <button class="big wide" data-mk="flB1" id="flB1"><span class="ic">🧮</span><span>Berechnung Anteil<br><small>wer bekommt wie viel</small></span></button>
@@ -215,11 +216,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-mk="flB4" id="flB4"><span class="ic">🏠</span><span>Eigenbedarf<br><small>für den Hof</small></span></button>
     <button class="big wide" data-mk="flB5" id="flB5"><span class="ic">📮</span><span>Offene Rechnung<br><small>wer hat noch offen</small></span><span class="bdg" id="bdFlOffen" hidden></span></button>
     <button class="big wide" data-mk="flB6" id="flB6"><span class="ic">👥</span><span>Kunden<br><small>Stamm von A bis Z</small></span></button>
-    <button class="big wide" data-mk="flB7" id="flB7"><span class="ic">🏷️</span><span>Preise<br><small>mit Gültig-ab-Datum</small></span></button>
+    <button class="big wide" data-mk="flB7" id="flB7"><span class="ic">🏷️</span><span>Preise<br><small>für diese Charge</small></span></button>
     <button class="big wide" data-mk="flB9" id="flB9"><span class="ic">🧀</span><span>Zusatzprodukte<br><small>Bergkäse, Nudeln … mit Preis</small></span></button>
     <button class="big wide" data-mk="flB8" id="flB8"><span class="ic">💶</span><span>Gewinn<br><small>Einnahmen, Ausgaben, Eigen</small></span></button>
   </div>
-  <button class="ghost" id="flFinish" hidden style="width:100%;margin-top:12px">✔ Charge abschließen (Sicherung, dann löschen)</button>
+  <button class="ghost" id="flFinish" hidden style="width:100%;margin-top:12px">✔ Charge abschließen</button>
   <button class="ghost warn" id="flRemove" hidden style="width:100%;margin-top:12px">✕ Diese Charge entfernen</button>
   <div class="card" id="flNeuBox" hidden style="margin-top:12px"><h3>Neue Charge</h3>
     <label>Art der Charge</label><div class="chips" id="flArt"></div>
@@ -304,7 +305,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div id="flkListe" style="margin-top:12px"></div>
 </section>
 <section id="v-flpreis" hidden>
-  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flpTitle">Preise</h2></div>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flpTitle">Stammdaten · Preise</h2></div>
   <div class="card"><h3>Neuer Preis</h3>
     <label for="flpArt">Artikel</label><input type="text" id="flpArt" maxlength="60" autocomplete="off" placeholder="z. B. Tafelspitz">
     <label style="margin-top:8px">Einheit</label><div class="chips" id="flpEinh"></div>
@@ -591,11 +592,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 <!-- ALPE: Untermenü -->
 <section id="v-alpe" hidden>
-  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Alpe</h2><button class="back" data-ms="alpe" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="reloadAl" aria-label="Aktualisieren">↻</button></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Alpe</h2><button class="back" id="alGear" aria-label="Stammdaten Preise" title="Stammdaten Preise">⚙️</button><button class="back" data-ms="alpe" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="reloadAl" aria-label="Aktualisieren">↻</button></div>
   <div class="chips" id="ajc0" style="margin-bottom:12px"></div>
   <div class="grid" style="margin-top:0">
     <button class="big wide" data-mk="abezug" data-go="abezug"><span class="ic">📦</span><span>Bezug von der Alpe<br><small id="hAbezug">kg erfassen</small></span></button>
     <button class="big wide" data-mk="averk" data-go="averk"><span class="ic">🧀</span><span>Verkauf<br><small id="hAverk">wer hat was gekauft</small></span></button>
+    <button class="big wide" data-mk="apreis" data-go="apreis"><span class="ic">🏷️</span><span>Preise<br><small id="hApreis">für diesen Alpsommer</small></span></button>
     <button class="big wide" data-mk="akost" data-go="akost"><span class="ic">💶</span><span>Alpkosten<br><small id="hAkost">Alpung, Überzug …</small></span></button>
     <button class="big wide" data-mk="aoffen" data-go="aoffen"><span class="ic">📮</span><span>Offene Rechnungen<br><small id="hAoffen">wer hat noch offen</small></span><span class="bdg" id="bdAoffen" hidden></span></button>
     <button class="big wide" data-mk="abil" data-go="abil"><span class="ic">📊</span><span>Übersicht<br><small id="hAbil">Bilanz</small></span></button>
@@ -612,9 +614,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <div class="top"><button class="back" data-go="alpe" aria-label="Zurück">←</button><h2 id="abTitle">Bezug von der Alpe</h2></div>
   <div class="card">
     <input type="date" id="abDatum">
-    <input type="text" id="abSK" inputmode="decimal" placeholder="Sura Kees in kg" autocomplete="off" style="margin-top:8px">
-    <input type="text" id="abBK" inputmode="decimal" placeholder="Bergkäse in kg" autocomplete="off" style="margin-top:8px">
-    <input type="text" id="abBU" inputmode="decimal" placeholder="Butter in kg" autocomplete="off" style="margin-top:8px">
+    <div id="abFelder"></div>
   </div>
   <button class="save" id="abSave">Eintrag speichern</button>
   <div class="inl" id="abCancelRow" hidden><button class="ghost" id="abCancel" style="flex:1">Abbrechen</button></div>
@@ -630,9 +630,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <input type="date" id="avDatum">
     <input type="text" id="avKunde" placeholder="Wer hat gekauft?" maxlength="60" autocomplete="off" style="margin-top:8px">
     <div class="chips" id="avChips" style="margin-top:8px"></div><p class="hint dbl">Zum Ändern doppelt antippen.</p>
-    <input type="text" id="avSK" inputmode="decimal" placeholder="Sura Kees in kg" autocomplete="off" style="margin-top:10px">
-    <input type="text" id="avBK" inputmode="decimal" placeholder="Bergkäse in kg" autocomplete="off" style="margin-top:8px">
-    <input type="text" id="avBU" inputmode="decimal" placeholder="Butter in kg" autocomplete="off" style="margin-top:8px">
+    <div id="avFelder" style="margin-top:10px"></div>
     <h3 style="margin-top:12px">Bezahlung</h3><div class="chips" id="avZahl"></div>
     <div class="sum" style="margin-top:12px"><span>Betrag</span><span id="avSum">0,00 €</span></div>
   </div>
@@ -668,17 +666,48 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 </section>
 
 <!-- ALPE: Übersicht / Bilanz -->
+<section id="v-apreis" hidden>
+  <div class="top"><button class="back" data-go="alpe" aria-label="Zurück">←</button><h2>Alpe · Preise</h2></div>
+  <div class="chips" id="ajc6" style="margin-bottom:12px"></div>
+  <div class="card"><h3 id="apTitle">Preise pro kg</h3>
+    <div id="apFelder"></div>
+    <button class="ghost" id="apSave" style="width:100%;margin-top:10px;padding:12px">Preise speichern</button>
+    <p class="msg" id="apMsg" role="status"></p>
+    <p class="hint" id="apHint">Die Preise gelten nur für diesen Alpsommer. Beim Ändern fragt die App nach dem Grund und ob der Preis auch in die Stammdaten (Zahnrad oben bei Alpe) übernommen werden soll. Ein neuer Alpsommer startet mit den Stammdaten-Preisen.</p></div>
+</section>
+<section id="v-alstamm" hidden>
+  <div class="top"><button class="back" data-go="alpe" aria-label="Zurück">←</button><h2>Alpe · Stammdaten Preise</h2></div>
+  <div class="card"><h3>Preise pro kg</h3>
+    <div id="asFelder"></div>
+    <button class="ghost" id="asSave" style="width:100%;margin-top:10px;padding:12px">Stammdaten-Preise speichern</button>
+    <p class="msg" id="asMsg" role="status"></p>
+    <p class="hint hb">Diese Preise bekommt jeder neue Alpsommer als Vorgabe. Bereits angelegte Alpsommer behalten ihre Preise und rechnen weiter damit.</p></div>
+  <div class="card"><h3>Produkte</h3>
+    <div id="asProd"></div>
+    <div id="asNeuBox" hidden style="margin-top:10px">
+      <label for="asNeuName">Name des Produkts</label><input type="text" id="asNeuName" maxlength="40" autocomplete="off" placeholder="z. B. Bergkäse vakuum">
+      <label for="asNeuPreis" style="margin-top:8px">Preis pro kg in €</label><input type="text" id="asNeuPreis" inputmode="decimal" autocomplete="off">
+      <div class="inl" style="margin-top:10px"><button class="ghost" id="asNeuOk" style="flex:1">Anlegen</button><button class="ghost" id="asNeuCancel">Abbrechen</button></div>
+      <p class="msg" id="asNeuMsg" role="status"></p></div>
+    <button class="ghost" id="asNeuBtn" style="width:100%;margin-top:10px">＋ Neues Produkt</button>
+    <p class="hint hb">Entfernte Produkte verschwinden aus den Eingabefeldern. Bereits erfasste Mengen bleiben erhalten und erscheinen im Alpsommer weiter.</p></div>
+</section>
+<section id="v-flcpreis" hidden>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="fcpTitle">Preise</h2></div>
+  <p class="hint hb" id="fcpHint"></p>
+  <div id="fcpListe"></div>
+  <div class="card" id="fcpForm"><h3 id="fcpFormTitle">Neuer Posten</h3>
+    <label for="fcpArt">Artikel</label><input type="text" id="fcpArt" maxlength="60" autocomplete="off" placeholder="z. B. Tafelspitz">
+    <label style="margin-top:8px">Einheit</label><div class="chips" id="fcpEinh"></div>
+    <label for="fcpPreis" style="margin-top:8px">Preis in €</label><input type="text" id="fcpPreis" inputmode="decimal" autocomplete="off">
+    <label style="margin-top:8px">Gehört zu</label><div class="chips" id="fcpTyp"></div>
+    <div class="inl" style="margin-top:10px"><button class="ghost" id="fcpOk" style="flex:1">Speichern</button><button class="ghost" id="fcpCancel">Zurücksetzen</button></div>
+    <p class="msg" id="fcpMsg" role="status"></p></div>
+</section>
 <section id="v-abil" hidden>
   <div class="top"><button class="back" data-go="alpe" aria-label="Zurück">←</button><h2>Alpe · Übersicht</h2><button class="back" id="reloadAb" aria-label="Aktualisieren">↻</button></div>
   <div class="chips" id="ajc4" style="margin-bottom:12px"></div>
   <div id="abilBox"></div>
-  <div class="card"><h3 id="apTitle">Preise pro kg</h3>
-    <div class="inl" style="margin-top:0;align-items:center"><span style="width:110px">Butter</span><input type="text" id="apBU" inputmode="decimal" autocomplete="off"></div>
-    <div class="inl" style="align-items:center"><span style="width:110px">Sura Kees</span><input type="text" id="apSK" inputmode="decimal" autocomplete="off"></div>
-    <div class="inl" style="align-items:center"><span style="width:110px">Bergkäse</span><input type="text" id="apBK" inputmode="decimal" autocomplete="off"></div>
-    <button class="ghost" id="apSave" style="width:100%;margin-top:10px;padding:12px">Preise speichern</button>
-    <p class="msg" id="apMsg" role="status"></p>
-    <p class="hint" id="apHint">Die Preise gelten nur für diesen Alpsommer.</p></div>
   <div id="abilKaeufer"></div>
   <div class="card"><h3>Alpsommer teilen</h3>
     <div class="inl" style="margin-top:0"><button class="ghost" id="abPdf" style="flex:1;padding:12px">📄 Als PDF teilen</button></div>
@@ -818,7 +847,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { menubr: 'hof.menubr', cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 36;
+  var MIN_VERSION = 39;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -1067,7 +1096,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'alpeaendern': return { action: 'alpeaendern', art: q.art, eintrag: q.eintrag };
       case 'alpeweg': return { action: 'alpeweg', art: q.art, id: q.id, grund: q.grund || '' };
       case 'loeschen': return { action: 'loeschen', art: q.art, id: q.id, grund: q.grund || '' };
-      case 'alpepreise': return { action: 'alpepreise', jahr: q.jahr, preise: q.preise };
+      case 'alpepreise': return { action: 'alpepreise', jahr: q.jahr, preise: q.preise, grund: q.grund || '', stamm: !!q.stamm };
+      case 'alpestamm': return { action: 'alpepreisestamm', preise: q.preise };
+      case 'alpprodukt': return { action: 'alpprodukt', eintrag: q.eintrag };
+      case 'alpproduktaendern': return { action: 'alpproduktaendern', id: q.id, name: q.name };
+      case 'alpproduktweg': return { action: 'alpproduktweg', id: q.id, grund: q.grund || '' };
+      case 'fcpreis': return { action: 'fcpreis', eintrag: q.eintrag };
       case 'alpezahlung': return { action: 'alpezahlung', ids: q.ids, zahl: q.zahl };
       case 'kasse': return { action: 'kasse', eintrag: q.eintrag };
       case 'kassezaehlung': return { action: 'kassezaehlung', eintrag: q.eintrag };
@@ -1113,6 +1147,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'fausgartweg': return { action: 'fausgartweg', name: q.name, grund: q.grund || '' };
       case 'charge': return { action: 'charge', eintrag: q.eintrag };
       case 'chargeabschluss': return { action: 'chargeabschluss', id: q.id };
+      case 'chargeoeffnen': return { action: 'chargeoeffnen', id: q.id };
       case 'chargeweg': return { action: 'chargeweg', id: q.id, grund: q.grund || '' };
       case 'bezahlt': return { action: 'bezahlt', art: q.art, ids: q.ids, bezahlt: q.bezahlt };
       default: return { action: 'lohnarbeit', eintrag: q.eintrag };
@@ -1197,7 +1232,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -2382,7 +2417,25 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
 
   /* ============ Alpe (Alpsommer: Bezug, Verkauf, Kosten, Bilanz) ============ */
-  var ALP = [['bu', 'Butter'], ['sk', 'Sura Kees'], ['bk', 'Bergkäse']];
+  // Produkte der Alpe (Butter, Sura Kees, Bergkäse und alle weiteren aus den Stammdaten)
+  function alpProdukte() {
+    var base = (cache.alpe && Array.isArray(cache.alpe.produkte) && cache.alpe.produkte.length) ? cache.alpe.produkte : [{ id: 'bu', name: 'Butter' }, { id: 'sk', name: 'Sura Kees' }, { id: 'bk', name: 'Bergkäse' }];
+    var l = base.map(function (p) { return { id: p.id, name: p.name, weg: !!p.weg }; });
+    queue.forEach(function (q) {
+      if (q.type === 'alpprodukt') { if (!l.some(function (x) { return x.id === q.eintrag.id; })) l.push({ id: q.eintrag.id, name: q.eintrag.name, weg: false }); }
+      else if (q.type === 'alpproduktaendern') l.forEach(function (x) { if (x.id === q.id) x.name = q.name; });
+      else if (q.type === 'alpproduktweg') l.forEach(function (x) { if (x.id === q.id) x.weg = true; });
+    });
+    return l;
+  }
+  function alpAktiv() { return alpProdukte().filter(function (p) { return !p.weg; }); }
+  function prodId() { var s = ''; while (s.length < 6) s += Math.random().toString(36).slice(2); return 'pr_' + s.slice(0, 6); }
+  // Produkte für Übersicht, Käufer und PDF: aktive plus entfernte, die im gewählten Alpsommer noch Mengen haben
+  function alpListe() {
+    var es = alpYear('bezug').concat(alpYear('verkauf'));
+    return alpProdukte().filter(function (p) { return !p.weg || es.some(function (e) { return Number(e[p.id]) > 0; }); }).map(function (p) { return [p.id, p.name]; });
+  }
+  function alpAlle() { return alpProdukte().map(function (p) { return [p.id, p.name]; }); }
   var alpJahr = String(new Date().getFullYear()), alpEdit = { bezug: null, verkauf: null, kosten: null }, alpAsk = '';
   function kgTxt(n) { return Number(n).toLocaleString('de-AT', { minimumFractionDigits: 0, maximumFractionDigits: 3 }) + ' kg'; }
   function r3(n) { return Math.round(n * 1000) / 1000; }
@@ -2399,10 +2452,20 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     return out;
   }
-  // Preise gelten pro Alpsommer; fehlt ein Jahr, gilt der Standard
+  // Stammdaten-Preise (Vorgabe für neue Alpsommer); fehlt einem Jahr der eigene Preis, gilt dieser Standard
+  function alpStamm() {
+    var P = (cache.alpe && cache.alpe.preise) || {}, base = P.std || (typeof P.bu === 'number' ? P : {}), std = { bu: 13, sk: 12.5, bk: 14 };
+    Object.keys(base).forEach(function (k) { if (typeof base[k] === 'number') std[k] = base[k]; });
+    queue.forEach(function (q) {
+      if (q.type === 'alpestamm' || (q.type === 'alpepreise' && q.stamm)) std = Object.assign({}, std, q.preise);
+      else if (q.type === 'alpprodukt') std[q.eintrag.id] = q.eintrag.preis;
+    });
+    return std;
+  }
+  // Preise gelten pro Alpsommer; fehlt einem Produkt der eigene Preis, gilt der Stammdaten-Preis
   function alpPreise(jahr) {
     jahr = String(jahr || alpJahr);
-    var P = (cache.alpe && cache.alpe.preise) || {}, std = P.std || (typeof P.bu === 'number' ? P : { bu: 13, sk: 12.5, bk: 14 });
+    var P = (cache.alpe && cache.alpe.preise) || {}, std = alpStamm();
     var p = Object.assign({}, std, (P[jahr] && typeof P[jahr] === 'object') ? P[jahr] : {});
     queue.forEach(function (q) { if (q.type === 'alpepreise' && String(q.jahr) === jahr) p = Object.assign({}, p, q.preise); });
     return p;
@@ -2418,7 +2481,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   // Rechnung wie in der Excel-Liste: Menge x Preis; Eigenverbrauch = Bezug minus Verkauf
   function alpBilanz() {
     var p = alpPreise(), bz = alpYear('bezug'), vk = alpYear('verkauf'), ks = alpYear('kosten'), pr = {}, tv = 0, te = 0, tk = 0;
-    ALP.forEach(function (a) {
+    alpListe().forEach(function (a) {
       var k = a[0], b = 0, v = 0;
       bz.forEach(function (e) { b += Number(e[k]) || 0; }); vk.forEach(function (e) { v += Number(e[k]) || 0; });
       b = r3(b); v = r3(v);
@@ -2431,22 +2494,22 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     return { pr: pr, totalVk: tv, totalEv: te, kosten: kosten, kostenSum: tk, ohne: r2(tv - tk), mit: r2(tv - tk + te) };
   }
   function alpKaeufer() {
-    var p = alpPreise(), m = {}, order = [];
+    var p = alpPreise(), m = {}, order = [], pl = alpAlle();
     alpYear('verkauf').forEach(function (e) {
       var n = String(e.kunde || '').trim(), key = n.toLowerCase();
-      if (!m[key]) { m[key] = { name: n, bu: 0, sk: 0, bk: 0 }; order.push(key); }
-      ALP.forEach(function (a) { m[key][a[0]] = r3(m[key][a[0]] + (Number(e[a[0]]) || 0)); });
+      if (!m[key]) { m[key] = { name: n }; pl.forEach(function (a) { m[key][a[0]] = 0; }); order.push(key); }
+      pl.forEach(function (a) { m[key][a[0]] = r3(m[key][a[0]] + (Number(e[a[0]]) || 0)); });
     });
-    return order.map(function (k) { var o = m[k]; o.eur = r2(o.bu * p.bu + o.sk * p.sk + o.bk * p.bk); return o; })
+    return order.map(function (k) { var o = m[k], t = 0; pl.forEach(function (a) { t += o[a[0]] * (Number(p[a[0]]) || 0); }); o.eur = r2(t); return o; })
       .sort(function (a, b) { return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }); });
   }
   var avZ = '';
   function zahlTxt(z) { return z === 'bezahlt' ? 'bezahlt' : z === 'online' ? 'online bezahlt' : 'offen'; }
-  function alpMengen(e) { var t = []; ALP.forEach(function (a) { if (Number(e[a[0]]) > 0) t.push(a[1] + ' ' + kgTxt(e[a[0]])); }); return t.join(' · '); }
-  function alpEur(e, jahr) { var p = alpPreise(jahr || (e.datum ? String(e.datum).slice(0, 4) : alpJahr)); return r2((Number(e.bu) || 0) * p.bu + (Number(e.sk) || 0) * p.sk + (Number(e.bk) || 0) * p.bk); }
+  function alpMengen(e) { var t = []; alpAlle().forEach(function (a) { if (Number(e[a[0]]) > 0) t.push(a[1] + ' ' + kgTxt(e[a[0]])); }); return t.join(' · '); }
+  function alpEur(e, jahr) { var p = alpPreise(jahr || (e.datum ? String(e.datum).slice(0, 4) : alpJahr)), t = 0; alpAlle().forEach(function (a) { t += (Number(e[a[0]]) || 0) * (Number(p[a[0]]) || 0); }); return r2(t); }
   function alpJahrChips(id) {
     var c = $(id); if (!c) return; c.textContent = '';
-    alpJahre().forEach(function (y) { chip(c, 'Alpsommer ' + y + ((id === 'ajc5' && alpOffenJahre()[y]) ? ' ●' : ''), alpJahr === y, function () { alpJahr = y; ['apBU', 'apSK', 'apBK'].forEach(function (i) { delete $(i).dataset.dirty; }); renderAll(); }); });
+    alpJahre().forEach(function (y) { chip(c, 'Alpsommer ' + y + ((id === 'ajc5' && alpOffenJahre()[y]) ? ' ●' : ''), alpJahr === y, function () { alpJahr = y; alpPDirty(); renderAll(); }); });
     if (id === 'ajc0') chip(c, '＋ Neuer Alpsommer', false, function () { $('alNeuBox').hidden = false; $('alNeuJahr').value = String(Number(alpJahre()[0]) + 1); $('alNeuMsg').textContent = ''; $('alNeuJahr').focus(); });
   }
   function alpRow(art, e, main, sub, right) {
@@ -2465,7 +2528,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     r.appendChild(b); return r;
   }
   function renderAlpe() {
-    var any = ['alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen'].some(function (v) { return !$('v-' + v).hidden; });
+    var any = ['alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'apreis', 'alstamm'].some(function (v) { return !$('v-' + v).hidden; });
     var bil = alpBilanz();
     if ($('hAbil')) {
       var nb = alpYear('bezug').length, nv = alpYear('verkauf').length;
@@ -2478,7 +2541,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if ($('hAoffen')) $('hAoffen').textContent = off.length ? fmt(r2(off.reduce(function (s, k) { return s + k.eur; }, 0)), 2) + ' € offen' : (Object.keys(alpOffenJahre()).length ? 'in anderem Jahr offen' : 'alles bezahlt');
     if (!any) return;
     renderAoffen(off);
-    ['ajc0', 'ajc1', 'ajc2', 'ajc3', 'ajc4', 'ajc5'].forEach(alpJahrChips);
+    ['ajc0', 'ajc1', 'ajc2', 'ajc3', 'ajc4', 'ajc5', 'ajc6'].forEach(alpJahrChips);
+    alpFelderAlle(); renderAlstamm();
+    if ($('hApreis')) $('hApreis').textContent = 'Alpsommer ' + alpJahr;
     // Bezug
     var l = $('abListe'); l.textContent = '';
     var card = el('div', 'card'), bz = alpYear('bezug'); card.appendChild(el('h3', null, 'Bezug ' + alpJahr + ' (' + bz.length + ')'));
@@ -2513,7 +2578,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     // Übersicht
     var bx = $('abilBox'); bx.textContent = '';
     var bc = el('div', 'card'); bc.appendChild(el('h3', null, 'Alpsommer ' + alpJahr));
-    ALP.forEach(function (a) {
+    alpListe().forEach(function (a) {
       var o = bil.pr[a[0]];
       bc.appendChild(el('h3', null, o.name)); bc.lastChild.style.marginTop = '10px';
       [['Bezug von der Alpe', kgTxt(o.bezug)], ['Verkauf · ' + kgTxt(o.verk), fmt(o.vkEur, 2) + ' €'], ['Eigenverbrauch · ' + kgTxt(o.ev), fmt(o.evEur, 2) + ' €']].forEach(function (z) {
@@ -2529,7 +2594,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     bx.appendChild(bc);
     var pr = alpPreise(alpJahr);
     $('apTitle').textContent = 'Preise pro kg · Alpsommer ' + alpJahr; $('apHint').textContent = 'Die Preise gelten nur für den Alpsommer ' + alpJahr + '.';
-    [['apBU', 'bu'], ['apSK', 'sk'], ['apBK', 'bk']].forEach(function (x) { if (document.activeElement !== $(x[0]) && !$(x[0]).dataset.dirty) $(x[0]).value = fmt(pr[x[1]], 2); });
+    alpPreisFelder('apFelder', 'apf_', pr, alpListe().map(function (x) { return { id: x[0], name: x[1] }; }));
     var kl2 = $('abilKaeufer'); kl2.textContent = '';
     var kf = alpKaeufer();
     if (kf.length) {
@@ -2585,9 +2650,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var W = 1240, H = 1754, M = 100, RH = 46, perPage = 19, pages = [], idx = 0, rows = [{ h: 'Leistungen' }];
     k.items.forEach(function (e) {
       var p = alpPreise(String(e.datum).slice(0, 4));
-      ALP.forEach(function (a) {
-        var q = Number(e[a[0]]) || 0;
-        if (q > 0) rows.push({ d: e.datum, t: a[1] + ', ' + kgTxt(q) + ' × ' + fmt(p[a[0]], 2) + ' €', v: fmt(r2(q * p[a[0]]), 2) + ' €' });
+      alpAlle().forEach(function (a) {
+        var q = Number(e[a[0]]) || 0, pp = Number(p[a[0]]) || 0;
+        if (q > 0) rows.push({ d: e.datum, t: a[1] + ', ' + kgTxt(q) + ' × ' + fmt(pp, 2) + ' €', v: fmt(r2(q * pp), 2) + ' €' });
       });
     });
     rows.push({ s: 'Summe Leistungen', v: fmt(k.eur, 2) + ' €' });
@@ -2632,21 +2697,59 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var y = $('alNeuJahr').value.trim();
     if (!/^20\d\d$/.test(y)) { showMsg('alNeuMsg', 'Bitte ein Jahr mit vier Ziffern eingeben, z. B. 2027.', false); return; }
     if (alpJahre().indexOf(y) >= 0) { alpJahr = y; $('alNeuBox').hidden = true; renderAll(); return; }
-    var p = alpPreise(alpJahr);
-    queue.push({ type: 'alpepreise', jahr: y, preise: { bu: p.bu, sk: p.sk, bk: p.bk } });
+    var p = alpStamm(), np = {}; alpAktiv().forEach(function (x) { np[x.id] = Number(p[x.id]) || 0; });
+    queue.push({ type: 'alpepreise', jahr: y, preise: np, grund: 'Vorgabe aus den Stammdaten' });
     if (!wr(LS.queue, queue)) { queue.pop(); showMsg('alNeuMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
-    alpJahr = y; $('alNeuBox').hidden = true; ['apBU', 'apSK', 'apBK'].forEach(function (i) { delete $(i).dataset.dirty; });
+    alpJahr = y; $('alNeuBox').hidden = true; alpPDirty();
     renderAll(); setStatus(); sync();
   };
-  function alpSumLive() {
-    var sk = parseKg($('avSK').value), bk = parseKg($('avBK').value), bu = parseKg($('avBU').value);
-    $('avSum').textContent = (isNaN(sk) || isNaN(bk) || isNaN(bu)) ? '–' : fmt(alpEur({ sk: sk, bk: bk, bu: bu }, ($('avDatum').value || today()).slice(0, 4)), 2) + ' €';
+  // Eingabefelder (kg pro Produkt): werden nur neu gebaut, wenn sich die Produkte ändern, eingetippte Werte bleiben erhalten
+  var alpSig = {};
+  function alpFelder(boxId, pre, prods, onInput) {
+    var sig = prods.map(function (p) { return p.id + ':' + p.name; }).join('|'), box = $(boxId);
+    if (alpSig[boxId] === sig) return;
+    var old = {}; [].forEach.call(box.querySelectorAll('input'), function (i) { old[i.dataset.pid] = i.value; });
+    box.textContent = '';
+    prods.forEach(function (p) {
+      var inp = el('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'decimal'); inp.placeholder = p.name + ' in kg'; inp.autocomplete = 'off';
+      inp.style.marginTop = '8px'; inp.dataset.pid = p.id; inp.id = pre + p.id; if (old[p.id] !== undefined) inp.value = old[p.id];
+      if (onInput) inp.addEventListener('input', onInput);
+      box.appendChild(inp);
+    });
+    alpSig[boxId] = sig;
   }
-  ['avSK', 'avBK', 'avBU'].forEach(function (i) { $(i).addEventListener('input', alpSumLive); });
+  function alpFeldWert(pre, pid) { var i = $(pre + pid); return i ? i.value : ''; }
+  function alpFormProds(art) {
+    var ps = alpAktiv(), id = alpEdit[art];
+    if (id) { var e = allAlpe(art).filter(function (x) { return x.id === id; })[0]; if (e) alpProdukte().forEach(function (p) { if (p.weg && Number(e[p.id]) > 0) ps.push(p); }); }
+    return ps;
+  }
+  function alpFelderAlle() { alpFelder('abFelder', 'abf_', alpFormProds('bezug')); alpFelder('avFelder', 'avf_', alpFormProds('verkauf'), alpSumLive); }
+  // Preisfelder (€ pro kg) für Alpsommer und Stammdaten
+  function alpPreisFelder(boxId, pre, preise, prods) {
+    var sig = prods.map(function (p) { return p.id + ':' + p.name; }).join('|'), box = $(boxId);
+    if (alpSig[boxId] !== sig) {
+      box.textContent = '';
+      prods.forEach(function (p, i) {
+        var row = el('div', 'inl'); row.style.alignItems = 'center'; if (i === 0) row.style.marginTop = '0';
+        var lab = el('span', null, p.name); lab.style.width = '110px'; lab.style.flex = '0 0 110px';
+        var inp = el('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'decimal'); inp.autocomplete = 'off'; inp.id = pre + p.id; inp.dataset.pid = p.id;
+        inp.addEventListener('input', function () { this.dataset.dirty = '1'; });
+        row.appendChild(lab); row.appendChild(inp); box.appendChild(row);
+      });
+      alpSig[boxId] = sig;
+    }
+    prods.forEach(function (p) { var i = $(pre + p.id); if (i && document.activeElement !== i && !i.dataset.dirty) i.value = fmt(Number(preise[p.id]) || 0, 2); });
+  }
+  function alpPDirty() { ['apFelder', 'asFelder'].forEach(function (b) { [].forEach.call($(b).querySelectorAll('input'), function (i) { delete i.dataset.dirty; }); }); }
+  function alpSumLive() {
+    var e = {}, bad = false;
+    alpFormProds('verkauf').forEach(function (p) { var v = parseKg(alpFeldWert('avf_', p.id)); if (isNaN(v)) bad = true; e[p.id] = v; });
+    $('avSum').textContent = bad ? '–' : fmt(alpEur(e, ($('avDatum').value || today()).slice(0, 4)), 2) + ' €';
+  }
   $('avDatum').addEventListener('input', alpSumLive);
   $('avKunde').addEventListener('input', function () { renderAlpe(); });
   $('akArt').addEventListener('input', function () { renderAlpe(); });
-  ['apBU', 'apSK', 'apBK'].forEach(function (i) { $(i).addEventListener('input', function () { this.dataset.dirty = '1'; }); });
   var ALPF = {
     bezug: { dt: 'abDatum', save: 'abSave', msg: 'abMsg', cancel: 'abCancelRow', title: 'abTitle', t0: 'Bezug von der Alpe', btn0: 'Eintrag speichern' },
     verkauf: { dt: 'avDatum', save: 'avSave', msg: 'avMsg', cancel: 'avCancelRow', title: 'avTitle', t0: 'Alpe · Verkauf', btn0: 'Verkauf speichern' },
@@ -2654,15 +2757,16 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   };
   function alpFormClear(art) {
     var f = ALPF[art]; alpEdit[art] = null; $(f.dt).value = today(); $(f.cancel).hidden = true; $(f.title).textContent = f.t0; $(f.save).textContent = f.btn0;
-    if (art === 'bezug') { $('abSK').value = ''; $('abBK').value = ''; $('abBU').value = ''; }
-    if (art === 'verkauf') { avZ = ''; $('avKunde').value = ''; $('avSK').value = ''; $('avBK').value = ''; $('avBU').value = ''; }
+    if (art === 'bezug') { [].forEach.call($('abFelder').querySelectorAll('input'), function (i) { i.value = ''; }); }
+    if (art === 'verkauf') { avZ = ''; $('avKunde').value = ''; [].forEach.call($('avFelder').querySelectorAll('input'), function (i) { i.value = ''; }); }
     if (art === 'kosten') { $('akArt').value = ''; $('akBetrag').value = ''; }
   }
   function kgIn(n) { return n > 0 ? String(n).replace('.', ',') : ''; }
   function alpEditStart(art, e) {
     var f = ALPF[art]; alpEdit[art] = e.id; $(f.dt).value = e.datum; $(f.cancel).hidden = false; $(f.title).textContent = 'Eintrag ändern'; $(f.save).textContent = 'Änderung speichern';
-    if (art === 'bezug') { $('abSK').value = kgIn(e.sk); $('abBK').value = kgIn(e.bk); $('abBU').value = kgIn(e.bu); }
-    if (art === 'verkauf') { avZ = e.zahl || 'offen'; $('avKunde').value = e.kunde; $('avSK').value = kgIn(e.sk); $('avBK').value = kgIn(e.bk); $('avBU').value = kgIn(e.bu); }
+    alpFelderAlle();
+    if (art === 'bezug') { alpFormProds('bezug').forEach(function (p) { $('abf_' + p.id).value = kgIn(e[p.id]); }); }
+    if (art === 'verkauf') { avZ = e.zahl || 'offen'; $('avKunde').value = e.kunde; alpFormProds('verkauf').forEach(function (p) { $('avf_' + p.id).value = kgIn(e[p.id]); }); }
     if (art === 'kosten') { $('akArt').value = e.art; $('akBetrag').value = String(e.betrag).replace('.', ','); }
     $(f.msg).textContent = ''; renderAlpe(); window.scrollTo(0, 0);
   }
@@ -2674,11 +2778,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       if (!(b > 0)) { showMsg(f.msg, 'Bitte einen Betrag größer 0 eingeben.', false); return; }
       ein.art = n; ein.betrag = r2(b);
     } else {
-      var pre = art === 'bezug' ? 'ab' : 'av', sk = parseKg($(pre + 'SK').value), bk = parseKg($(pre + 'BK').value), bu = parseKg($(pre + 'BU').value);
+      var pre = art === 'bezug' ? 'abf_' : 'avf_', bad = false, sum = 0;
+      alpFormProds(art).forEach(function (p) { var v = parseKg(alpFeldWert(pre, p.id)); if (isNaN(v)) bad = true; else { ein[p.id] = v; sum += v; } });
       if (art === 'verkauf') { var k = $('avKunde').value.trim(); if (!k) { showMsg(f.msg, 'Bitte angeben, wer gekauft hat.', false); return; } ein.kunde = k; if (!avZ) { showMsg(f.msg, 'Bitte wählen: Bezahlt, Online oder Offen.', false); return; } ein.zahl = avZ; }
-      if (isNaN(sk) || isNaN(bk) || isNaN(bu)) { showMsg(f.msg, 'Bitte die Mengen als Zahl eingeben (z. B. 2,5).', false); return; }
-      if (sk + bk + bu <= 0) { showMsg(f.msg, 'Bitte mindestens eine Menge in kg eingeben.', false); return; }
-      ein.sk = sk; ein.bk = bk; ein.bu = bu;
+      if (bad) { showMsg(f.msg, 'Bitte die Mengen als Zahl eingeben (z. B. 2,5).', false); return; }
+      if (sum <= 0) { showMsg(f.msg, 'Bitte mindestens eine Menge in kg eingeben.', false); return; }
     }
     var edit = !!alpEdit[art];
     queue.push({ type: edit ? 'alpeaendern' : 'alpe', art: art, eintrag: ein });
@@ -2692,17 +2796,95 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('abCancel').onclick = function () { alpFormClear('bezug'); $('abMsg').textContent = ''; renderAlpe(); };
   $('avCancel').onclick = function () { alpFormClear('verkauf'); $('avMsg').textContent = ''; renderAlpe(); };
   $('akCancel').onclick = function () { alpFormClear('kosten'); $('akMsg').textContent = ''; renderAlpe(); };
+  // Dialog: Grund (Pflicht) und Frage, ob der Preis auch in die Stammdaten übernommen wird
+  function askPreis(titel, info, cb) {
+    var m = el('div', 'rmask'), b = el('div', 'rbox');
+    b.appendChild(el('b', null, titel));
+    (info || []).forEach(function (t) { b.appendChild(el('div', 's', t)); });
+    b.appendChild(el('div', 's', 'Warum wird der Preis geändert? (Pflichtfeld)'));
+    var inp = el('input'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = 'Grund eintippen'; b.appendChild(inp);
+    var qs = el('div', 's', 'Auch in die Stammdaten übernehmen?'); qs.style.fontWeight = '700'; qs.style.marginTop = '10px'; b.appendChild(qs);
+    var msg = el('p', 'msg'); b.appendChild(msg);
+    function close() { if (m.parentNode) m.parentNode.removeChild(m); }
+    function weiter(stamm) {
+      var g = inp.value.trim();
+      if (!g) { msg.textContent = 'Bitte einen Grund eintippen.'; msg.className = 'msg err'; inp.focus(); return; }
+      close(); cb(g.slice(0, 200), stamm);
+    }
+    b.appendChild(btns([['Abbrechen', close], ['Nein, nur hier', function () { weiter(false); }], ['Ja, auch Stammdaten', function () { weiter(true); }]]));
+    m.appendChild(b); document.body.appendChild(m); inp.focus();
+  }
   $('apSave').onclick = function () {
-    var w = { bu: parseEuro($('apBU').value), sk: parseEuro($('apSK').value), bk: parseEuro($('apBK').value) };
-    if (!(w.bu >= 0 && w.sk >= 0 && w.bk >= 0)) { showMsg('apMsg', 'Bitte alle drei Preise als Zahl eingeben.', false); return; }
-    queue.push({ type: 'alpepreise', jahr: alpJahr, preise: { bu: r2(w.bu), sk: r2(w.sk), bk: r2(w.bk) } });
-    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('apMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
-    ['apBU', 'apSK', 'apBK'].forEach(function (i) { delete $(i).dataset.dirty; });
-    renderAll(); setStatus(); showMsg('apMsg', '✓ Preise gespeichert', true); sync();
+    var alt = alpPreise(alpJahr), jahr = alpJahr, w = {}, bad = false, txt = [];
+    alpListe().forEach(function (a) { var v = parseEuro(alpFeldWert('apf_', a[0])); if (!(v >= 0)) bad = true; else w[a[0]] = r2(v); });
+    if (bad) { showMsg('apMsg', 'Bitte alle Preise als Zahl eingeben.', false); return; }
+    alpListe().forEach(function (a) { if (r2(w[a[0]]) !== r2(Number(alt[a[0]]) || 0)) txt.push(a[1] + ': ' + fmt(Number(alt[a[0]]) || 0, 2) + ' € → ' + fmt(w[a[0]], 2) + ' €'); });
+    if (!txt.length) { showMsg('apMsg', 'Keine Änderung.', false); return; }
+    askPreis('Preise für Alpsommer ' + jahr + ' ändern?', txt, function (grund, stamm) {
+      queue.push({ type: 'alpepreise', jahr: jahr, preise: w, grund: grund, stamm: stamm });
+      if (!wr(LS.queue, queue)) { queue.pop(); showMsg('apMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+      alpPDirty();
+      renderAll(); setStatus(); showMsg('apMsg', '✓ Preise gespeichert' + (stamm ? ' und in die Stammdaten übernommen' : ''), true); sync();
+    });
+  };
+  // Stammdaten Alpe (Zahnrad): Preise und Produkte
+  $('alGear').onclick = function () { alpPDirty(); $('asMsg').textContent = ''; $('asNeuBox').hidden = true; go('alstamm'); };
+  function alpProdName(v, ausser) {
+    var low = v.toLowerCase();
+    return alpAktiv().some(function (x) { return x.id !== ausser && x.name.toLowerCase() === low; }) ? 'Das Produkt „' + v + '“ gibt es schon. Es wird nichts zusammengeführt.' : '';
+  }
+  function renderAlstamm() {
+    if ($('v-alstamm').hidden) return;
+    var st = alpStamm(), ps = alpAktiv();
+    alpPreisFelder('asFelder', 'asf_', st, ps);
+    var box = $('asProd'); box.textContent = '';
+    ps.forEach(function (p) {
+      var r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, p.name)); r.appendChild(a);
+      r.appendChild(btns([['✎ Umbenennen', function () {
+        askRename('Produkt umbenennen', p.name, function (v) { queue.push({ type: 'alpproduktaendern', id: p.id, name: v }); wr(LS.queue, queue); renderAll(); setStatus(); sync(); },
+          'Alle bereits erfassten Mengen und Preise bleiben bei diesem Produkt.', function (v) { return alpProdName(v, p.id); });
+      }], ['✕ Entfernen', function () {
+        if (alpAktiv().length <= 1) { showMsg('asMsg', 'Das letzte Produkt kann nicht entfernt werden.', false); return; }
+        askRemove('Produkt „' + p.name + '“ entfernen?', function (g) { queue.push({ type: 'alpproduktweg', id: p.id, grund: g }); wr(LS.queue, queue); renderAll(); setStatus(); sync(); },
+          ['Bereits erfasste Mengen bleiben erhalten und erscheinen im Alpsommer weiter. Nur die Eingabefelder verschwinden.']);
+      }, 'warn']]));
+      box.appendChild(r);
+    });
+  }
+  $('asNeuBtn').onclick = function () { $('asNeuBox').hidden = false; $('asNeuName').value = ''; $('asNeuPreis').value = ''; $('asNeuMsg').textContent = ''; $('asNeuName').focus(); };
+  $('asNeuCancel').onclick = function () { $('asNeuBox').hidden = true; };
+  $('asNeuOk').onclick = function () {
+    var n = $('asNeuName').value.trim(), v = parseEuro($('asNeuPreis').value);
+    if (!n) { showMsg('asNeuMsg', 'Bitte einen Namen eintippen.', false); return; }
+    var fe = alpProdName(n, ''); if (fe) { showMsg('asNeuMsg', fe, false); return; }
+    if (!(v >= 0)) { showMsg('asNeuMsg', 'Bitte den Preis pro kg eintippen.', false); return; }
+    queue.push({ type: 'alpprodukt', eintrag: { id: prodId(), name: n, preis: r2(v) } });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('asNeuMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    $('asNeuBox').hidden = true; alpPDirty(); renderAll(); setStatus(); showMsg('asMsg', '✓ Produkt angelegt', true); sync();
+  };
+  $('asSave').onclick = function () {
+    var alt = alpStamm(), w = {}, bad = false, geaendert = [];
+    alpAktiv().forEach(function (p) { var v = parseEuro(alpFeldWert('asf_', p.id)); if (!(v >= 0)) bad = true; else w[p.id] = r2(v); });
+    if (bad) { showMsg('asMsg', 'Bitte alle Preise als Zahl eingeben.', false); return; }
+    Object.keys(w).forEach(function (id) { if (r2(w[id]) !== r2(Number(alt[id]) || 0)) geaendert.push(id); });
+    if (!geaendert.length) { showMsg('asMsg', 'Keine Änderung.', false); return; }
+    // Alpsommer ohne eigenen Preis für ein geändertes Produkt behalten den bisherigen Preis (sonst würden sie sich mit den Stammdaten mitändern)
+    var P = (cache.alpe && cache.alpe.preise) || {};
+    alpJahre().forEach(function (y) {
+      var eig = Object.assign({}, (P[y] && typeof P[y] === 'object') ? P[y] : {});
+      queue.forEach(function (q) { if (q.type === 'alpepreise' && String(q.jahr) === y) eig = Object.assign({}, eig, q.preise); });
+      var fehlt = {}, any = false, o = alpPreise(y);
+      geaendert.forEach(function (id) { if (eig[id] === undefined) { fehlt[id] = Number(o[id]) || 0; any = true; } });
+      if (any) queue.push({ type: 'alpepreise', jahr: y, preise: fehlt, grund: 'Bisherige Preise festgehalten' });
+    });
+    var nw = {}; geaendert.forEach(function (id) { nw[id] = w[id]; });
+    queue.push({ type: 'alpestamm', preise: nw });
+    if (!wr(LS.queue, queue)) { queue.pop(); showMsg('asMsg', 'Speichern am Handy nicht möglich (Speicher voll?).', false); return; }
+    alpPDirty(); renderAll(); setStatus(); showMsg('asMsg', '✓ Stammdaten-Preise gespeichert', true); sync();
   };
   function alpPdfRows() {
     var b = alpBilanz(), rows = [];
-    ALP.forEach(function (a) {
+    alpListe().forEach(function (a) {
       var o = b.pr[a[0]];
       rows.push({ h: o.name + ' (' + fmt(o.preis, 2) + ' € pro kg)' });
       rows.push({ t: 'Bezug von der Alpe: ' + kgTxt(o.bezug), x: 30 });
@@ -3416,10 +3598,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   /* ============ Fleisch / Würste (Gerüst, Inhalte folgen mit der Excel-Liste) ============ */
   var flSel = null;
   function flList() {
-    var l = cache.chargen.map(function (x) { return x; }), gone = {};
+    var l = cache.chargen.map(function (x) { return { id: x.id, name: x.name, monat: x.monat, art: x.art, abg: !!x.abg }; }), gone = {};
     queue.forEach(function (q) {
-      if (q.type === 'charge' && !brFind(l, q.eintrag.id)) l.push({ id: q.eintrag.id, name: q.eintrag.name, monat: q.eintrag.monat, art: q.eintrag.art });
-      if (q.type === 'chargeweg' || q.type === 'chargeabschluss') gone[q.id] = 1;
+      if (q.type === 'charge' && !brFind(l, q.eintrag.id)) l.push({ id: q.eintrag.id, name: q.eintrag.name, monat: q.eintrag.monat, art: q.eintrag.art, abg: false });
+      if (q.type === 'chargeweg') gone[q.id] = 1;
+      if (q.type === 'chargeabschluss' || q.type === 'chargeoeffnen') { var f = brFind(l, q.id); if (f) f.abg = q.type === 'chargeabschluss'; }
     });
     return l.filter(function (x) { return !gone[x.id]; });
   }
@@ -3444,16 +3627,20 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var flArtSel = 'Rindfleisch';
   function flLabel() { var c = flSel && brFind(flList(), flSel); return c ? c.name + ' ' + c.monat : ''; }
   function renderFleisch() {
-    renderFlbest(); renderFlliste(); renderFlangebot(); renderFlopen(); renderFlkund(); renderFlpreis(); renderFlanteil(); renderFleigen(); renderFlausg(); renderFlgew();
+    renderFlbest(); renderFlliste(); renderFlangebot(); renderFlopen(); renderFlkund(); renderFlpreis(); renderFlcpreis(); renderFlanteil(); renderFleigen(); renderFlausg(); renderFlgew();
     if ($('v-fleisch').hidden) return;
     var l = flList(), c = $('flChips'); c.textContent = '';
     if (flSel && !brFind(l, flSel)) flSel = null;
-    if (!flSel && l.length) flSel = l[l.length - 1].id;
-    l.forEach(function (x) { chip(c, x.name + ' ' + x.monat, flSel === x.id, function () { flSel = x.id; renderFleisch(); }); });
+    if (!flSel && l.length) { var of = l.filter(function (x) { return !x.abg; }); flSel = (of.length ? of : l)[(of.length ? of : l).length - 1].id; }
+    l.filter(function (x) { return !x.abg; }).forEach(function (x) { chip(c, x.name + ' ' + x.monat, flSel === x.id, function () { flSel = x.id; renderFleisch(); }); });
     chip(c, '＋ Neue Charge', false, function () {
       var d = new Date(); $('flNeuBox').hidden = false; flArtSel = 'Rindfleisch'; $('flName').value = 'Rindfleisch'; flArtChips(); $('flMon').value = pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2); $('flNeuMsg').textContent = ''; $('flName').focus();
     });
-    $('flLeer').hidden = !!l.length; $('flGrid').hidden = !l.length; $('flRemove').hidden = !flSel; $('flFinish').hidden = !flSel;
+    var ab = l.filter(function (x) { return x.abg; }), cb = $('flChipsAbg');
+    cb.textContent = ''; cb.hidden = !ab.length;
+    if (ab.length) { cb.appendChild(el('div', 's', 'Abgeschlossen (bleiben im Google Sheet):')); var cr = el('div'); cb.appendChild(cr); ab.forEach(function (x) { chip(cr, '✔ ' + x.name + ' ' + x.monat, flSel === x.id, function () { flSel = x.id; renderFleisch(); }); }); }
+    $('flLeer').hidden = !!l.length; $('flGrid').hidden = !l.length; $('flRemove').hidden = !flSel;
+    var cur = flCharge(); $('flFinish').hidden = !flSel; $('flFinish').textContent = cur && cur.abg ? '↺ Charge wieder öffnen' : '✔ Charge abschließen';
   }
   function flArtChips() {
     var b = $('flArt'); b.textContent = '';
@@ -3470,14 +3657,16 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     flSel = id; $('flNeuBox').hidden = true; renderFleisch();
   };
   $('flFinish').onclick = function () {
-    var id = flSel; if (!id) return; var s = fst();
+    var id = flSel; if (!id) return; var cur = flCharge();
+    if (cur && cur.abg) { brQ({ type: 'chargeoeffnen', id: id }); renderFleisch(); return; }
+    var s = fst();
     var offen = flOffenAnz(s, id), nz = s.best.filter(function (b) { return b.charge === id && b.best && b.pos.length && !b.geliefert; }).length;
     var o = bigOverlay(), m = o[0], bx = o[1];
     function close() { if (m.parentNode) m.parentNode.removeChild(m); }
     bx.appendChild(el('b', null, 'Charge „' + flLabel() + '“ abschließen?'));
-    bx.appendChild(el('div', 's', 'Zuerst legt das Google-Skript eine Sicherung als eigene Google-Tabelle im Drive an (Name „Hof-Sicherung …“, mit Bestellungen, Mengen, Eigenbedarf, Ausgaben und Gewinn). Erst danach wird alles dieser Charge aus dem Google Sheet und aus der App gelöscht. Kundenstamm und Preise bleiben immer.'));
+    bx.appendChild(el('div', 's', 'Es wird nichts gelöscht. Die Charge bleibt mit allen Daten im Google Sheet und rutscht in „Abgeschlossen“. Du kannst sie jederzeit wieder öffnen.'));
     if (offen || nz) { var w = el('div', 's', '⚠ ' + (offen ? offen + ' Rechnung(en) noch offen. ' : '') + (nz ? nz + ' Bestellung(en) noch nicht zugestellt.' : '')); w.style.fontWeight = '700'; bx.appendChild(w); }
-    bx.appendChild(btns([['Abbrechen', close], ['✔ Ja, sichern und löschen', function () { close(); flSel = null; brQ({ type: 'chargeabschluss', id: id }); }]]));
+    bx.appendChild(btns([['Abbrechen', close], ['✔ Ja, abschließen', function () { close(); brQ({ type: 'chargeabschluss', id: id }); renderFleisch(); }]]));
     m.appendChild(bx); document.body.appendChild(m);
   };
   $('flRemove').onclick = function () {
@@ -3504,7 +3693,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function fst() {
     var s = JSON.parse(JSON.stringify(cache.fleisch));
     s.preise.forEach(function (p) { if (!p.ab) p.ab = (p.jahr || new Date().getFullYear()) + '-01-01'; });
-    s.kunden.forEach(kNorm); if (!Array.isArray(s.angebot)) s.angebot = [];
+    s.kunden.forEach(kNorm); if (!Array.isArray(s.angebot)) s.angebot = []; if (!Array.isArray(s.cpreise)) s.cpreise = [];
     s.ausgarten = Array.isArray(s.ausgarten) ? s.ausgarten.slice() : ['Metzger', 'Wurstfleisch', 'Kühlanhänger', 'Trinkgeld'];
     queue.forEach(function (q) {
       if (q.type === 'fkunde') {
@@ -3515,6 +3704,15 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         var o = kNorm(Object.assign({}, q.eintrag));
         if (k2) Object.keys(o).forEach(function (kk) { if (kk !== 'lb' && kk !== 'll') k2[kk] = o[kk]; }); else s.kunden.push(o);
         if (q.alt !== q.eintrag.name) s.best.forEach(function (b) { if (b.kunde === q.alt) b.kunde = q.eintrag.name; });
+      } else if (q.type === 'fcpreis') {
+        var e5 = q.eintrag;
+        fupsert(s.cpreise, function (p) { return p.charge === e5.charge && p.typ === e5.typ && p.art === e5.art; }, { charge: e5.charge, typ: e5.typ, art: e5.art, einh: e5.einh, preis: e5.preis });
+        var ch5 = brFind(flList(), e5.charge);
+        if (!(ch5 && ch5.abg)) {
+          if (e5.typ === 'Fleisch') s.best.forEach(function (bb) { if (bb.charge === e5.charge && bb.typ === 'Fleisch') bb.pos.forEach(function (pp) { if (pp.art === e5.art && pp.einh === e5.einh) pp.preis = e5.preis; }); });
+          if (e5.typ === 'Eigen') s.eigen.forEach(function (ee) { if (ee.charge === e5.charge && ee.art === e5.art) ee.preis = e5.preis; });
+        }
+        if (e5.stamm) fupsert(s.preise, function (p) { return p.ab === today() && p.art === e5.art && p.typ === e5.typ; }, { ab: today(), art: e5.art, einh: e5.einh, preis: e5.preis, typ: e5.typ });
       } else if (q.type === 'fpreis') {
         var e = q.eintrag; fupsert(s.preise, function (p) { return p.ab === e.ab && p.art === e.art && p.typ === e.typ; }, { ab: e.ab, art: e.art, einh: e.einh, preis: e.preis, typ: e.typ });
       } else if (q.type === 'fbest') {
@@ -3557,6 +3755,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   // Preis, der an einem Tag gilt: der neueste Eintrag mit Datum bis dahin (sonst der älteste)
   function flPriceAt(s, art, typ, date) {
+    if (flSel && s.cpreise) {
+      var cp = null; s.cpreise.forEach(function (p) { if (p.charge === flSel && p.typ === typ && p.art === art) cp = p; });
+      if (cp) return { ab: '0000-00-00', art: art, einh: cp.einh, preis: cp.preis, typ: typ };
+    }
     var best = null, first = null;
     s.preise.forEach(function (p) {
       if (p.art !== art || p.typ !== typ) return;
@@ -3565,8 +3767,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     return best || first;
   }
-  function flArts(s, typ) {
+  function flArts(s, typ, glob) {
     var seen = {}, l = [];
+    if (!glob && flSel && s.cpreise) s.cpreise.forEach(function (p) { if (p.charge === flSel && p.typ === typ && !seen[p.art]) { seen[p.art] = 1; l.push(p.art); } });
     s.preise.forEach(function (p) { if (p.typ === typ && !seen[p.art]) { seen[p.art] = 1; l.push(p.art); } });
     return l;
   }
@@ -3993,6 +4196,54 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   };
 
   /* --- Preise (mit Datum, nie rückwirkend) --- */
+  /* --- Preise dieser Charge (Kopie der Stammdaten, nur für diese Charge änderbar) --- */
+  var fcpEdit = null, fcpEinh = 'kg', fcpTyp = 'Fleisch';
+  var FCP_GRP = [['Fleisch', 'Verkauf · Fleisch'], ['Wurst', 'Verkauf · Wurst / Sonstiges (Vorschläge)'], ['Eigen', 'Eigenbedarf']];
+  function fcpOffen() { var c = flCharge(); return !!c && !c.abg; }
+  function fcpFormReset() {
+    fcpEdit = null; $('fcpArt').value = ''; $('fcpArt').readOnly = false; $('fcpPreis').value = ''; $('fcpFormTitle').textContent = 'Neuer Posten'; $('fcpMsg').textContent = '';
+  }
+  function renderFlcpreis() {
+    if ($('v-flcpreis').hidden) return;
+    var s = fst(), ch = flCharge(), open = fcpOffen();
+    $('fcpTitle').textContent = 'Preise · ' + (flLabel() || 'Charge');
+    $('fcpHint').textContent = !ch ? 'Bitte zuerst eine Charge wählen.' : open ? 'Diese Preise gelten nur für diese Charge. Offene Chargen rechnen alle Bestellungen mit diesen Preisen. Beim Ändern fragt die App nach dem Grund und ob der Preis auch in die Stammdaten (Zahnrad oben bei Fleisch) übernommen werden soll.' : 'Diese Charge ist abgeschlossen, ihre Preise bleiben unverändert. Zum Ändern die Charge wieder öffnen.';
+    $('fcpForm').hidden = !open;
+    var eb = $('fcpEinh'); eb.textContent = ''; ['kg', 'Pkg', 'Stk'].forEach(function (u) { chip(eb, u, fcpEinh === u, function () { fcpEinh = u; renderFlcpreis(); }); });
+    var tb = $('fcpTyp'); tb.textContent = ''; [['Fleisch', 'Fleisch'], ['Wurst', 'Wurst / Sonstiges'], ['Eigen', 'Eigenbedarf']].forEach(function (x) { chip(tb, x[1], fcpTyp === x[0], function () { if (!fcpEdit) { fcpTyp = x[0]; renderFlcpreis(); } }); });
+    var box = $('fcpListe'); box.textContent = '';
+    FCP_GRP.forEach(function (g) {
+      var arts = flArts(s, g[0]); if (!arts.length) return;
+      var card = el('div', 'card'); card.appendChild(el('h3', null, g[1]));
+      arts.forEach(function (art) {
+        var pe = flPriceAt(s, art, g[0], today()); if (!pe) return;
+        var r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, art + ' (' + pe.einh + ')')); a.appendChild(el('div', 's', fmt(pe.preis, 2) + ' €')); r.appendChild(a);
+        if (open) r.appendChild(btns([['✎ Ändern', function () {
+          fcpEdit = { typ: g[0], art: art }; fcpTyp = g[0]; fcpEinh = pe.einh; $('fcpArt').value = art; $('fcpArt').readOnly = true; $('fcpPreis').value = String(pe.preis).replace('.', ',');
+          $('fcpFormTitle').textContent = 'Preis ändern'; $('fcpMsg').textContent = ''; renderFlcpreis(); $('fcpPreis').focus(); window.scrollTo(0, document.body.scrollHeight);
+        }]]));
+        card.appendChild(r);
+      });
+      box.appendChild(card);
+    });
+  }
+  $('fcpCancel').onclick = function () { fcpFormReset(); renderFlcpreis(); };
+  $('fcpOk').onclick = function () {
+    if (!fcpOffen()) return;
+    var art = $('fcpArt').value.trim(), pr = $('fcpPreis').value.trim(), id = flSel;
+    if (!art) { showMsg('fcpMsg', 'Bitte einen Artikel eintragen.', false); return; }
+    if (!pr || flNum(pr) < 0) { showMsg('fcpMsg', 'Bitte einen Preis eintragen.', false); return; }
+    var s = fst(), typ = fcpTyp, alt = flPriceAt(s, art, typ, today()), neu = r2(flNum(pr));
+    if (!fcpEdit && alt) { showMsg('fcpMsg', 'Den Posten „' + art + '“ gibt es schon. Bitte beim Posten auf „Ändern“ tippen.', false); return; }
+    if (alt && r2(alt.preis) === neu && alt.einh === fcpEinh) { showMsg('fcpMsg', 'Keine Änderung.', false); return; }
+    var info = [alt ? art + ': ' + fmt(alt.preis, 2) + ' € → ' + fmt(neu, 2) + ' €' : 'Neu: ' + art + ' (' + fcpEinh + ') ' + fmt(neu, 2) + ' €', 'Gilt für „' + flLabel() + '“' + (typ === 'Fleisch' ? ' und rechnet die gespeicherten Bestellungen neu.' : '.')];
+    askPreis(alt ? 'Preis ändern?' : 'Neuen Posten anlegen?', info, function (grund, stamm) {
+      brQ({ type: 'fcpreis', eintrag: { charge: id, typ: typ, art: art, einh: fcpEinh, preis: neu, grund: grund, stamm: stamm } });
+      fcpFormReset(); renderAll(); showMsg('fcpMsg', '✓ Gespeichert' + (stamm ? ' und in die Stammdaten übernommen.' : '.'), true);
+    });
+  };
+  $('flGear').onclick = function () { go('flpreis'); };
+
   function renderFlpreis() {
     if ($('v-flpreis').hidden) return;
     var s = fst(), cur = new Date().getFullYear(), ys = {}; ys[cur] = 1; s.preise.forEach(function (p) { ys[Number(p.ab.slice(0, 4))] = 1; });
@@ -4005,7 +4256,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var box = $('flpListe'); box.textContent = '';
     var y0 = flPJahr + '-01-01', y1 = flPJahr + '-12-31';
     [['Fleisch', 'Fleisch'], ['Wurst', 'Wurst / Sonstiges (Vorschläge)'], ['Eigen', 'Eigenbedarf']].forEach(function (g) {
-      var arts = flArts(s, g[0]); if (!arts.length) return;
+      var arts = flArts(s, g[0], true); if (!arts.length) return;
       var card = el('div', 'card'); card.appendChild(el('h3', null, g[1]));
       arts.forEach(function (art) {
         var es = s.preise.filter(function (p) { return p.art === art && p.typ === g[0]; }).sort(function (a, b) { return a.ab < b.ab ? -1 : 1; });
@@ -4222,8 +4473,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     z2(summe, 'Gewinn', fmt(r2(ein - aus), 2) + ' €', true); z2(summe, 'Gewinn mit Eigen', fmt(r2(ein + eig - aus), 2) + ' €', true);
     box.appendChild(summe);
   }
-  var FLB = { flB1: 'flanteil', flB2: 'flbest', flB3: 'flausg', flB4: 'fleigen', flB5: 'flopen', flB6: 'flkund', flB7: 'flpreis', flB8: 'flgew', flB9: 'flangebot' };
-  Object.keys(FLB).forEach(function (id) { $(id).onclick = function () { if (id === 'flB3') { flgSel = ''; flAEdit = null; flgClose(); $('flgBetrag').value = ''; $('flgMsg').textContent = ''; } if (id === 'flB6') flKEdit = null; if (id === 'flB9') { flAgEdit = null; flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; } if (id === 'flB2') flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; if (id === 'flB1') flAnVals = null; if (id === 'flB4') flEiVals = null; go(FLB[id]); }; });
+  var FLB = { flB1: 'flanteil', flB2: 'flbest', flB3: 'flausg', flB4: 'fleigen', flB5: 'flopen', flB6: 'flkund', flB7: 'flcpreis', flB8: 'flgew', flB9: 'flangebot' };
+  Object.keys(FLB).forEach(function (id) { $(id).onclick = function () { if (id === 'flB3') { flgSel = ''; flAEdit = null; flgClose(); $('flgBetrag').value = ''; $('flgMsg').textContent = ''; } if (id === 'flB6') flKEdit = null; if (id === 'flB7') fcpFormReset(); if (id === 'flB9') { flAgEdit = null; flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; } if (id === 'flB2') flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; if (id === 'flB1') flAnVals = null; if (id === 'flB4') flEiVals = null; go(FLB[id]); }; });
 
   /* ============ Hauptmenü: Reihenfolge und Ausblenden ============ */
   var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur']];
@@ -4234,7 +4485,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     brunst: { ls: LS.menubr, items: MENU_BR, grid: '#v-brunst .grid', view: 'brunst' },
     best: { ls: 'hof.menu.best', items: KAT5, grid: '#v-best .grid', view: 'best' },
     wart: { ls: 'hof.menu.wart', items: KAT5, grid: '#v-wart .grid', view: 'wart' },
-    alpe: { ls: 'hof.menu.alpe', items: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['abil', 'Übersicht']], grid: '#v-alpe .grid', view: 'alpe' },
+    alpe: { ls: 'hof.menu.alpe', items: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['apreis', 'Preise'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['abil', 'Übersicht']], grid: '#v-alpe .grid', view: 'alpe' },
     einn: { ls: 'hof.menu.einn', items: [['lohn', 'Lohnarbeit (erfassen und Übersicht)'], ['verk', 'Verkauf (erfassen und Übersicht)']], grid: '#v-einn .grid', view: 'einn' },
     fleisch: { ls: 'hof.menu.fleisch', items: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']], grid: '#flGrid', view: 'fleisch' },
     ausg: { ls: 'hof.menu.ausg', items: [['lohn', 'Lohnarbeit (erfassen und Übersicht)'], ['ausg', 'Ausgabe (erfassen und Übersicht)']], grid: '#v-ausg .grid', view: 'ausg' }
