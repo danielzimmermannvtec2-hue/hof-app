@@ -847,7 +847,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { menubr: 'hof.menubr', cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 39;
+  var MIN_VERSION = 40;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -2480,7 +2480,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function alpYear(art) { return allAlpe(art).filter(function (e) { return String(e.datum).slice(0, 4) === alpJahr; }).sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; }); }
   // Rechnung wie in der Excel-Liste: Menge x Preis; Eigenverbrauch = Bezug minus Verkauf
   function alpBilanz() {
-    var p = alpPreise(), bz = alpYear('bezug'), vk = alpYear('verkauf'), ks = alpYear('kosten'), pr = {}, tv = 0, te = 0, tk = 0;
+    var p = alpPreise(), bz = alpYear('bezug'), vk = alpYear('verkauf').filter(function (e) { return e.zahl !== 'gratis'; }), ks = alpYear('kosten'), pr = {}, tv = 0, te = 0, tk = 0;
     alpListe().forEach(function (a) {
       var k = a[0], b = 0, v = 0;
       bz.forEach(function (e) { b += Number(e[k]) || 0; }); vk.forEach(function (e) { v += Number(e[k]) || 0; });
@@ -2495,7 +2495,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function alpKaeufer() {
     var p = alpPreise(), m = {}, order = [], pl = alpAlle();
-    alpYear('verkauf').forEach(function (e) {
+    alpYear('verkauf').filter(function (e) { return e.zahl !== 'gratis'; }).forEach(function (e) {
       var n = String(e.kunde || '').trim(), key = n.toLowerCase();
       if (!m[key]) { m[key] = { name: n }; pl.forEach(function (a) { m[key][a[0]] = 0; }); order.push(key); }
       pl.forEach(function (a) { m[key][a[0]] = r3(m[key][a[0]] + (Number(e[a[0]]) || 0)); });
@@ -2504,7 +2504,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       .sort(function (a, b) { return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }); });
   }
   var avZ = '';
-  function zahlTxt(z) { return z === 'bezahlt' ? 'bezahlt' : z === 'online' ? 'online bezahlt' : 'offen'; }
+  function zahlTxt(z) { return z === 'bezahlt' ? 'bezahlt' : z === 'online' ? 'online bezahlt' : z === 'gratis' ? 'gratis (Eigenverbrauch)' : 'offen'; }
   function alpMengen(e) { var t = []; alpAlle().forEach(function (a) { if (Number(e[a[0]]) > 0) t.push(a[1] + ' ' + kgTxt(e[a[0]])); }); return t.join(' · '); }
   function alpEur(e, jahr) { var p = alpPreise(jahr || (e.datum ? String(e.datum).slice(0, 4) : alpJahr)), t = 0; alpAlle().forEach(function (a) { t += (Number(e[a[0]]) || 0) * (Number(p[a[0]]) || 0); }); return r2(t); }
   function alpJahrChips(id) {
@@ -2558,10 +2558,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var vl = $('avListe'); vl.textContent = '';
     var vcard = el('div', 'card'), vk = alpYear('verkauf'); vcard.appendChild(el('h3', null, 'Verkäufe ' + alpJahr + ' (' + vk.length + ')'));
     if (!vk.length) vcard.appendChild(el('p', 'hint', 'Noch kein Verkauf.'));
-    vk.forEach(function (e) { vcard.appendChild(alpRow('verkauf', e, e.kunde, deDate(e.datum) + ' · ' + alpMengen(e) + ' · ' + zahlTxt(e.zahl), fmt(alpEur(e), 2) + ' €')); });
+    vk.forEach(function (e) { vcard.appendChild(alpRow('verkauf', e, e.kunde, deDate(e.datum) + ' · ' + alpMengen(e) + ' · ' + zahlTxt(e.zahl), e.zahl === 'gratis' ? 'gratis' : fmt(alpEur(e), 2) + ' €')); });
     vl.appendChild(vcard);
     var zc = $('avZahl'); zc.textContent = '';
-    [['bezahlt', 'Bezahlt'], ['online', 'Online'], ['offen', 'Offen']].forEach(function (z) { chip(zc, z[1], avZ === z[0], function () { avZ = z[0]; renderAlpe(); }); });
+    [['bezahlt', 'Bezahlt'], ['online', 'Online'], ['offen', 'Offen'], ['gratis', 'Gratis']].forEach(function (z) { chip(zc, z[1], avZ === z[0], function () { avZ = z[0]; renderAlpe(); }); });
     alpSumLive();
     // Kosten
     var seen = {}, kc = $('akChips'); kc.textContent = '';
@@ -2780,7 +2780,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     } else {
       var pre = art === 'bezug' ? 'abf_' : 'avf_', bad = false, sum = 0;
       alpFormProds(art).forEach(function (p) { var v = parseKg(alpFeldWert(pre, p.id)); if (isNaN(v)) bad = true; else { ein[p.id] = v; sum += v; } });
-      if (art === 'verkauf') { var k = $('avKunde').value.trim(); if (!k) { showMsg(f.msg, 'Bitte angeben, wer gekauft hat.', false); return; } ein.kunde = k; if (!avZ) { showMsg(f.msg, 'Bitte wählen: Bezahlt, Online oder Offen.', false); return; } ein.zahl = avZ; }
+      if (art === 'verkauf') { var k = $('avKunde').value.trim(); if (!k) { showMsg(f.msg, 'Bitte angeben, wer gekauft hat.', false); return; } ein.kunde = k; if (!avZ) { showMsg(f.msg, 'Bitte wählen: Bezahlt, Online, Offen oder Gratis.', false); return; } ein.zahl = avZ; }
       if (bad) { showMsg(f.msg, 'Bitte die Mengen als Zahl eingeben (z. B. 2,5).', false); return; }
       if (sum <= 0) { showMsg(f.msg, 'Bitte mindestens eine Menge in kg eingeben.', false); return; }
     }
