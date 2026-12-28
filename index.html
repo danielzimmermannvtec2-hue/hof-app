@@ -2484,8 +2484,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     alpListe().forEach(function (a) {
       var k = a[0], b = 0, v = 0;
       bz.forEach(function (e) { b += Number(e[k]) || 0; }); vk.forEach(function (e) { v += Number(e[k]) || 0; });
-      b = r3(b); v = r3(v);
-      pr[k] = { name: a[1], preis: Number(p[k]) || 0, bezug: b, verk: v, ev: r3(b - v), vkEur: r2(v * (Number(p[k]) || 0)), evEur: r2((b - v) * (Number(p[k]) || 0)) };
+      var gr = 0; alpYear('verkauf').forEach(function (e) { if (e.zahl === 'gratis') gr += Number(e[k]) || 0; });
+      b = r3(b); v = r3(v); gr = r3(gr);
+      pr[k] = { name: a[1], preis: Number(p[k]) || 0, bezug: b, verk: v, gr: gr, grEur: r2(gr * (Number(p[k]) || 0)), ev: r3(b - v), vkEur: r2(v * (Number(p[k]) || 0)), evEur: r2((b - v) * (Number(p[k]) || 0)) };
       tv += pr[k].vkEur; te += pr[k].evEur;
     });
     var kosten = {};
@@ -2581,7 +2582,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     alpListe().forEach(function (a) {
       var o = bil.pr[a[0]];
       bc.appendChild(el('h3', null, o.name)); bc.lastChild.style.marginTop = '10px';
-      [['Bezug von der Alpe', kgTxt(o.bezug)], ['Verkauf · ' + kgTxt(o.verk), fmt(o.vkEur, 2) + ' €'], ['Eigenverbrauch · ' + kgTxt(o.ev), fmt(o.evEur, 2) + ' €']].forEach(function (z) {
+      [['Bezug von der Alpe', kgTxt(o.bezug)], ['Verkauf · ' + kgTxt(o.verk), fmt(o.vkEur, 2) + ' €'], ['Eigenverbrauch · ' + kgTxt(o.ev), fmt(o.evEur, 2) + ' €']].concat(o.gr > 0 ? [['davon gratis · ' + kgTxt(o.gr), fmt(o.grEur, 2) + ' €']] : []).forEach(function (z) {
         var r = el('div', 'e'); r.appendChild(el('div', null, z[0])); r.appendChild(el('b', null, z[1])); bc.appendChild(r);
       });
     });
@@ -2890,6 +2891,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       rows.push({ t: 'Bezug von der Alpe: ' + kgTxt(o.bezug), x: 30 });
       rows.push({ t: 'Verkauf: ' + kgTxt(o.verk), x: 30, v: fmt(o.vkEur, 2) + ' €' });
       rows.push({ t: 'Eigenverbrauch: ' + kgTxt(o.ev), x: 30, v: fmt(o.evEur, 2) + ' €' });
+      if (o.gr > 0) rows.push({ t: 'davon gratis: ' + kgTxt(o.gr), x: 50, v: fmt(o.grEur, 2) + ' €' });
     });
     rows.push({ h: 'Zusammenfassung' });
     rows.push({ t: 'Total Verkauf', x: 30, v: fmt(b.totalVk, 2) + ' €' });
