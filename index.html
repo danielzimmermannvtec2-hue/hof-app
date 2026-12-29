@@ -214,8 +214,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-mk="huoffen" data-go="huoffen"><span class="ic">📮</span><span>Offene Rechnungen<br><small id="hHuoffen">wer hat noch offen</small></span><span class="bdg" id="bdHuoffen" hidden></span></button>
     <button class="big wide" data-mk="hueier" data-go="hueier"><span class="ic">🔢</span><span>Eier zählen<br><small id="hHueier">gelegt und angepickt</small></span></button>
     <button class="big wide" data-mk="hukasse" data-go="hukasse"><span class="ic">🧮</span><span>Kassazählung<br><small id="hHukasse">Bargeld und Online</small></span></button>
-    <button class="big wide" data-mk="huaufg" data-go="wber:Hühner"><span class="ic">📝</span><span>Aufgaben<br><small id="hHuaufg">mit Kalender-Erinnerung</small></span><span class="bdg" id="bdHuaufg" hidden></span></button>
-    <button class="big wide" data-mk="hubest" data-go="bkat:Hühner"><span class="ic">🛒</span><span>Bestellung<br><small id="hHubest">Futter, Einstreu …</small></span><span class="bdg" id="bdHubest" hidden></span></button>
+    <button class="big wide" data-mk="huaufg" data-go="wber:Hühner"><span class="ic">📝</span><span>Aufgaben<br><small id="wk-Hühner">mit Kalender-Erinnerung</small></span><span class="bdg" id="bdw-Hühner" hidden></span></button>
+    <button class="big wide" data-mk="hubest" data-go="bkat:Hühner"><span class="ic">🛒</span><span>Bestellung<br><small id="hk-Hühner">Futter, Einstreu …</small></span><span class="bdg" id="bdb-Hühner" hidden></span></button>
     <button class="big wide" data-mk="hubil" data-go="hubil"><span class="ic">📊</span><span>Übersicht<br><small id="hHubil">Einnahmen und Ausgaben</small></span></button>
   </div>
 </section>
@@ -617,7 +617,6 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-mk="Garage" data-go="bkat:Garage"><span class="ic">🚗</span><span>Garage<br><small id="hk-Garage">offen</small></span><span class="bdg" id="bdb-Garage" hidden></span></button>
     <button class="big wide" data-mk="Maschinen" data-go="bkat:Maschinen"><span class="ic">🚜</span><span>Maschinen<br><small id="hk-Maschinen">offen</small></span><span class="bdg" id="bdb-Maschinen" hidden></span></button>
     <button class="big wide" data-mk="Haushalt" data-go="bkat:Haushalt"><span class="ic">🏠</span><span>Haushalt<br><small id="hk-Haushalt">offen</small></span><span class="bdg" id="bdb-Haushalt" hidden></span></button>
-    <button class="big wide" data-mk="Hühner" data-go="bkat:Hühner"><span class="ic">🐔</span><span>Hühner<br><small id="hk-Hühner">offen</small></span><span class="bdg" id="bdb-Hühner" hidden></span></button>
     <button class="big wide" data-mk="Sonstiges" data-go="bkat:Sonstiges"><span class="ic">📦</span><span>Sonstiges<br><small id="hk-Sonstiges">offen</small></span><span class="bdg" id="bdb-Sonstiges" hidden></span></button>
   </div>
   <div class="card" style="margin-top:14px"><h3>Alle offenen Bestellungen teilen</h3>
@@ -852,7 +851,6 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-mk="Garage" data-go="wber:Garage"><span class="ic">🚗</span><span>Garage<br><small id="wk-Garage">–</small></span><span class="bdg" id="bdw-Garage" hidden></span></button>
     <button class="big wide" data-mk="Maschinen" data-go="wber:Maschinen"><span class="ic">🚜</span><span>Maschinen<br><small id="wk-Maschinen">–</small></span><span class="bdg" id="bdw-Maschinen" hidden></span></button>
     <button class="big wide" data-mk="Haushalt" data-go="wber:Haushalt"><span class="ic">🏠</span><span>Haushalt<br><small id="wk-Haushalt">–</small></span><span class="bdg" id="bdw-Haushalt" hidden></span></button>
-    <button class="big wide" data-mk="Hühner" data-go="wber:Hühner"><span class="ic">🐔</span><span>Hühner<br><small id="wk-Hühner">–</small></span><span class="bdg" id="bdw-Hühner" hidden></span></button>
     <button class="big wide" data-mk="Sonstiges" data-go="wber:Sonstiges"><span class="ic">📦</span><span>Sonstiges<br><small id="wk-Sonstiges">–</small></span><span class="bdg" id="bdw-Sonstiges" hidden></span></button>
   </div>
   <div class="card" style="margin-top:14px"><h3>Übersicht teilen (alle Bereiche)</h3>
@@ -1412,6 +1410,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]'); if (!b) return;
     var p = b.getAttribute('data-go').split(':');
+    if ((p[0] === 'best' && bk === 'Hühner' && b.closest('#v-bkat')) || (p[0] === 'wart' && wb === 'Hühner' && b.closest('#v-wber'))) p = ['huehner'];
     if (p[0] === 'bkat' && p[1]) { bk = p[1]; oSel = {}; oOrder = []; }
     if (p[0] === 'wber' && p[1]) { wb = p[1]; }
     if (p[1] && FK[p[1]]) { if (p[1] !== fk) { editIdA = null; editOrigA = null; clearFormA(); } fk = p[1]; }
@@ -1911,7 +1910,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ============ Bestellungen (nach Kategorie) ============ */
-  var KATS = ['Stall', 'Garage', 'Maschinen', 'Haushalt', 'Hühner', 'Sonstiges'], bk = 'Stall';
+  var KATS = ['Stall', 'Garage', 'Maschinen', 'Haushalt', 'Hühner', 'Sonstiges'], KATS_ALLE = ['Stall', 'Garage', 'Maschinen', 'Haushalt', 'Sonstiges'], bk = 'Stall';
   var oSel = {}, oOrder = [], oConfirm = false;
   function artikelKat() { return sortDe(cache.artikel.filter(function (a) { return a.kat === bk; }).map(function (a) { return a.name; })); }
   function renderBform() {
@@ -1997,10 +1996,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     else showMsg(msgId, 'Teilen wird hier nicht unterstützt, bitte „E-Mail“ nutzen.', false);
   }
   function bestellText(kat) {
-    var list = allBest().filter(function (e) { return !e.bezahlt && (!kat || e.kat === kat); });
+    var list = allBest().filter(function (e) { return !e.bezahlt && (kat ? e.kat === kat : e.kat !== 'Hühner'); });
     var t = ['Burahof Zimmermann – Bestellliste ' + deDate(today()), ''];
     if (!list.length) { t.push('Keine offenen Bestellungen.'); return { text: t.join('\n'), n: 0 }; }
-    (kat ? [kat] : KATS).forEach(function (k) {
+    (kat ? [kat] : KATS_ALLE).forEach(function (k) {
       var l = list.filter(function (e) { return e.kat === k; }).sort(function (a, b) { return a.artikel.localeCompare(b.artikel, 'de'); });
       if (!l.length) return;
       if (!kat) t.push(k + ':');
@@ -2010,10 +2009,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     return { text: t.join('\n').trim(), n: list.length };
   }
   function bestellPdf(kat, msgId) {
-    var list = allBest().filter(function (e) { return !e.bezahlt && (!kat || e.kat === kat); });
+    var list = allBest().filter(function (e) { return !e.bezahlt && (kat ? e.kat === kat : e.kat !== 'Hühner'); });
     if (!list.length) { showMsg(msgId, 'Keine offenen Bestellungen.', false); return; }
     var rows = [];
-    (kat ? [kat] : KATS).forEach(function (k) {
+    (kat ? [kat] : KATS_ALLE).forEach(function (k) {
       var l = list.filter(function (e) { return e.kat === k; }).sort(function (a, b) { return a.artikel.localeCompare(b.artikel, 'de'); });
       if (!l.length) return;
       if (!kat) rows.push({ h: k });
@@ -2086,8 +2085,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var ws = allWart(), an = allAnl(), t = today();
     function bereichOf(w) { var a = anlById(w.anlage); return a ? a.bereich : null; }
     ws = ws.filter(function (w) { return bereichOf(w); });
-    var due = ws.filter(function (w) { return w.termin <= t; }).length;
-    $('hWart').textContent = due ? due + ' fällig' : (ws.length ? ws.length + ' geplant' : 'Anlagen und Termine');
+    var wsA = ws.filter(function (w) { return bereichOf(w) !== 'Hühner'; });
+    var due = wsA.filter(function (w) { return w.termin <= t; }).length;
+    $('hWart').textContent = due ? due + ' fällig' : (wsA.length ? wsA.length + ' geplant' : 'Anlagen und Termine');
     KATS.forEach(function (k) {
       var l = ws.filter(function (w) { return bereichOf(w) === k; }), d = l.filter(function (w) { return w.termin <= t; }).length;
       var na = an.filter(function (a) { return a.bereich === k; }).length;
@@ -2251,7 +2251,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   // Senden: Text (WhatsApp / E-Mail) und PDF
   function wartGruppen(scope) {
     var an = allAnl(), ws = allWart(), out = [];
-    var bereiche = scope.anlage ? null : (scope.bereich ? [scope.bereich] : KATS);
+    var bereiche = scope.anlage ? null : (scope.bereich ? [scope.bereich] : KATS_ALLE);
     an.slice().sort(function (x, y) { return KATS.indexOf(x.bereich) - KATS.indexOf(y.bereich) || x.name.localeCompare(y.name, 'de'); }).forEach(function (a) {
       if (scope.anlage ? a.id !== scope.anlage : bereiche.indexOf(a.bereich) < 0) return;
       var l = ws.filter(function (w) { return w.anlage === a.id; });
@@ -2293,7 +2293,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   // Grobe Übersicht: pro Bereich ein Block mit allen Anlagen, ohne einzelne Wartungen
   function wartUebersichtRows() {
     var rows = [], an = allAnl();
-    KATS.forEach(function (k) {
+    KATS_ALLE.forEach(function (k) {
       var l = an.filter(function (a) { return a.bereich === k; }).sort(function (x, y) { return x.name.localeCompare(y.name, 'de'); });
       if (!l.length) return;
       rows.push({ h: k });
@@ -2434,8 +2434,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   // Rote Zahlen: wie viele Aufgaben fällig oder überfällig sind (Wartungen, Bestellungen, Kassenzählung)
   function badges() {
     var t = today();
-    var nW = allWart().filter(function (w) { return anlById(w.anlage) && w.termin <= t; }).length;
-    var nB = allBest().filter(function (e) { return !e.bezahlt && e.termin && e.termin <= t; }).length;
+    var nW = allWart().filter(function (w) { return anlById(w.anlage) && anlById(w.anlage).bereich !== 'Hühner' && w.termin <= t; }).length;
+    var nB = allBest().filter(function (e) { return !e.bezahlt && e.kat !== 'Hühner' && e.termin && e.termin <= t; }).length;
     var nK = kDue() ? 1 : 0;
     [['bdWart', nW], ['bdBest', nB], ['bdKasse', nK]].forEach(function (x) {
       var b = $(x[0]); if (!b) return; b.hidden = !x[1]; b.textContent = x[1] > 99 ? '99+' : String(x[1]);
@@ -3524,7 +3524,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function renderTermin() {
     if ($('v-termin').hidden) return;
     var c = $('tKat'); c.textContent = '';
-    ['Alle'].concat(KATS).forEach(function (k) { chip(c, k, tKat === k, function () { tKat = k; renderTermin(); }); });
+    ['Alle'].concat(KATS_ALLE).forEach(function (k) { chip(c, k, tKat === k, function () { tKat = k; renderTermin(); }); });
     var l = $('tListe'); l.textContent = '';
     var ts = allTermine();
     if (!ts.length) return;
@@ -3567,7 +3567,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     $('hEinn').textContent = f > 0 ? 'offen ' + fmt(f, 2) + ' €' : 'nichts offen';
     $('hAusg').textContent = s > 0 ? 'offen ' + fmt(s, 2) + ' €' : 'nichts offen';
     $('hUeb').textContent = (f > 0 || s > 0) ? 'Saldo ' + (t > 0 ? '+' : '') + fmt(t, 2) + ' €' : 'wer schuldet wem';
-    $('hBest').textContent = best.length ? best.length + ' offen' : 'Artikel bestellen';
+    var bestA = best.filter(function (e) { return e.kat !== 'Hühner'; });
+    $('hBest').textContent = bestA.length ? bestA.length + ' offen' : 'Artikel bestellen';
     KATS.forEach(function (k) { var l = best.filter(function (e) { return e.kat === k; }), d = l.filter(function (e) { return e.termin && e.termin <= today(); }).length; $('hk-' + k).textContent = l.length ? l.length + ' offen' + (d ? ' · ' + d + ' fällig' : '') : 'nichts offen'; });
     wHints(); kHints(); badges();
     $('hListe').textContent = offen(cnt(lohn));
@@ -5103,7 +5104,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   /* ============ Hauptmenü: Reihenfolge und Ausblenden ============ */
   var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['huehner', 'Hühner'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur']];
   var MENU_BR = [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']];
-  var KAT5 = [['Stall', 'Stall'], ['Garage', 'Garage'], ['Maschinen', 'Maschinen'], ['Haushalt', 'Haushalt'], ['Hühner', 'Hühner'], ['Sonstiges', 'Sonstiges']];
+  var KAT5 = [['Stall', 'Stall'], ['Garage', 'Garage'], ['Maschinen', 'Maschinen'], ['Haushalt', 'Haushalt'], ['Sonstiges', 'Sonstiges']];
   var SC = {
     home: { ls: LS.menu, items: MENU, grid: '#v-home .grid', view: 'home' },
     brunst: { ls: LS.menubr, items: MENU_BR, grid: '#v-brunst .grid', view: 'brunst' },
