@@ -69,6 +69,7 @@ input[type=date],input[type=text],input[type=password],input[type=url]{width:100
 .e .p{font-size:12px;color:#8a6100;font-weight:700}
 .e .rt{text-align:right}
 .hint{font-size:13px;color:#456;margin:6px 0 0}.hint.hb{background:#fff;color:#123;border-radius:12px;padding:10px 12px;margin:8px 0}table.ft{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:14px}table.ft th,table.ft td{padding:6px 5px;border-bottom:1px solid #dde;text-align:right}table.ft th:first-child,table.ft td:first-child{text-align:left;font-weight:700}.hint.dbl{font-weight:700;color:#234}
+.noperm{display:none!important}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--ink)}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--g2);flex:none}
 select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;background:#fff;color:var(--ink)}
@@ -934,8 +935,26 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 </section>
 
 <!-- EINSTELLUNGEN -->
+<section id="v-benutzer" hidden>
+  <div class="top"><button class="back" data-go="set" aria-label="Zurück">←</button><h2>Benutzer und Rechte</h2><button class="back" id="reloadBn" aria-label="Aktualisieren">↻</button></div>
+  <p class="hint hb">Hier legst du fest, wer die App mit eigenem Code benutzen darf und welche Buttons die Person sieht. Dein eigener Code bleibt der Admin-Code und kann alles. Die Rechte werden im Google-Skript geprüft, nicht nur in der App.</p>
+  <div class="card" id="bnCode" hidden><h3 id="bnCodeTitle">Neuer Code</h3>
+    <div id="bnCodeText" style="font-size:26px;font-weight:700;letter-spacing:2px;word-break:break-all;margin:8px 0"></div>
+    <p class="hint">Dieser Code wird nur jetzt angezeigt und ist nirgends gespeichert. Gib ihn der Person persönlich weiter. Sie trägt ihn in der App unter ⚙️ Einstellungen als Zugangscode ein (zusammen mit der Web-App-URL).</p>
+    <button class="ghost" id="bnCodeOk" style="width:100%;margin-top:8px;padding:12px">Verstanden</button></div>
+  <button class="ghost" id="bnNeu" style="width:100%">＋ Neue Person</button>
+  <div class="card" id="bnForm" hidden style="margin-top:10px"><h3 id="bnFormTitle">Neue Person</h3>
+    <label for="bnName">Name</label><input type="text" id="bnName" maxlength="60" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="bnAend"><span>Darf eigene und fremde Einträge ändern und entfernen (sonst nur eintragen und ansehen)</span></label>
+    <div id="bnRechte"></div>
+    <div class="inl" style="margin-top:10px"><button class="ghost" id="bnSave" style="flex:1">Speichern</button><button class="ghost" id="bnCancel">Abbrechen</button></div>
+    <p class="msg" id="bnMsg" role="status"></p></div>
+  <div id="bnListe" style="margin-top:10px"></div>
+</section>
+
 <section id="v-set" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Einstellungen</h2></div>
+  <button class="ghost" id="bnOpen" hidden style="width:100%;margin-bottom:10px;padding:12px">👥 Benutzer und Rechte</button>
   <div class="card"><h3>Verbindung zur Tabelle</h3>
     <label for="cfgUrl">Web-App-URL (aus Google Apps Script)</label>
     <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:10px">
@@ -961,7 +980,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { menubr: 'hof.menubr', cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 44;
+  var MIN_VERSION = 45;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -1334,7 +1353,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     })
       .then(function (j) {
         cache = {
-          erinn: j.erinn || null, maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], fleisch: j.fleisch || { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [], angebot: [] }, kunden: j.kunden || [], arten: j.arten || [],
+          ich: j.ich || { admin: true }, benutzer: j.benutzer || [], erinn: j.erinn || null, maschinen: j.maschinen || [], fmaschinen: j.fmaschinen || [], brunst: j.brunst || { kuehe: [], ereignisse: [], aufgaben: [] }, chargen: j.chargen || [], fleisch: j.fleisch || { kunden: [], preise: [], best: [], mengen: [], eigen: [], ausg: [], angebot: [] }, kunden: j.kunden || [], arten: j.arten || [],
           lohn: (j.lohn || []).map(norm), ausgaben: (j.ausgaben || []).map(normA), verkaeufe: (j.verkaeufe || []).map(normA),
           varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [], termine: j.termine || [], anlagen: j.anlagen || [], wartungen: j.wartungen || [], kasse: j.kasse || [], zaehlungen: j.zaehlungen || [], alpe: j.alpe || cache.alpe, huehner: j.huehner || cache.huehner, wartarten: j.wartarten || [],
           anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40
@@ -1358,11 +1377,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
   function go(v) {
+    if (!viewOk(v)) v = 'home';
     var cur = nav[nav.length - 1];
     if (v !== cur) {
       try {
@@ -3512,6 +3532,119 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   };
   $('huGear').onclick = function () { [].forEach.call($('husFelder').querySelectorAll('input'), function (i) { delete i.dataset.dirty; }); $('husMsg').textContent = ''; go('hustamm'); };
 
+  /* ============ Benutzer und Rechte ============ */
+  var RG = {
+    links: [['links', 'Portale']],
+    einn: [['einn', 'Einnahmen (Lohnarbeit, Verkauf)']], ausg: [['ausg', 'Ausgaben (Lohnarbeit, Ausgabe)']], ueb: [['ueb', 'Übersicht (wer schuldet wem)']],
+    best: [['best', 'Bestellungen']], kasse: [['kasse', 'Kasse']], wart: [['wart', 'Wartung / Reparatur']],
+    huehner: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht'], ['hustamm', 'Einstellungen / Preise']],
+    alpe: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['apreis', 'Preise'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['akasse', 'Kassazählung'], ['abil', 'Übersicht']],
+    brunst: [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']],
+    fleisch: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']]
+  };
+  var RG_NAME = { links: 'Portale', einn: 'Einnahmen', ausg: 'Ausgaben', ueb: 'Übersicht', best: 'Bestellungen', kasse: 'Kasse', wart: 'Wartung', huehner: 'Hühner', alpe: 'Alpe', brunst: 'Brunst', fleisch: 'Fleisch / Würste' };
+  function ich() { var i = cache.ich; return (i && typeof i === 'object') ? i : { admin: true }; }
+  function isAdmin() { return ich().admin !== false; }
+  function can(k) { return isAdmin() || (ich().rechte || []).indexOf(k) >= 0; }
+  function canAny(l) { return l.some(can); }
+  function grpKeys(g) { return RG[g].map(function (x) { return x[0]; }); }
+  function viewKeys(v) {
+    var m = {
+      links: ['links'], einn: ['einn'], ausg: ['ausg'], ueb: ['ueb'], kasse: ['kasse'], huehner: grpKeys('huehner'), alpe: grpKeys('alpe'), brunst: grpKeys('brunst'), fleisch: grpKeys('fleisch'),
+      huverk: ['huverk'], huausg: ['huausg'], huoffen: ['huoffen'], hueier: ['hueier'], hukasse: ['hukasse'], hubil: ['hubil'], hustamm: ['hustamm'],
+      abezug: ['abezug'], averk: ['averk'], akost: ['akost'], abil: ['abil'], aoffen: ['aoffen'], akasse: ['akasse'], apreis: ['apreis'], alstamm: ['apreis'],
+      brerin: ['brerin'], brein: ['brerin'], bruebs: ['bruebs'], brkuh: ['brkuh'], brev: ['laeufig', 'besamt', 'gekalbt'],
+      flanteil: ['flB1'], flbest: ['flB2'], flausg: ['flB3'], fleigen: ['flB4'], flopen: ['flB5'], flkund: ['flB6'], flcpreis: ['flB7'], flgew: ['flB8'], flangebot: ['flB9'],
+      best: ['best'], bkat: [bk === 'Hühner' ? 'hubest' : 'best'], bform: [bk === 'Hühner' ? 'hubest' : 'best'], bliste: [bk === 'Hühner' ? 'hubest' : 'best'],
+      wart: ['wart'], wber: [wb === 'Hühner' ? 'huaufg' : 'wart'], wanl: [wb === 'Hühner' ? 'huaufg' : 'wart'], wform: [wb === 'Hühner' ? 'huaufg' : 'wart'], wprot: [wb === 'Hühner' ? 'huaufg' : 'wart']
+    };
+    return m[v] || null;
+  }
+  function viewOk(v) {
+    if (v === 'benutzer') return isAdmin();
+    var k = viewKeys(v);
+    return !k || canAny(k);
+  }
+  function permApply() {
+    var adm = isAdmin();
+    function set(e, ok) { if (e) e.classList.toggle('noperm', !ok); }
+    var HG = { links: ['links'], best: ['best'], kasse: ['kasse'], wart: ['wart'], alpe: grpKeys('alpe'), brunst: grpKeys('brunst'), huehner: grpKeys('huehner'), fleisch: grpKeys('fleisch') };
+    Object.keys(HG).forEach(function (g) { set(menuEl(g, 'home'), canAny(HG[g])); });
+    ['einn', 'ausg', 'ueb'].forEach(function (k) { set(document.querySelector('#v-home [data-go="' + k + '"]'), can(k)); });
+    set(document.querySelector('#v-home .gruppe'), canAny(['einn', 'ausg', 'ueb']));
+    ['alpe', 'brunst', 'huehner', 'fleisch'].forEach(function (s) { SC[s].items.forEach(function (it) { set(menuEl(it[0], s), can(it[0])); }); });
+    ['bestGear', 'wartGear', 'kasseGear', 'brGear'].forEach(function (id) { set($(id), adm); });
+    set($('huErin') && $('huErin').parentNode, adm);
+    set($('huGear'), can('hustamm'));
+    $('bnOpen').hidden = !adm;
+  }
+  var bnEdit = null, bnSel = {};
+  function bnRechteRender() {
+    var box = $('bnRechte'); box.textContent = '';
+    Object.keys(RG).forEach(function (g) {
+      var h = el('h3', null, RG_NAME[g]); h.style.marginTop = '12px'; box.appendChild(h);
+      var many = RG[g].length > 1;
+      if (many) {
+        var all = RG[g].every(function (x) { return bnSel[x[0]]; });
+        box.appendChild(btns([[all ? 'Alle abwählen' : 'Alle in ' + RG_NAME[g], function () { RG[g].forEach(function (x) { if (all) delete bnSel[x[0]]; else bnSel[x[0]] = true; }); bnRechteRender(); }]]));
+      }
+      RG[g].forEach(function (x) {
+        var l = el('label', 'chk'), i = el('input'); i.type = 'checkbox'; i.checked = !!bnSel[x[0]];
+        i.onchange = function () { if (i.checked) bnSel[x[0]] = true; else delete bnSel[x[0]]; bnRechteRender(); };
+        l.appendChild(i); l.appendChild(el('span', null, x[1])); box.appendChild(l);
+      });
+    });
+  }
+  function bnCodeZeigen(titel, code) { $('bnCodeTitle').textContent = titel; $('bnCodeText').textContent = code; $('bnCode').hidden = false; window.scrollTo(0, 0); }
+  function bnListeRender() {
+    var l = $('bnListe'); l.textContent = '';
+    var us = Array.isArray(cache.benutzer) ? cache.benutzer : [];
+    var c0 = el('div', 'card'); c0.appendChild(el('h3', null, 'Personen (' + us.length + ')'));
+    if (!us.length) c0.appendChild(el('p', 'hint', 'Noch keine weitere Person. Mit „＋ Neue Person“ legst du eine an.'));
+    l.appendChild(c0);
+    us.forEach(function (u) {
+      var card = el('div', 'card'), h = el('div', 'sum'); h.appendChild(el('span', null, u.name)); h.appendChild(el('span', null, u.aktiv ? (u.aendern ? 'darf ändern' : 'nur eintragen') : 'gesperrt')); card.appendChild(h);
+      var gruppen = [];
+      Object.keys(RG).forEach(function (g) { var n = RG[g].filter(function (x) { return (u.rechte || []).indexOf(x[0]) >= 0; }); if (n.length) gruppen.push(RG[g].length > 1 ? RG_NAME[g] + ' (' + n.map(function (x) { return x[1]; }).join(', ') + ')' : RG_NAME[g]); });
+      card.appendChild(el('div', 's', gruppen.length ? gruppen.join(' · ') : 'keine Freigabe'));
+      card.appendChild(btns([
+        ['✎ Rechte', function () { bnOpenForm(u); }],
+        ['🔑 Neuer Code', function () {
+          askRemove('Neuen Code für „' + u.name + '“ erzeugen?', function () {
+            post({ action: 'benutzercode', id: u.id }).then(function (r) { bnCodeZeigen('Neuer Code für ' + u.name, r.code); }).catch(function (e) { showMsg('bnMsg', e.message, false); });
+          }, ['Der bisherige Code der Person funktioniert danach nicht mehr.'], 'Neuen Code erzeugen');
+        }],
+        [u.aktiv ? '🚫 Sperren' : '✓ Entsperren', function () {
+          post({ action: 'benutzeraktiv', id: u.id, aktiv: !u.aktiv }).then(function () { return sync(); }).catch(function (e) { showMsg('bnMsg', e.message, false); });
+        }]
+      ]));
+      l.appendChild(card);
+    });
+  }
+  function bnOpenForm(u) {
+    bnEdit = u ? u.id : null; bnSel = {}; (u ? u.rechte || [] : []).forEach(function (k) { bnSel[k] = true; });
+    $('bnFormTitle').textContent = u ? 'Rechte von ' + u.name : 'Neue Person';
+    $('bnName').value = u ? u.name : ''; $('bnName').disabled = !!u; $('bnAend').checked = u ? !!u.aendern : false;
+    $('bnMsg').textContent = ''; $('bnForm').hidden = false; bnRechteRender(); $('bnForm').scrollIntoView();
+  }
+  $('bnOpen').onclick = function () { go('benutzer'); };
+  $('bnNeu').onclick = function () { $('bnCode').hidden = true; bnOpenForm(null); };
+  $('bnCancel').onclick = function () { $('bnForm').hidden = true; };
+  $('bnCodeOk').onclick = function () { $('bnCode').hidden = true; $('bnCodeText').textContent = ''; };
+  $('reloadBn').onclick = function () { sync(); };
+  $('bnSave').onclick = function () {
+    var name = $('bnName').value.trim(), rechte = Object.keys(bnSel), aend = $('bnAend').checked;
+    if (!bnEdit && !name) { showMsg('bnMsg', 'Bitte einen Namen eingeben.', false); return; }
+    if (!rechte.length) { showMsg('bnMsg', 'Bitte mindestens einen Button freigeben.', false); return; }
+    showMsg('bnMsg', 'Speichern …', true);
+    var p = bnEdit ? post({ action: 'benutzerrechte', id: bnEdit, rechte: rechte, aendern: aend }) : post({ action: 'benutzerneu', name: name, rechte: rechte, aendern: aend });
+    p.then(function (r) {
+      $('bnForm').hidden = true; $('bnMsg').textContent = '';
+      if (!bnEdit) bnCodeZeigen('Code für ' + name, r.code);
+      return sync();
+    }).catch(function (e) { showMsg('bnMsg', e && e.message ? e.message : 'Keine Verbindung.', false); });
+  };
+
   /* ============ Bestelltermin (Erinnerung über Google Kalender) ============ */
   var tKat = 'Alle';
   function allTermine() {
@@ -5155,7 +5288,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   Array.prototype.forEach.call(document.querySelectorAll('[data-ms]'), function (b) { b.onclick = function () { menuScope = b.getAttribute('data-ms'); go('menu'); }; });
   $('menuBack').onclick = function () { go(SC[menuScope].view); };
   $('menuReset').onclick = function () { menuSave({ order: menuDef().items.map(function (x) { return x[0]; }), hide: [] }); };
-  function renderAll() { erTexte();  if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderHuehner(); renderBrunst(); renderFleisch(); menuRender(); renderUeb(); renderBeleg(); calc(); hints(); }
+  function renderAll() { permApply(); if ($('v-benutzer') && !$('v-benutzer').hidden) bnListeRender(); erTexte();  if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderHuehner(); renderBrunst(); renderFleisch(); menuRender(); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
   function boot() {
     // Bitte den Browser, die gespeicherten Einstellungen (Verbindung) nicht von selbst zu löschen
