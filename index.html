@@ -116,6 +116,16 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <p class="msg bad" id="lockMsg" role="status"></p></div>
 </div>
 
+<div id="setcode" hidden>
+  <div class="card"><h2>🔑 Eigenen Code festlegen</h2><p class="hint hb" style="margin:0 0 12px">Du hast einen Startcode bekommen. Lege jetzt deinen eigenen Code fest (mindestens 6 Zeichen). Nur du kennst ihn. Merk ihn dir gut, du brauchst ihn zum Öffnen der App.</p>
+    <label for="scNeu">Neuer Code</label>
+    <input type="text" id="scNeu" name="zc-neu1" data-lpignore="true" data-1p-ignore autocomplete="off" autocapitalize="off" style="-webkit-text-security:disc;text-security:disc">
+    <label for="scNeu2" style="margin-top:10px;display:block">Neuer Code noch einmal</label>
+    <input type="text" id="scNeu2" name="zc-neu2" data-lpignore="true" data-1p-ignore autocomplete="off" autocapitalize="off" style="-webkit-text-security:disc;text-security:disc">
+    <button class="save" id="scOk" style="margin-top:12px">Code speichern</button>
+    <p class="msg bad" id="scMsg" role="status"></p></div>
+</div>
+
 <main id="app">
 
 <!-- HAUPTMENÜ -->
@@ -940,7 +950,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <p class="hint hb">Hier legst du fest, wer die App mit eigenem Code benutzen darf und welche Buttons die Person sieht. Dein eigener Code bleibt der Admin-Code und kann alles. Die Rechte werden im Google-Skript geprüft, nicht nur in der App.</p>
   <div class="card" id="bnCode" hidden><h3 id="bnCodeTitle">Neuer Code</h3>
     <div id="bnCodeText" style="font-size:26px;font-weight:700;letter-spacing:2px;word-break:break-all;margin:8px 0"></div>
-    <p class="hint">Dieser Code wird nur jetzt angezeigt und ist nirgends gespeichert. Gib ihn der Person persönlich weiter. Sie trägt ihn in der App unter ⚙️ Einstellungen als Zugangscode ein (zusammen mit der Web-App-URL).</p>
+    <p class="hint">Das ist nur ein Startcode und wird nur jetzt angezeigt. Gib ihn der Person persönlich weiter. Sie trägt ihn mit der Web-App-URL unter ⚙️ Einstellungen ein und legt dann selbst ihren eigenen Code fest. Den eigenen Code kennst du nicht.</p>
     <button class="ghost" id="bnCodeOk" style="width:100%;margin-top:8px;padding:12px">Verstanden</button></div>
   <button class="ghost" id="bnNeu" style="width:100%">＋ Neue Person</button>
   <div class="card" id="bnForm" hidden style="margin-top:10px"><h3 id="bnFormTitle">Neue Person</h3>
@@ -1206,7 +1216,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     return fetch(cfg.url, { method: 'POST', body: JSON.stringify(body), signal: ctl.signal })
       .then(function (r) { clearTimeout(t); return r.json(); })
       .then(function (j) {
-        if (!j.ok) { var e = new Error(j.fehler || 'Fehler'); e.final = !!j.endgueltig; throw e; }
+        if (!j.ok) { var e = new Error(j.fehler || 'Fehler'); e.final = !!j.endgueltig; e.startcode = !!j.startcode; throw e; }
         return j;
       })
       .catch(function (e) { clearTimeout(t); throw e; });
@@ -1360,7 +1370,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         };
         applyPending(); wr(LS.cache, cache); lastErr = rej;
       })
-      .catch(function (e) { lastErr = (e && e.name === 'AbortError') ? 'Das Google-Skript antwortet zu langsam' : (e && e.message === 'Failed to fetch') ? 'Keine Verbindung' : ((e && e.message) || 'Fehler'); })
+      .catch(function (e) { if (e && e.startcode) { showSetCode(); lastErr = ''; return; } lastErr = (e && e.name === 'AbortError') ? 'Das Google-Skript antwortet zu langsam' : (e && e.message === 'Failed to fetch') ? 'Keine Verbindung' : ((e && e.message) || 'Fehler'); })
       .then(function () {
         syncing = false; setStatus(); renderAll();
         if (!lastErr && queue.length) sync();
@@ -3603,16 +3613,16 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (!us.length) c0.appendChild(el('p', 'hint', 'Noch keine weitere Person. Mit „＋ Neue Person“ legst du eine an.'));
     l.appendChild(c0);
     us.forEach(function (u) {
-      var card = el('div', 'card'), h = el('div', 'sum'); h.appendChild(el('span', null, u.name)); h.appendChild(el('span', null, u.aktiv ? (u.aendern ? 'darf ändern' : 'nur eintragen') : 'gesperrt')); card.appendChild(h);
+      var card = el('div', 'card'), h = el('div', 'sum'); h.appendChild(el('span', null, u.name)); h.appendChild(el('span', null, u.aktiv ? (u.start ? 'Startcode offen' : (u.aendern ? 'darf ändern' : 'nur eintragen')) : 'gesperrt')); card.appendChild(h);
       var gruppen = [];
       Object.keys(RG).forEach(function (g) { var n = RG[g].filter(function (x) { return (u.rechte || []).indexOf(x[0]) >= 0; }); if (n.length) gruppen.push(RG[g].length > 1 ? RG_NAME[g] + ' (' + n.map(function (x) { return x[1]; }).join(', ') + ')' : RG_NAME[g]); });
       card.appendChild(el('div', 's', gruppen.length ? gruppen.join(' · ') : 'keine Freigabe'));
       card.appendChild(btns([
         ['✎ Rechte', function () { bnOpenForm(u); }],
-        ['🔑 Neuer Code', function () {
-          askRemove('Neuen Code für „' + u.name + '“ erzeugen?', function () {
-            post({ action: 'benutzercode', id: u.id }).then(function (r) { bnCodeZeigen('Neuer Code für ' + u.name, r.code); }).catch(function (e) { showMsg('bnMsg', e.message, false); });
-          }, ['Der bisherige Code der Person funktioniert danach nicht mehr.'], 'Neuen Code erzeugen');
+        ['🔑 Neuer Startcode', function () {
+          askRemove('Neuen Startcode für „' + u.name + '“ erzeugen?', function () {
+            post({ action: 'benutzercode', id: u.id }).then(function (r) { bnCodeZeigen('Neuer Startcode für ' + u.name, r.code); }).catch(function (e) { showMsg('bnMsg', e.message, false); });
+          }, ['Der bisherige Code der Person funktioniert danach nicht mehr. Sie muss beim nächsten Öffnen einen neuen eigenen Code festlegen.'], 'Neuen Startcode erzeugen');
         }],
         [u.aktiv ? '🚫 Sperren' : '✓ Entsperren', function () {
           post({ action: 'benutzeraktiv', id: u.id, aktiv: !u.aktiv }).then(function () { return sync(); }).catch(function (e) { showMsg('bnMsg', e.message, false); });
@@ -3640,7 +3650,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var p = bnEdit ? post({ action: 'benutzerrechte', id: bnEdit, rechte: rechte, aendern: aend }) : post({ action: 'benutzerneu', name: name, rechte: rechte, aendern: aend });
     p.then(function (r) {
       $('bnForm').hidden = true; $('bnMsg').textContent = '';
-      if (!bnEdit) bnCodeZeigen('Code für ' + name, r.code);
+      if (!bnEdit) bnCodeZeigen('Startcode für ' + name, r.code);
       return sync();
     }).catch(function (e) { showMsg('bnMsg', e && e.message ? e.message : 'Keine Verbindung.', false); });
   };
@@ -3911,6 +3921,21 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('bgReset').onclick = function () { try { localStorage.removeItem(LS.bg); } catch (e) {} applyBg(); showMsg('bgMsg', 'Zurückgesetzt', true); };
 
   /* ============ Sperre ============ */
+  function showSetCode() { $('setcode').hidden = false; $('app').hidden = true; $('lock').hidden = true; $('scNeu').value = ''; $('scNeu2').value = ''; $('scMsg').textContent = ''; }
+  $('scOk').onclick = function () {
+    var a = $('scNeu').value, b = $('scNeu2').value;
+    if (a.length < 6) { showMsg('scMsg', 'Mindestens 6 Zeichen bitte.', false); return; }
+    if (a !== b) { showMsg('scMsg', 'Die beiden Eingaben sind nicht gleich.', false); return; }
+    showMsg('scMsg', 'Speichern …', true);
+    post({ action: 'codesetzen', neu: a }).then(function () {
+      function fertig(hash) {
+        cfg = { url: cfg.url, eama: cfg.eama, ask: cfg.ask, hash: cfg.ask ? hash : '', code: cfg.ask ? '' : a };
+        secret = cfg.ask ? a : ''; wr(LS.cfg, cfg);
+        $('setcode').hidden = true; $('app').hidden = false; go('home'); sync();
+      }
+      if (cfg.ask) sha256(a).then(fertig); else fertig('');
+    }).catch(function (e) { showMsg('scMsg', e && e.message ? e.message : 'Keine Verbindung.', false); });
+  };
   function showLock() { $('lock').hidden = false; $('app').hidden = true; $('lockCode').value = ''; $('lockMsg').textContent = ''; setTimeout(function () { $('lockCode').focus(); }, 50); }
   function hideLock() { $('lock').hidden = true; $('app').hidden = false; }
   function tryUnlock() {
