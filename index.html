@@ -227,6 +227,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-mk="huausg" data-go="huausg"><span class="ic">🧾</span><span>Ausgaben<br><small id="hHuausg">Futter, Tierarzt …</small></span></button>
     <button class="big wide" data-mk="huoffen" data-go="huoffen"><span class="ic">📮</span><span>Offene Rechnungen<br><small id="hHuoffen">wer hat noch offen</small></span><span class="bdg" id="bdHuoffen" hidden></span></button>
     <button class="big wide" data-mk="hueier" data-go="hueier"><span class="ic">🔢</span><span>Eier zählen<br><small id="hHueier">gelegt und angepickt</small></span></button>
+    <button class="big wide" data-mk="hueigen" data-go="hueigen"><span class="ic">🏠</span><span>Eigenverbrauch<br><small id="hHueigen">Eier für den Haushalt</small></span></button>
     <button class="big wide" data-mk="hukasse" data-go="hukasse"><span class="ic">🧮</span><span>Kassazählung<br><small id="hHukasse">Bargeld und Online</small></span></button>
     <button class="big wide" data-mk="huaufg" data-go="wber:Hühner"><span class="ic">📝</span><span>Aufgaben<br><small id="wk-Hühner">mit Kalender-Erinnerung</small></span><span class="bdg" id="bdw-Hühner" hidden></span></button>
     <button class="big wide" data-mk="hubest" data-go="bkat:Hühner"><span class="ic">🛒</span><span>Bestellung<br><small id="hk-Hühner">Futter, Einstreu …</small></span><span class="bdg" id="bdb-Hühner" hidden></span></button>
@@ -293,6 +294,23 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <p class="msg" id="huzMsg" role="status"></p>
   <div class="chips" id="huj5" style="margin:10px 0"></div>
   <div id="huzListe"></div>
+</section>
+
+<section id="v-hueigen" hidden>
+  <div class="top"><button class="back" data-go="huehner" aria-label="Zurück">←</button><h2 id="hugTitle">Hühner · Eigenverbrauch</h2></div>
+  <div class="card">
+    <input type="date" id="hugDatum">
+    <h3 style="margin-top:12px">Menge</h3>
+    <p class="hint">Lagen und/oder Stück (1 Lage = 30 Stück).</p>
+    <div class="inl" style="align-items:center;margin-top:0"><span style="flex:0 0 120px">Lagen (à 30)</span><input type="text" id="hugLagen" inputmode="numeric" autocomplete="off"></div>
+    <div class="inl" style="align-items:center"><span style="flex:0 0 120px">Stück</span><input type="text" id="hugStueck" inputmode="numeric" autocomplete="off"></div>
+    <div class="e" style="margin-top:12px"><div id="hugInfo">0 Stück</div><b id="hugWert"></b></div>
+  </div>
+  <button class="save" id="hugSave">Eigenverbrauch speichern</button>
+  <div class="inl" id="hugCancelRow" hidden><button class="ghost" id="hugCancel" style="flex:1">Abbrechen</button></div>
+  <p class="msg" id="hugMsg" role="status"></p>
+  <div class="chips" id="huj7" style="margin:10px 0"></div>
+  <div id="hugListe"></div>
 </section>
 
 <section id="v-hukasse" hidden>
@@ -958,7 +976,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <button class="ghost" id="bnNeu" style="width:100%">＋ Neue Person</button>
   <div class="card" id="bnForm" hidden style="margin-top:10px"><h3 id="bnFormTitle">Neue Person</h3>
     <label for="bnName">Name</label><input type="text" id="bnName" maxlength="60" autocomplete="off">
-    <label class="chk"><input type="checkbox" id="bnAend"><span>Darf eigene und fremde Einträge ändern und entfernen (sonst nur eintragen und ansehen)</span></label>
+    <p class="hint hb">Hake zuerst die Buttons an, die die Person sehen soll. Darunter stellst du für jeden Button ein, was sie dort darf. Ohne „Alle Einträge sehen“ sieht sie dort nur ihre eigenen Einträge.</p>
     <div id="bnRechte"></div>
     <div class="inl" style="margin-top:10px"><button class="ghost" id="bnSave" style="flex:1">Speichern</button><button class="ghost" id="bnCancel">Abbrechen</button></div>
     <p class="msg" id="bnMsg" role="status"></p></div>
@@ -1251,9 +1269,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'fcpreis': return { action: 'fcpreis', eintrag: q.eintrag };
       case 'alpezahlung': return { action: 'alpezahlung', ids: q.ids, zahl: q.zahl };
       case 'alpeonline': return { action: 'alpeonline', ids: q.ids, ok: q.ok };
-      case 'hueintrag': return { action: q.art === 'verkauf' ? 'huverkauf' : q.art === 'eier' ? 'hueier' : 'huausgabe', eintrag: q.eintrag };
-      case 'hueaendern': return { action: q.art === 'verkauf' ? 'huverkaufaendern' : q.art === 'eier' ? 'hueieraendern' : 'huausgabeaendern', eintrag: q.eintrag };
-      case 'hueweg': return { action: q.art === 'verkauf' ? 'huverkaufweg' : q.art === 'eier' ? 'hueierweg' : 'huausgabeweg', id: q.id, grund: q.grund || '' };
+      case 'hueintrag': return { action: q.art === 'verkauf' ? 'huverkauf' : q.art === 'eier' ? 'hueier' : q.art === 'eigen' ? 'hueigen' : 'huausgabe', eintrag: q.eintrag };
+      case 'hueaendern': return { action: q.art === 'verkauf' ? 'huverkaufaendern' : q.art === 'eier' ? 'hueieraendern' : q.art === 'eigen' ? 'hueigenaendern' : 'huausgabeaendern', eintrag: q.eintrag };
+      case 'hueweg': return { action: q.art === 'verkauf' ? 'huverkaufweg' : q.art === 'eier' ? 'hueierweg' : q.art === 'eigen' ? 'hueigenweg' : 'huausgabeweg', id: q.id, grund: q.grund || '' };
       case 'huonline': return { action: 'huonline', ids: q.ids, ok: q.ok };
       case 'huzahlung': return { action: 'huzahlung', ids: q.ids, zahl: q.zahl };
       case 'hukundeaendern': return { action: 'hukundeaendern', alt: q.alt, name: q.name };
@@ -1390,7 +1408,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'hueigen', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -1428,6 +1446,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (v === 'akost' && !$('akDatum').value) $('akDatum').value = today();
     if (v === 'huverk' && !$('huvDatum').value) $('huvDatum').value = today();
     if (v === 'hueier' && !$('huzDatum').value) $('huzDatum').value = today();
+    if (v === 'hueigen' && !$('hugDatum').value) { $('hugDatum').value = today(); hugLive(); }
     if (v === 'huausg' && !$('huaDatum').value) $('huaDatum').value = today();
     if (v === 'wber') { $('wberTitle').textContent = (wb === 'Hühner' ? 'Aufgaben · ' : 'Wartung · ') + wb; $('wAnlName').placeholder = wb === 'Hühner' ? 'z. B. Hühnerstall (zuerst anlegen)' : 'z. B. Melkanlage, Traktor, Heizung'; }
     if (v === 'wanl') { var an = anlById(wa); $('wanlTitle').textContent = an ? an.name : 'Anlage'; $('wRenBox').hidden = true; }
@@ -3103,8 +3122,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   /* ============ Hühner: Eierverkauf, Ausgaben, Offene Rechnungen, Übersicht, Preise ============ */
   var HU_STD = [{ name: 'Gasthaus', preis: 0.35 }, { name: 'Privat', preis: 0.5 }], HU_ARTEN = ['Futter', 'Tierarzt', 'Einstreu', 'Neue Hühner', 'Sonstiges'];
-  var huJahr = String(new Date().getFullYear()), huEdit = { verkauf: null, ausgaben: null, eier: null }, huZ = '', huSp = '', huSel = '', huAEdit = null, huArtSel = '', huAsk = '';
-  function huC() { var h = cache.huehner; return (h && typeof h === 'object') ? h : { verkauf: [], ausgaben: [], eier: [], sparten: [], arten: [] }; }
+  var huJahr = String(new Date().getFullYear()), huEdit = { verkauf: null, ausgaben: null, eier: null, eigen: null }, huZ = '', huSp = '', huSel = '', huAEdit = null, huArtSel = '', huAsk = '';
+  function huC() { var h = cache.huehner; return (h && typeof h === 'object') ? h : { verkauf: [], ausgaben: [], eier: [], eigen: [], sparten: [], arten: [] }; }
   // Lagen: 1 Lage = 30 Stück
   function huLagenTxt(n) { var l = Math.floor(n / 30), s = n - l * 30, t = []; if (l) t.push(l + (l === 1 ? ' Lage' : ' Lagen')); if (s || !l) t.push(s + ' Stk'); return t.join(' '); }
   function huMenge(n) { n = Number(n) || 0; return n + ' Stk'; }
@@ -3141,7 +3160,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function huJahre() {
     var ys = {}; ys[String(new Date().getFullYear())] = 1; ys[huJahr] = 1;
-    ['verkauf', 'ausgaben', 'eier'].forEach(function (a) { huAll(a).forEach(function (e) { if (e.datum) ys[String(e.datum).slice(0, 4)] = 1; }); });
+    ['verkauf', 'ausgaben', 'eier', 'eigen'].forEach(function (a) { huAll(a).forEach(function (e) { if (e.datum) ys[String(e.datum).slice(0, 4)] = 1; }); });
     return Object.keys(ys).sort().reverse();
   }
   function huYear(art) { return huAll(art).filter(function (e) { return String(e.datum).slice(0, 4) === huJahr; }).sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; }); }
@@ -3171,8 +3190,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       if (e.zahl === 'offen') off += e.betrag; else bez += e.betrag;
     });
     ak.forEach(function (e) { art[e.art] = r2((art[e.art] || 0) + e.betrag); aus += e.betrag; });
+    var eS = 0; huYear('eigen').forEach(function (e) { eS += Number(e.stueck) || 0; });
+    var eP = 0; huSparten().forEach(function (s) { if (s.name === 'Privat') eP = s.preis; });
+    var eE = r2(eS * eP);
     ein = r2(ein); aus = r2(aus); grE = r2(grE);
-    return { sp: sp, ein: ein, bez: r2(bez), off: r2(off), st: st, grS: grS, grE: grE, art: art, aus: aus, ohne: r2(ein - aus), mit: r2(ein - aus + grE) };
+    return { sp: sp, ein: ein, bez: r2(bez), off: r2(off), st: st, grS: grS, grE: grE, eS: eS, eE: eE, art: art, aus: aus, ohne: r2(ein - aus), mit: r2(ein - aus + grE + eE) };
   }
   function huRow(art, e, main, sub, right) {
     var r = el('div', 'e'), a = el('div');
@@ -3203,10 +3225,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       $('hHuoffen').textContent = off.length ? fmt(r2(off.reduce(function (s, k) { return s + k.eur; }, 0)), 2) + ' € offen' : 'alles bezahlt';
       $('hHubil').textContent = 'Bilanz ' + fmt(bil.ohne, 2) + ' €';
     }
-    var any = ['huehner', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm'].some(function (v) { return !$('v-' + v).hidden; });
+    var any = ['huehner', 'huverk', 'huausg', 'huoffen', 'hueier', 'hueigen', 'hukasse', 'hubil', 'hustamm'].some(function (v) { return !$('v-' + v).hidden; });
     if (!any) return;
-    ['huj0', 'huj1', 'huj2', 'huj4', 'huj5', 'huj6'].forEach(huJahrChips);
-    huVerkaufRender(); huAusgabenRender(); huOffenRender(off); huBilRender(bil); huStammRender(); huEierRender(); huKasseRender();
+    ['huj0', 'huj1', 'huj2', 'huj4', 'huj5', 'huj6', 'huj7'].forEach(huJahrChips);
+    huVerkaufRender(); huAusgabenRender(); huOffenRender(off); huBilRender(bil); huStammRender(); huEierRender(); huEigenRender(); huKasseRender();
   }
   /* --- Eierverkauf --- */
   function huSumLive() {
@@ -3259,6 +3281,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       $('huvKunde').value = e.kunde; huSp = e.sparte; huZ = e.zahl || 'offen';
       var l = Math.floor(e.stueck / 30); $('huvLagen').value = l ? String(l) : ''; $('huvStueck').value = (e.stueck - l * 30) ? String(e.stueck - l * 30) : '';
       $('huvMsg').textContent = '';
+    } else if (art === 'eigen') {
+      go('hueigen');
+      $('hugDatum').value = e.datum; $('hugCancelRow').hidden = false; $('hugTitle').textContent = 'Eigenverbrauch ändern'; $('hugSave').textContent = 'Änderung speichern';
+      var lg = Math.floor(e.stueck / 30); $('hugLagen').value = lg ? String(lg) : ''; $('hugStueck').value = (e.stueck - lg * 30) ? String(e.stueck - lg * 30) : ''; $('hugMsg').textContent = '';
     } else if (art === 'eier') {
       go('hueier');
       $('huzDatum').value = e.datum; $('huzCancelRow').hidden = false; $('huzTitle').textContent = 'Zählung ändern'; $('huzSave').textContent = 'Änderung speichern';
@@ -3362,6 +3388,35 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   };
   $('huzCancel').onclick = function () { huzClear(); $('huzMsg').textContent = ''; renderAll(); };
   ['huzGelegt', 'huzPick'].forEach(function (i) { $(i).addEventListener('input', huzLive); });
+  /* --- Eigenverbrauch --- */
+  function hugClear() { huEdit.eigen = null; $('hugDatum').value = today(); $('hugCancelRow').hidden = true; $('hugTitle').textContent = 'Hühner · Eigenverbrauch'; $('hugSave').textContent = 'Eigenverbrauch speichern'; $('hugLagen').value = ''; $('hugStueck').value = ''; hugLive(); }
+  function huPrivatPreis() { var p = 0; huSparten().forEach(function (s) { if (s.name === 'Privat') p = s.preis; }); return p; }
+  function hugLive() {
+    var n = huStueckAus('hugLagen', 'hugStueck');
+    $('hugInfo').textContent = isNaN(n) ? 'Bitte ganze Zahlen eingeben' : huMenge(n);
+    $('hugWert').textContent = isNaN(n) || !n ? '' : fmt(r2(n * huPrivatPreis()), 2) + ' €';
+  }
+  function huEigenRender() {
+    var ez = huYear('eigen'), g = 0; ez.forEach(function (e) { g += Number(e.stueck) || 0; });
+    if ($('hHueigen')) $('hHueigen').textContent = ez.length ? huJahr + ': ' + huMenge(g) : 'Eier für den Haushalt';
+    if ($('v-hueigen').hidden) return;
+    var l = $('hugListe'); l.textContent = '';
+    var card = el('div', 'card'); card.appendChild(el('h3', null, 'Eigenverbrauch ' + huJahr + ' (' + ez.length + ')'));
+    if (ez.length) { var s = el('div', 'sum'); s.appendChild(el('span', null, 'Gesamt')); s.appendChild(el('span', null, huMenge(g))); card.appendChild(s); }
+    else card.appendChild(el('p', 'hint', 'Noch kein Eintrag.'));
+    ez.forEach(function (e) { card.appendChild(huRow('eigen', e, deDate(e.datum), huMenge(e.stueck), fmt(r2(e.stueck * huPrivatPreis()), 2) + ' €')); });
+    l.appendChild(card);
+  }
+  $('hugSave').onclick = function () {
+    var dt = $('hugDatum').value || today(), n = huStueckAus('hugLagen', 'hugStueck');
+    if (isNaN(n)) { showMsg('hugMsg', 'Bitte ganze Zahlen eingeben.', false); return; }
+    if (n <= 0) { showMsg('hugMsg', 'Bitte eine Menge eingeben.', false); return; }
+    var edit = huEdit.eigen, ein = { id: edit || uid(), datum: dt, stueck: n };
+    if (!huQ({ type: edit ? 'hueaendern' : 'hueintrag', art: 'eigen', eintrag: ein }, 'hugMsg', edit ? '✓ Änderung gespeichert' : '✓ Gespeichert')) return;
+    huJahr = dt.slice(0, 4); var msg = $('hugMsg').textContent, cls = $('hugMsg').className; hugClear(); renderAll(); $('hugMsg').textContent = msg; $('hugMsg').className = cls;
+  };
+  $('hugCancel').onclick = function () { hugClear(); $('hugMsg').textContent = ''; renderAll(); };
+  ['hugLagen', 'hugStueck'].forEach(function (i) { $(i).addEventListener('input', hugLive); });
   /* --- Kassazählung --- */
   function huKasseRender() {
     var vk = huYear('verkauf'), bar = vk.filter(function (e) { return e.zahl === 'bezahlt'; }), on = vk.filter(function (e) { return e.zahl === 'online'; }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
@@ -3464,6 +3519,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var s1 = el('div', 'sum'); s1.style.marginTop = '10px'; s1.appendChild(el('span', null, 'Einnahmen gesamt · ' + huMenge(b.st))); s1.appendChild(el('span', null, fmt(b.ein, 2) + ' €')); c1.appendChild(s1);
     [['davon bezahlt', b.bez], ['davon noch offen', b.off]].forEach(function (z) { var r = el('div', 'e'); r.appendChild(el('div', null, z[0])); r.appendChild(el('b', null, fmt(z[1], 2) + ' €')); c1.appendChild(r); });
     if (b.grS > 0) { var rg = el('div', 'e'); rg.appendChild(el('div', null, 'Gratis (Eigenverbrauch) · ' + huMenge(b.grS))); rg.appendChild(el('b', null, fmt(b.grE, 2) + ' €')); c1.appendChild(rg); }
+    if (b.eS > 0) { var re = el('div', 'e'); re.appendChild(el('div', null, 'Eigenverbrauch (eingetragen) · ' + huMenge(b.eS))); re.appendChild(el('b', null, fmt(b.eE, 2) + ' €')); c1.appendChild(re); }
     bx.appendChild(c1);
     var c2 = el('div', 'card'); c2.appendChild(el('h3', null, 'Ausgaben ' + huJahr));
     var ks = Object.keys(b.art).sort(function (x, y) { return x.localeCompare(y, 'de', { sensitivity: 'base' }); });
@@ -3482,6 +3538,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     rows.push({ t: 'Einnahmen gesamt: ' + huMenge(b.st), x: 30, b: true, v: fmt(b.ein, 2) + ' €' });
     rows.push({ t: 'davon bezahlt', x: 50, v: fmt(b.bez, 2) + ' €' }); rows.push({ t: 'davon noch offen', x: 50, v: fmt(b.off, 2) + ' €' });
     if (b.grS > 0) rows.push({ t: 'Gratis (Eigenverbrauch): ' + huMenge(b.grS), x: 30, v: fmt(b.grE, 2) + ' €' });
+    if (b.eS > 0) rows.push({ t: 'Eigenverbrauch (eingetragen): ' + huMenge(b.eS), x: 30, v: fmt(b.eE, 2) + ' €' });
     rows.push({ h: 'Ausgaben' });
     Object.keys(b.art).sort().forEach(function (n) { rows.push({ t: n, x: 30, v: fmt(b.art[n], 2) + ' €' }); });
     rows.push({ t: 'Ausgaben gesamt', x: 30, b: true, v: fmt(b.aus, 2) + ' €' });
@@ -3551,7 +3608,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     einn: [['einLohn', 'Lohnarbeit'], ['einVerk', 'Verkauf']], ausg: [['ausLohn', 'Lohnarbeit'], ['ausAusg', 'Ausgabe']], ueb: [['ueb', 'Übersicht (wer schuldet wem)']],
     best: [['bStall', 'Stall'], ['bGarage', 'Garage'], ['bMaschinen', 'Maschinen'], ['bHaushalt', 'Haushalt'], ['bSonstiges', 'Sonstiges']], kasse: [['kasse', 'Kasse']],
     wart: [['wStall', 'Stall'], ['wGarage', 'Garage'], ['wMaschinen', 'Maschinen'], ['wHaushalt', 'Haushalt'], ['wSonstiges', 'Sonstiges']],
-    huehner: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht'], ['hustamm', 'Einstellungen / Preise']],
+    huehner: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hueigen', 'Eigenverbrauch'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht'], ['hustamm', 'Einstellungen / Preise']],
     alpe: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['apreis', 'Preise'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['akasse', 'Kassazählung'], ['abil', 'Übersicht']],
     brunst: [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']],
     fleisch: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']]
@@ -3559,7 +3616,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var RG_NAME = { links: 'Portale', einn: 'Einnahmen', ausg: 'Ausgaben (allgemein)', ueb: 'Übersicht', best: 'Bestellungen', kasse: 'Kasse', wart: 'Wartung', huehner: 'Hühner', alpe: 'Alpe', brunst: 'Brunst', fleisch: 'Fleisch / Würste' };
   function ich() { var i = cache.ich; return (i && typeof i === 'object') ? i : { admin: true }; }
   function isAdmin() { return ich().admin !== false; }
-  function can(k) { return isAdmin() || (ich().rechte || []).indexOf(k) >= 0; }
+  function can(k) { return isAdmin() || Object.prototype.hasOwnProperty.call(ich().rechte || {}, k); }
   function canAny(l) { return l.some(can); }
   function grpKeys(g) { return RG[g].map(function (x) { return x[0]; }); }
   function bKey(k) { return k === 'Hühner' ? 'hubest' : 'b' + k; }
@@ -3567,7 +3624,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function viewKeys(v) {
     var m = {
       links: ['links'], einn: grpKeys('einn'), ausg: grpKeys('ausg'), ueb: ['ueb'], kasse: ['kasse'], huehner: grpKeys('huehner'), alpe: grpKeys('alpe'), brunst: grpKeys('brunst'), fleisch: grpKeys('fleisch'),
-      huverk: ['huverk'], huausg: ['huausg'], huoffen: ['huoffen'], hueier: ['hueier'], hukasse: ['hukasse'], hubil: ['hubil'], hustamm: ['hustamm'],
+      huverk: ['huverk'], huausg: ['huausg'], huoffen: ['huoffen'], hueier: ['hueier'], hueigen: ['hueigen'], hukasse: ['hukasse'], hubil: ['hubil'], hustamm: ['hustamm'],
       abezug: ['abezug'], averk: ['averk'], akost: ['akost'], abil: ['abil'], aoffen: ['aoffen'], akasse: ['akasse'], apreis: ['apreis'], alstamm: ['apreis'],
       brerin: ['brerin'], brein: ['brerin'], bruebs: ['bruebs'], brkuh: ['brkuh'], brev: ['laeufig', 'besamt', 'gekalbt'],
       flanteil: ['flB1'], flbest: ['flB2'], flausg: ['flB3'], fleigen: ['flB4'], flopen: ['flB5'], flkund: ['flB6'], flcpreis: ['flB7'], flgew: ['flB8'], flangebot: ['flB9'],
@@ -3599,19 +3656,32 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     $('bnOpen').hidden = !adm;
   }
   var bnEdit = null, bnSel = {};
+  var BNL = [['s', 'Alle Einträge sehen'], ['e', 'Einträge eintragen'], ['a', 'Eigene Einträge ändern'], ['r', 'Eigene Einträge entfernen'], ['f', 'Fremde Einträge entfernen']];
+  var BNK = { s: 'alle sehen', e: 'eintragen', a: 'eigene ändern', r: 'eigene entfernen', f: 'fremde entfernen' };
   function bnRechteRender() {
     var box = $('bnRechte'); box.textContent = '';
     Object.keys(RG).forEach(function (g) {
-      var h = el('h3', null, RG_NAME[g]); h.style.marginTop = '12px'; box.appendChild(h);
-      var many = RG[g].length > 1;
-      if (many) {
-        var all = RG[g].every(function (x) { return bnSel[x[0]]; });
-        box.appendChild(btns([[all ? 'Alle abwählen' : 'Alle in ' + RG_NAME[g], function () { RG[g].forEach(function (x) { if (all) delete bnSel[x[0]]; else bnSel[x[0]] = true; }); bnRechteRender(); }]]));
+      var h = el('h3', null, RG_NAME[g]); h.style.marginTop = '14px'; box.appendChild(h);
+      if (RG[g].length > 1) {
+        var all = RG[g].every(function (x) { return bnSel[x[0]] !== undefined; });
+        box.appendChild(btns([[all ? 'Alle abwählen' : 'Alle in ' + RG_NAME[g] + ' (nur eintragen)', function () { RG[g].forEach(function (x) { if (all) delete bnSel[x[0]]; else if (bnSel[x[0]] === undefined) bnSel[x[0]] = 'e'; }); bnRechteRender(); }]]));
       }
       RG[g].forEach(function (x) {
-        var l = el('label', 'chk'), i = el('input'); i.type = 'checkbox'; i.checked = !!bnSel[x[0]];
-        i.onchange = function () { if (i.checked) bnSel[x[0]] = true; else delete bnSel[x[0]]; bnRechteRender(); };
-        l.appendChild(i); l.appendChild(el('span', null, x[1])); box.appendChild(l);
+        var k = x[0], l = el('label', 'chk'), i = el('input'); i.type = 'checkbox'; i.checked = bnSel[k] !== undefined;
+        i.onchange = function () { if (i.checked) bnSel[k] = 'e'; else delete bnSel[k]; bnRechteRender(); };
+        l.appendChild(i); l.appendChild(el('b', null, x[1])); box.appendChild(l);
+        if (bnSel[k] !== undefined) {
+          var sub = el('div'); sub.style.cssText = 'margin:2px 0 6px 32px;padding-left:10px;border-left:3px solid var(--g2)';
+          BNL.forEach(function (b) {
+            var l2 = el('label', 'chk'), i2 = el('input'); i2.type = 'checkbox'; i2.checked = bnSel[k].indexOf(b[0]) >= 0;
+            l2.style.marginTop = '8px';
+            i2.onchange = function () {
+              var cur = bnSel[k]; bnSel[k] = BNL.map(function (z) { return z[0]; }).filter(function (z) { return z === b[0] ? i2.checked : cur.indexOf(z) >= 0; }).join('');
+            };
+            l2.appendChild(i2); l2.appendChild(el('span', null, b[1])); sub.appendChild(l2);
+          });
+          box.appendChild(sub);
+        }
       });
     });
   }
@@ -3623,10 +3693,16 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (!us.length) c0.appendChild(el('p', 'hint', 'Noch keine weitere Person. Mit „＋ Neue Person“ legst du eine an.'));
     l.appendChild(c0);
     us.forEach(function (u) {
-      var card = el('div', 'card'), h = el('div', 'sum'); h.appendChild(el('span', null, u.name)); h.appendChild(el('span', null, u.aktiv ? (u.start ? 'Startcode offen' : (u.aendern ? 'darf ändern' : 'nur eintragen')) : 'gesperrt')); card.appendChild(h);
-      var gruppen = [];
-      Object.keys(RG).forEach(function (g) { var n = RG[g].filter(function (x) { return (u.rechte || []).indexOf(x[0]) >= 0; }); if (n.length) gruppen.push(RG[g].length > 1 ? RG_NAME[g] + ' (' + n.map(function (x) { return x[1]; }).join(', ') + ')' : RG_NAME[g]); });
-      card.appendChild(el('div', 's', gruppen.length ? gruppen.join(' · ') : 'keine Freigabe'));
+      var card = el('div', 'card'), h = el('div', 'sum'); h.appendChild(el('span', null, u.name)); h.appendChild(el('span', null, u.aktiv ? (u.start ? 'Startcode offen' : 'aktiv') : 'gesperrt')); card.appendChild(h);
+      var ru = u.rechte && !Array.isArray(u.rechte) ? u.rechte : {}, zeilen = 0;
+      Object.keys(RG).forEach(function (g) {
+        RG[g].forEach(function (x) {
+          if (ru[x[0]] === undefined) return;
+          var t = ru[x[0]].split('').map(function (ch) { return BNK[ch]; }).join(', ') || 'nur eigene ansehen';
+          card.appendChild(el('div', 's', (RG[g].length > 1 ? RG_NAME[g] + ' · ' : '') + x[1] + ': ' + t)); zeilen++;
+        });
+      });
+      if (!zeilen) card.appendChild(el('div', 's', 'keine Freigabe'));
       card.appendChild(btns([
         ['✎ Rechte', function () { bnOpenForm(u); }],
         ['🔑 Neuer Startcode', function () {
@@ -3642,9 +3718,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
   }
   function bnOpenForm(u) {
-    bnEdit = u ? u.id : null; bnSel = {}; (u ? u.rechte || [] : []).forEach(function (k) { bnSel[k] = true; });
+    bnEdit = u ? u.id : null; bnSel = {}; if (u && u.rechte && !Array.isArray(u.rechte)) Object.keys(u.rechte).forEach(function (k) { bnSel[k] = u.rechte[k]; });
     $('bnFormTitle').textContent = u ? 'Rechte von ' + u.name : 'Neue Person';
-    $('bnName').value = u ? u.name : ''; $('bnName').disabled = !!u; $('bnAend').checked = u ? !!u.aendern : false;
+    $('bnName').value = u ? u.name : ''; $('bnName').disabled = !!u;
     $('bnMsg').textContent = ''; $('bnForm').hidden = false; bnRechteRender(); $('bnForm').scrollIntoView();
   }
   $('bnOpen').onclick = function () { go('benutzer'); };
@@ -3653,11 +3729,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('bnCodeOk').onclick = function () { $('bnCode').hidden = true; $('bnCodeText').textContent = ''; };
   $('reloadBn').onclick = function () { sync(); };
   $('bnSave').onclick = function () {
-    var name = $('bnName').value.trim(), rechte = Object.keys(bnSel), aend = $('bnAend').checked;
+    var name = $('bnName').value.trim(), rechte = JSON.parse(JSON.stringify(bnSel));
     if (!bnEdit && !name) { showMsg('bnMsg', 'Bitte einen Namen eingeben.', false); return; }
-    if (!rechte.length) { showMsg('bnMsg', 'Bitte mindestens einen Button freigeben.', false); return; }
+    if (!Object.keys(rechte).length) { showMsg('bnMsg', 'Bitte mindestens einen Button freigeben.', false); return; }
     showMsg('bnMsg', 'Speichern …', true);
-    var p = bnEdit ? post({ action: 'benutzerrechte', id: bnEdit, rechte: rechte, aendern: aend }) : post({ action: 'benutzerneu', name: name, rechte: rechte, aendern: aend });
+    var p = bnEdit ? post({ action: 'benutzerrechte', id: bnEdit, rechte: rechte }) : post({ action: 'benutzerneu', name: name, rechte: rechte });
     p.then(function (r) {
       $('bnForm').hidden = true; $('bnMsg').textContent = '';
       if (!bnEdit) bnCodeZeigen('Startcode für ' + name, r.code);
@@ -5280,7 +5356,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     wart: { ls: 'hof.menu.wart', items: KAT5, grid: '#v-wart .grid', view: 'wart' },
     alpe: { ls: 'hof.menu.alpe', items: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['apreis', 'Preise'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['akasse', 'Kassazählung'], ['abil', 'Übersicht']], grid: '#v-alpe .grid', view: 'alpe' },
     einn: { ls: 'hof.menu.einn', items: [['lohn', 'Lohnarbeit (erfassen und Übersicht)'], ['verk', 'Verkauf (erfassen und Übersicht)']], grid: '#v-einn .grid', view: 'einn' },
-    huehner: { ls: 'hof.menu.huehner', items: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht']], grid: '#v-huehner .grid', view: 'huehner' },
+    huehner: { ls: 'hof.menu.huehner', items: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hueigen', 'Eigenverbrauch'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht']], grid: '#v-huehner .grid', view: 'huehner' },
     fleisch: { ls: 'hof.menu.fleisch', items: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']], grid: '#flGrid', view: 'fleisch' },
     ausg: { ls: 'hof.menu.ausg', items: [['lohn', 'Lohnarbeit (erfassen und Übersicht)'], ['ausg', 'Ausgabe (erfassen und Übersicht)']], grid: '#v-ausg .grid', view: 'ausg' }
   };
