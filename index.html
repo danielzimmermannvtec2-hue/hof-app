@@ -3107,7 +3107,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function huC() { var h = cache.huehner; return (h && typeof h === 'object') ? h : { verkauf: [], ausgaben: [], eier: [], sparten: [], arten: [] }; }
   // Lagen: 1 Lage = 30 Stück
   function huLagenTxt(n) { var l = Math.floor(n / 30), s = n - l * 30, t = []; if (l) t.push(l + (l === 1 ? ' Lage' : ' Lagen')); if (s || !l) t.push(s + ' Stk'); return t.join(' '); }
-  function huMenge(n) { n = Number(n) || 0; return n + ' Stk' + (n >= 30 ? ' (' + huLagenTxt(n) + ')' : ''); }
+  function huMenge(n) { n = Number(n) || 0; return n + ' Stk'; }
   function huInt(v) { var t = String(v || '').trim(); if (t === '') return 0; return /^\d{1,7}$/.test(t) ? parseInt(t, 10) : NaN; }
   function huStueckAus(pL, pS) { var l = huInt($(pL).value), s = huInt($(pS).value); return (isNaN(l) || isNaN(s)) ? NaN : l * 30 + s; }
   function huSparten() {
@@ -3548,28 +3548,31 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   /* ============ Benutzer und Rechte ============ */
   var RG = {
     links: [['links', 'Portale']],
-    einn: [['einn', 'Einnahmen (Lohnarbeit, Verkauf)']], ausg: [['ausg', 'Ausgaben (Lohnarbeit, Ausgabe)']], ueb: [['ueb', 'Übersicht (wer schuldet wem)']],
-    best: [['best', 'Bestellungen']], kasse: [['kasse', 'Kasse']], wart: [['wart', 'Wartung / Reparatur']],
+    einn: [['einLohn', 'Lohnarbeit'], ['einVerk', 'Verkauf']], ausg: [['ausLohn', 'Lohnarbeit'], ['ausAusg', 'Ausgabe']], ueb: [['ueb', 'Übersicht (wer schuldet wem)']],
+    best: [['bStall', 'Stall'], ['bGarage', 'Garage'], ['bMaschinen', 'Maschinen'], ['bHaushalt', 'Haushalt'], ['bSonstiges', 'Sonstiges']], kasse: [['kasse', 'Kasse']],
+    wart: [['wStall', 'Stall'], ['wGarage', 'Garage'], ['wMaschinen', 'Maschinen'], ['wHaushalt', 'Haushalt'], ['wSonstiges', 'Sonstiges']],
     huehner: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht'], ['hustamm', 'Einstellungen / Preise']],
     alpe: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['apreis', 'Preise'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['akasse', 'Kassazählung'], ['abil', 'Übersicht']],
     brunst: [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']],
     fleisch: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']]
   };
-  var RG_NAME = { links: 'Portale', einn: 'Einnahmen', ausg: 'Ausgaben', ueb: 'Übersicht', best: 'Bestellungen', kasse: 'Kasse', wart: 'Wartung', huehner: 'Hühner', alpe: 'Alpe', brunst: 'Brunst', fleisch: 'Fleisch / Würste' };
+  var RG_NAME = { links: 'Portale', einn: 'Einnahmen', ausg: 'Ausgaben (allgemein)', ueb: 'Übersicht', best: 'Bestellungen', kasse: 'Kasse', wart: 'Wartung', huehner: 'Hühner', alpe: 'Alpe', brunst: 'Brunst', fleisch: 'Fleisch / Würste' };
   function ich() { var i = cache.ich; return (i && typeof i === 'object') ? i : { admin: true }; }
   function isAdmin() { return ich().admin !== false; }
   function can(k) { return isAdmin() || (ich().rechte || []).indexOf(k) >= 0; }
   function canAny(l) { return l.some(can); }
   function grpKeys(g) { return RG[g].map(function (x) { return x[0]; }); }
+  function bKey(k) { return k === 'Hühner' ? 'hubest' : 'b' + k; }
+  function wKey(k) { return k === 'Hühner' ? 'huaufg' : 'w' + k; }
   function viewKeys(v) {
     var m = {
-      links: ['links'], einn: ['einn'], ausg: ['ausg'], ueb: ['ueb'], kasse: ['kasse'], huehner: grpKeys('huehner'), alpe: grpKeys('alpe'), brunst: grpKeys('brunst'), fleisch: grpKeys('fleisch'),
+      links: ['links'], einn: grpKeys('einn'), ausg: grpKeys('ausg'), ueb: ['ueb'], kasse: ['kasse'], huehner: grpKeys('huehner'), alpe: grpKeys('alpe'), brunst: grpKeys('brunst'), fleisch: grpKeys('fleisch'),
       huverk: ['huverk'], huausg: ['huausg'], huoffen: ['huoffen'], hueier: ['hueier'], hukasse: ['hukasse'], hubil: ['hubil'], hustamm: ['hustamm'],
       abezug: ['abezug'], averk: ['averk'], akost: ['akost'], abil: ['abil'], aoffen: ['aoffen'], akasse: ['akasse'], apreis: ['apreis'], alstamm: ['apreis'],
       brerin: ['brerin'], brein: ['brerin'], bruebs: ['bruebs'], brkuh: ['brkuh'], brev: ['laeufig', 'besamt', 'gekalbt'],
       flanteil: ['flB1'], flbest: ['flB2'], flausg: ['flB3'], fleigen: ['flB4'], flopen: ['flB5'], flkund: ['flB6'], flcpreis: ['flB7'], flgew: ['flB8'], flangebot: ['flB9'],
-      best: ['best'], bkat: [bk === 'Hühner' ? 'hubest' : 'best'], bform: [bk === 'Hühner' ? 'hubest' : 'best'], bliste: [bk === 'Hühner' ? 'hubest' : 'best'],
-      wart: ['wart'], wber: [wb === 'Hühner' ? 'huaufg' : 'wart'], wanl: [wb === 'Hühner' ? 'huaufg' : 'wart'], wform: [wb === 'Hühner' ? 'huaufg' : 'wart'], wprot: [wb === 'Hühner' ? 'huaufg' : 'wart']
+      best: grpKeys('best'), bkat: [bKey(bk)], bform: [bKey(bk)], bliste: [bKey(bk)],
+      wart: grpKeys('wart'), wber: [wKey(wb)], wanl: [wKey(wb)], wform: [wKey(wb)], wprot: [wKey(wb)]
     };
     return m[v] || null;
   }
@@ -3581,10 +3584,14 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function permApply() {
     var adm = isAdmin();
     function set(e, ok) { if (e) e.classList.toggle('noperm', !ok); }
-    var HG = { links: ['links'], best: ['best'], kasse: ['kasse'], wart: ['wart'], alpe: grpKeys('alpe'), brunst: grpKeys('brunst'), huehner: grpKeys('huehner'), fleisch: grpKeys('fleisch') };
+    var HG = { links: ['links'], best: grpKeys('best'), kasse: ['kasse'], wart: grpKeys('wart'), alpe: grpKeys('alpe'), brunst: grpKeys('brunst'), huehner: grpKeys('huehner'), fleisch: grpKeys('fleisch') };
     Object.keys(HG).forEach(function (g) { set(menuEl(g, 'home'), canAny(HG[g])); });
-    ['einn', 'ausg', 'ueb'].forEach(function (k) { set(document.querySelector('#v-home [data-go="' + k + '"]'), can(k)); });
-    set(document.querySelector('#v-home .gruppe'), canAny(['einn', 'ausg', 'ueb']));
+    set(document.querySelector('#v-home [data-go="einn"]'), canAny(grpKeys('einn')));
+    set(document.querySelector('#v-home [data-go="ausg"]'), canAny(grpKeys('ausg')));
+    set(document.querySelector('#v-home [data-go="ueb"]'), can('ueb'));
+    set(document.querySelector('#v-home .gruppe'), canAny(grpKeys('einn').concat(grpKeys('ausg'), ['ueb'])));
+    var SUBK = { best: function (k) { return 'b' + k; }, wart: function (k) { return 'w' + k; }, einn: function (k) { return { lohn: 'einLohn', verk: 'einVerk' }[k]; }, ausg: function (k) { return { lohn: 'ausLohn', ausg: 'ausAusg' }[k]; } };
+    Object.keys(SUBK).forEach(function (s) { SC[s].items.forEach(function (it) { set(menuEl(it[0], s), can(SUBK[s](it[0]))); }); });
     ['alpe', 'brunst', 'huehner', 'fleisch'].forEach(function (s) { SC[s].items.forEach(function (it) { set(menuEl(it[0], s), can(it[0])); }); });
     ['bestGear', 'wartGear', 'kasseGear', 'brGear'].forEach(function (id) { set($(id), adm); });
     set($('huErin') && $('huErin').parentNode, adm);
