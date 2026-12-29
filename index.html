@@ -70,6 +70,22 @@ input[type=date],input[type=text],input[type=password],input[type=url]{width:100
 .e .rt{text-align:right}
 .hint{font-size:13px;color:#456;margin:6px 0 0}.hint.hb{background:#fff;color:#123;border-radius:12px;padding:10px 12px;margin:8px 0}table.ft{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:14px}table.ft th,table.ft td{padding:6px 5px;border-bottom:1px solid #dde;text-align:right}table.ft th:first-child,table.ft td:first-child{text-align:left;font-weight:700}.hint.dbl{font-weight:700;color:#234}
 .noperm{display:none!important}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.kpi>div{background:#f2f6ef;border:1px solid #dbe5d5;border-radius:14px;padding:10px 6px;text-align:center}
+.kpi small{display:block;font-size:13px;color:#33423a;margin-bottom:4px}
+.kpi b{display:block;font-size:17px;line-height:1.2;color:#1f3d2a;word-break:keep-all}
+.kpi .neg,.mh .neg{color:#9b2c1f}
+.mrow{padding:12px 0;border-bottom:1px solid #dfe6da;cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mrow.leer{opacity:.6}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:18px}
+.mh b{color:#1f3d2a}
+.mrow .s{margin-top:2px}
+.bars{margin-top:8px}.bars i{display:block;height:7px;border-radius:4px;margin-top:3px;min-width:0}
+.bars .ein{background:#3f7d3f}.bars .aus{background:#d98a2b}
+.mdet{margin-top:10px;padding:10px 12px;background:#f2f6ef;border-radius:12px}
+.mdet .e{padding:6px 0}
+.aktuell .mh span:first-child::after{content:' ●';color:#3f7d3f;font-size:12px}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--ink)}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--g2);flex:none}
 select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;background:#fff;color:var(--ink)}
@@ -3180,8 +3196,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     return order.map(function (k) { return m[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }); });
   }
-  function huBilanz() {
-    var vk = huYear('verkauf'), ak = huYear('ausgaben'), sp = {}, ein = 0, bez = 0, off = 0, grS = 0, grE = 0, art = {}, aus = 0, st = 0;
+  function huMon(list, m) { return m ? list.filter(function (e) { return Number(String(e.datum).slice(5, 7)) === m; }) : list; }
+  function huBilanz(m) {
+    var vk = huMon(huYear('verkauf'), m), ak = huMon(huYear('ausgaben'), m), sp = {}, ein = 0, bez = 0, off = 0, grS = 0, grE = 0, art = {}, aus = 0, st = 0;
     huSparten().forEach(function (s) { sp[s.name] = { stueck: 0, eur: 0 }; });
     vk.forEach(function (e) {
       if (e.zahl === 'gratis') { grS += e.stueck; grE += e.betrag; return; }
@@ -3190,7 +3207,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       if (e.zahl === 'offen') off += e.betrag; else bez += e.betrag;
     });
     ak.forEach(function (e) { art[e.art] = r2((art[e.art] || 0) + e.betrag); aus += e.betrag; });
-    var eS = 0; huYear('eigen').forEach(function (e) { eS += Number(e.stueck) || 0; });
+    var eS = 0; huMon(huYear('eigen'), m).forEach(function (e) { eS += Number(e.stueck) || 0; });
     var eP = 0; huSparten().forEach(function (s) { if (s.name === 'Privat') eP = s.preis; });
     var eE = r2(eS * eP);
     ein = r2(ein); aus = r2(aus); grE = r2(grE);
@@ -3509,42 +3526,81 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     return { pages: pages, W: W, H: H };
   }
   /* --- Übersicht --- */
+  var HU_MON = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], huMonOffen = {};
+  function huEur(x) { return (x < 0 ? '−' : '') + fmt(Math.abs(x), 2) + ' €'; }
+  function huMonate() { var o = []; for (var m = 1; m <= 12; m++) { var b = huBilanz(m); b.m = m; b.leer = !b.st && !b.grS && !b.eS && !b.aus && !Object.keys(b.art).length; o.push(b); } return o; }
   function huBilRender(b) {
     if ($('v-hubil').hidden) return;
     var bx = $('hubBox'); bx.textContent = '';
-    var c1 = el('div', 'card'); c1.appendChild(el('h3', null, 'Einnahmen ' + huJahr));
-    Object.keys(b.sp).forEach(function (n) {
-      var r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, n)); a.appendChild(el('div', 's', huMenge(b.sp[n].stueck))); r.appendChild(a); r.appendChild(el('b', null, fmt(b.sp[n].eur, 2) + ' €')); c1.appendChild(r);
+    // Jahr gesamt
+    var c1 = el('div', 'card'); c1.appendChild(el('h3', null, 'Jahr ' + huJahr + ' gesamt'));
+    var k = el('div', 'kpi');
+    [['Einnahmen', b.ein, ''], ['Ausgaben', b.aus, ''], ['Bilanz', b.ohne, b.ohne < 0 ? 'neg' : '']].forEach(function (z) {
+      var d = el('div'); d.appendChild(el('small', null, z[0])); d.appendChild(el('b', z[2], huEur(z[1]))); k.appendChild(d);
     });
-    var s1 = el('div', 'sum'); s1.style.marginTop = '10px'; s1.appendChild(el('span', null, 'Einnahmen gesamt · ' + huMenge(b.st))); s1.appendChild(el('span', null, fmt(b.ein, 2) + ' €')); c1.appendChild(s1);
-    [['davon bezahlt', b.bez], ['davon noch offen', b.off]].forEach(function (z) { var r = el('div', 'e'); r.appendChild(el('div', null, z[0])); r.appendChild(el('b', null, fmt(z[1], 2) + ' €')); c1.appendChild(r); });
-    if (b.grS > 0) { var rg = el('div', 'e'); rg.appendChild(el('div', null, 'Gratis (Eigenverbrauch) · ' + huMenge(b.grS))); rg.appendChild(el('b', null, fmt(b.grE, 2) + ' €')); c1.appendChild(rg); }
-    if (b.eS > 0) { var re = el('div', 'e'); re.appendChild(el('div', null, 'Eigenverbrauch (eingetragen) · ' + huMenge(b.eS))); re.appendChild(el('b', null, fmt(b.eE, 2) + ' €')); c1.appendChild(re); }
+    c1.appendChild(k);
+    function zeile(t, v, sub) { var r = el('div', 'e'), a = el('div'); a.appendChild(el('div', null, t)); if (sub) a.appendChild(el('div', 's', sub)); r.appendChild(a); r.appendChild(el('b', null, v)); c1.appendChild(r); }
+    zeile('Verkauft', huMenge(b.st), 'davon bezahlt ' + huEur(b.bez) + ' · noch offen ' + huEur(b.off));
+    if (b.grS > 0) zeile('Gratis (Eigenverbrauch) · ' + huMenge(b.grS), huEur(b.grE));
+    if (b.eS > 0) zeile('Eigenverbrauch (eingetragen) · ' + huMenge(b.eS), huEur(b.eE));
+    zeile('Bilanz mit Eigenverbrauch', huEur(b.mit));
     bx.appendChild(c1);
-    var c2 = el('div', 'card'); c2.appendChild(el('h3', null, 'Ausgaben ' + huJahr));
-    var ks = Object.keys(b.art).sort(function (x, y) { return x.localeCompare(y, 'de', { sensitivity: 'base' }); });
-    if (!ks.length) c2.appendChild(el('p', 'hint', 'Noch keine Ausgaben.'));
-    ks.forEach(function (n) { var r = el('div', 'e'); r.appendChild(el('div', null, n)); r.appendChild(el('b', null, fmt(b.art[n], 2) + ' €')); c2.appendChild(r); });
-    var s2 = el('div', 'sum'); s2.style.marginTop = '10px'; s2.appendChild(el('span', null, 'Ausgaben gesamt')); s2.appendChild(el('span', null, fmt(b.aus, 2) + ' €')); c2.appendChild(s2);
+    // Monate
+    var ms = huMonate(), mx = 0; ms.forEach(function (x) { mx = Math.max(mx, x.ein, x.aus); });
+    var heute = new Date(), aktM = String(heute.getFullYear()) === huJahr ? heute.getMonth() + 1 : 0;
+    var c2 = el('div', 'card'); c2.appendChild(el('h3', null, 'Monate ' + huJahr));
+    c2.appendChild(el('p', 'hint', 'Antippen für Einzelheiten. Grün = Einnahmen, orange = Ausgaben.'));
+    ms.forEach(function (x) {
+      var row = el('div', 'mrow' + (x.leer ? ' leer' : '') + (x.m === aktM ? ' aktuell' : ''));
+      var h = el('div', 'mh'); h.appendChild(el('span', null, HU_MON[x.m - 1]));
+      h.appendChild(el('b', x.ohne < 0 ? 'neg' : '', x.leer ? '–' : huEur(x.ohne))); row.appendChild(h);
+      row.appendChild(el('div', 's', x.leer ? 'keine Einträge' : 'Einnahmen ' + huEur(x.ein) + ' · Ausgaben ' + huEur(x.aus) + (x.st ? ' · ' + huMenge(x.st) : '')));
+      if (!x.leer && mx > 0) {
+        var bars = el('div', 'bars'), i1 = el('i', 'ein'), i2 = el('i', 'aus');
+        i1.style.width = Math.max(x.ein > 0 ? 2 : 0, Math.round(x.ein / mx * 100)) + '%'; i2.style.width = Math.max(x.aus > 0 ? 2 : 0, Math.round(x.aus / mx * 100)) + '%';
+        bars.appendChild(i1); bars.appendChild(i2); row.appendChild(bars);
+      }
+      if (huMonOffen[x.m] && !x.leer) {
+        var dt = el('div', 'mdet');
+        function dz(t, v, sub) { var r = el('div', 'e'), a = el('div'); a.appendChild(el('div', null, t)); if (sub) a.appendChild(el('div', 's', sub)); r.appendChild(a); r.appendChild(el('b', null, v)); dt.appendChild(r); }
+        Object.keys(x.sp).forEach(function (n) { if (x.sp[n].stueck || x.sp[n].eur) dz(n, huEur(x.sp[n].eur), huMenge(x.sp[n].stueck)); });
+        if (x.st) dz('Einnahmen gesamt', huEur(x.ein), 'bezahlt ' + huEur(x.bez) + ' · offen ' + huEur(x.off));
+        if (x.grS > 0) dz('Gratis (Eigenverbrauch)', huEur(x.grE), huMenge(x.grS));
+        if (x.eS > 0) dz('Eigenverbrauch (eingetragen)', huEur(x.eE), huMenge(x.eS));
+        Object.keys(x.art).sort(function (p, q) { return p.localeCompare(q, 'de', { sensitivity: 'base' }); }).forEach(function (n) { dz(n, huEur(x.art[n]), 'Ausgabe'); });
+        if (x.aus) dz('Ausgaben gesamt', huEur(x.aus));
+        dz('Bilanz', huEur(x.ohne), 'mit Eigenverbrauch ' + huEur(x.mit));
+        row.appendChild(dt);
+      }
+      row.onclick = function () { huMonOffen[x.m] = !huMonOffen[x.m]; renderAll(); };
+      c2.appendChild(row);
+    });
     bx.appendChild(c2);
-    var c3 = el('div', 'card'); c3.appendChild(el('h3', null, 'Bilanz ' + huJahr));
-    var s3 = el('div', 'sum'); s3.appendChild(el('span', null, 'Bilanz ohne Eigenverbrauch')); s3.appendChild(el('span', null, (b.ohne < 0 ? '−' : '') + fmt(Math.abs(b.ohne), 2) + ' €')); c3.appendChild(s3);
-    var r3 = el('div', 'e'); r3.appendChild(el('div', null, 'Bilanz mit Eigenverbrauch')); r3.appendChild(el('b', null, (b.mit < 0 ? '−' : '') + fmt(Math.abs(b.mit), 2) + ' €')); c3.appendChild(r3);
+    // Ausgaben nach Art (Jahr)
+    var c3 = el('div', 'card'); c3.appendChild(el('h3', null, 'Ausgaben ' + huJahr + ' nach Art'));
+    var ks = Object.keys(b.art).sort(function (p, q) { return p.localeCompare(q, 'de', { sensitivity: 'base' }); });
+    if (!ks.length) c3.appendChild(el('p', 'hint', 'Noch keine Ausgaben.'));
+    ks.forEach(function (n) { var r = el('div', 'e'); r.appendChild(el('div', null, n)); r.appendChild(el('b', null, huEur(b.art[n]))); c3.appendChild(r); });
+    if (ks.length) { var s3 = el('div', 'sum'); s3.style.marginTop = '10px'; s3.appendChild(el('span', null, 'Ausgaben gesamt')); s3.appendChild(el('span', null, huEur(b.aus))); c3.appendChild(s3); }
     bx.appendChild(c3);
   }
   function huPdfRows() {
-    var b = huBilanz(), rows = [{ h: 'Einnahmen' }];
-    Object.keys(b.sp).forEach(function (n) { rows.push({ t: n + ': ' + huMenge(b.sp[n].stueck), x: 30, v: fmt(b.sp[n].eur, 2) + ' €' }); });
-    rows.push({ t: 'Einnahmen gesamt: ' + huMenge(b.st), x: 30, b: true, v: fmt(b.ein, 2) + ' €' });
-    rows.push({ t: 'davon bezahlt', x: 50, v: fmt(b.bez, 2) + ' €' }); rows.push({ t: 'davon noch offen', x: 50, v: fmt(b.off, 2) + ' €' });
-    if (b.grS > 0) rows.push({ t: 'Gratis (Eigenverbrauch): ' + huMenge(b.grS), x: 30, v: fmt(b.grE, 2) + ' €' });
-    if (b.eS > 0) rows.push({ t: 'Eigenverbrauch (eingetragen): ' + huMenge(b.eS), x: 30, v: fmt(b.eE, 2) + ' €' });
-    rows.push({ h: 'Ausgaben' });
-    Object.keys(b.art).sort().forEach(function (n) { rows.push({ t: n, x: 30, v: fmt(b.art[n], 2) + ' €' }); });
-    rows.push({ t: 'Ausgaben gesamt', x: 30, b: true, v: fmt(b.aus, 2) + ' €' });
-    rows.push({ h: 'Bilanz' });
-    rows.push({ t: 'Bilanz ohne Eigenverbrauch', x: 30, b: true, v: fmt(b.ohne, 2) + ' €' });
-    rows.push({ t: 'Bilanz mit Eigenverbrauch', x: 30, v: fmt(b.mit, 2) + ' €' });
+    var b = huBilanz(), rows = [{ h: 'Jahr ' + huJahr + ' gesamt' }];
+    rows.push({ t: 'Einnahmen', x: 30, v: huEur(b.ein) });
+    Object.keys(b.sp).forEach(function (n) { rows.push({ t: n + ': ' + huMenge(b.sp[n].stueck), x: 50, v: huEur(b.sp[n].eur) }); });
+    rows.push({ t: 'davon bezahlt', x: 50, v: huEur(b.bez) }); rows.push({ t: 'davon noch offen', x: 50, v: huEur(b.off) });
+    if (b.grS > 0) rows.push({ t: 'Gratis (Eigenverbrauch): ' + huMenge(b.grS), x: 30, v: huEur(b.grE) });
+    if (b.eS > 0) rows.push({ t: 'Eigenverbrauch (eingetragen): ' + huMenge(b.eS), x: 30, v: huEur(b.eE) });
+    rows.push({ t: 'Ausgaben', x: 30, v: huEur(b.aus) });
+    Object.keys(b.art).sort().forEach(function (n) { rows.push({ t: n, x: 50, v: huEur(b.art[n]) }); });
+    rows.push({ t: 'Bilanz ohne Eigenverbrauch', x: 30, b: true, v: huEur(b.ohne) });
+    rows.push({ t: 'Bilanz mit Eigenverbrauch', x: 30, v: huEur(b.mit) });
+    rows.push({ h: 'Monate' });
+    huMonate().forEach(function (x) {
+      if (x.leer) return;
+      rows.push({ t: HU_MON[x.m - 1], x: 30, b: true, v: 'Bilanz ' + huEur(x.ohne) });
+      rows.push({ t: 'Einnahmen ' + huEur(x.ein) + (x.st ? ' (' + huMenge(x.st) + ')' : '') + ' · Ausgaben ' + huEur(x.aus), x: 50, v: '' });
+    });
     return rows;
   }
   $('hubPdf').onclick = function () {
