@@ -2913,8 +2913,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       if (idx >= rows.length) {
         y += 80; g.fillStyle = '#1f4d2b'; g.fillRect(M, y - 50, W - 2 * M, 3);
         g.textAlign = 'right';
-        g.font = 'bold 28px Arial, Helvetica, sans-serif'; g.fillStyle = '#456'; g.fillText('Offener Betrag', W - M, y); y += 56;
-        g.font = 'bold 48px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(fmt(k.eur, 2) + ' €', W - M, y);
+        g.font = 'bold 28px Arial, Helvetica, sans-serif'; g.fillStyle = '#456'; g.fillText(k.bezahlt > 0 ? 'Zu zahlen' : 'Offener Betrag', W - M, y); y += 56;
+        g.font = 'bold 48px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(fmt(zu, 2) + ' €', W - M, y);
         g.textAlign = 'left';
       }
       pdfFuss(g, W, H, M, pages.length + 1, Math.max(1, Math.ceil(rows.length / perPage)));
@@ -3138,7 +3138,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   /* ============ Hühner: Eierverkauf, Ausgaben, Offene Rechnungen, Übersicht, Preise ============ */
   var HU_STD = [{ name: 'Gasthaus', preis: 0.35 }, { name: 'Privat', preis: 0.5 }], HU_ARTEN = ['Futter', 'Tierarzt', 'Einstreu', 'Neue Hühner', 'Sonstiges'];
-  var huJahr = String(new Date().getFullYear()), huEdit = { verkauf: null, ausgaben: null, eier: null, eigen: null }, huZ = '', huSp = '', huSel = '', huAEdit = null, huArtSel = '', huAsk = '';
+  var huJahr = String(new Date().getFullYear()), huEdit = { verkauf: null, ausgaben: null, eier: null, eigen: null }, huZ = '', huSp = '', huSel = '', huAEdit = null, huArtSel = '', huAsk = '', huRM = 0, huRS = '';
   function huC() { var h = cache.huehner; return (h && typeof h === 'object') ? h : { verkauf: [], ausgaben: [], eier: [], eigen: [], sparten: [], arten: [] }; }
   // Lagen: 1 Lage = 30 Stück
   function huLagenTxt(n) { var l = Math.floor(n / 30), s = n - l * 30, t = []; if (l) t.push(l + (l === 1 ? ' Lage' : ' Lagen')); if (s || !l) t.push(s + ' Stk'); return t.join(' '); }
@@ -3273,7 +3273,41 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var card = el('div', 'card'), vk = huYear('verkauf'); card.appendChild(el('h3', null, 'Verkäufe ' + huJahr + ' (' + vk.length + ')'));
     if (!vk.length) card.appendChild(el('p', 'hint', 'Noch kein Verkauf.'));
     vk.forEach(function (e) { card.appendChild(huRow('verkauf', e, e.kunde, deDate(e.datum) + ' · ' + e.sparte + ' · ' + huMenge(e.stueck) + ' · ' + huZahlTxt(e.zahl), e.zahl === 'gratis' ? 'gratis' : fmt(e.betrag, 2) + ' €')); });
+    l.appendChild(huMonatsRechnung());
     l.appendChild(card);
+  }
+  // Monatsrechnung: Monat + Sparte wählen, pro Käufer eine Rechnung
+  function huMonatsGruppen(m, sp) {
+    var map = {}, order = [];
+    huYear('verkauf').filter(function (e) { return e.zahl !== 'gratis' && Number(String(e.datum).slice(5, 7)) === m && (!sp || e.sparte === sp); })
+      .sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; }).forEach(function (e) {
+        var n = String(e.kunde || '').trim(), key = n.toLowerCase();
+        if (!map[key]) { map[key] = { name: n, items: [], eur: 0, bezahlt: 0, stueck: 0 }; order.push(key); }
+        var g = map[key]; g.items.push(e); g.eur = r2(g.eur + e.betrag); g.stueck += Number(e.stueck) || 0;
+        if (e.zahl !== 'offen') g.bezahlt = r2(g.bezahlt + e.betrag);
+      });
+    return order.map(function (k) { var g = map[k]; g.zahlen = r2(g.eur - g.bezahlt); return g; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }); });
+  }
+  function huMonatsRechnung() {
+    if (!huRM) { var d = new Date(); huRM = String(d.getFullYear()) === huJahr ? d.getMonth() + 1 : 12; }
+    var card = el('div', 'card'); card.appendChild(el('h3', null, 'Rechnung für einen Monat'));
+    card.appendChild(el('p', 'hint hb', 'Monat und Sparte wählen, dann die Rechnung pro Käufer als PDF teilen. Gratis-Eier sind nicht dabei.'));
+    var mc = el('div', 'chips'); HU_MON.forEach(function (n, i) { chip(mc, n, huRM === i + 1, function () { huRM = i + 1; renderAll(); }); }); card.appendChild(mc);
+    var sc = el('div', 'chips'); sc.style.marginTop = '8px';
+    chip(sc, 'Alle', !huRS, function () { huRS = ''; renderAll(); });
+    huSparten().forEach(function (x) { chip(sc, x.name, huRS === x.name, function () { huRS = x.name; renderAll(); }); });
+    card.appendChild(sc);
+    var gr = huMonatsGruppen(huRM, huRS), tit = HU_MON[huRM - 1] + ' ' + huJahr + (huRS ? ' · ' + huRS : '');
+    var h = el('h3', null, tit); h.style.marginTop = '12px'; card.appendChild(h);
+    if (!gr.length) { card.appendChild(el('p', 'hint hb', 'Keine Verkäufe in diesem Monat.')); return card; }
+    gr.forEach(function (g) {
+      var r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, g.name));
+      a.appendChild(el('div', 's', g.items.length + (g.items.length === 1 ? ' Verkauf' : ' Verkäufe') + ' · ' + huMenge(g.stueck) + (g.bezahlt > 0 ? ' · bezahlt ' + fmt(g.bezahlt, 2) + ' €' : '') + (g.zahlen > 0 ? ' · offen ' + fmt(g.zahlen, 2) + ' €' : ''))); r.appendChild(a);
+      var b = el('div', 'rt'); b.appendChild(el('b', null, fmt(g.eur, 2) + ' €')); r.appendChild(b); card.appendChild(r);
+      card.appendChild(btns([['📄 Rechnung ' + HU_MON[huRM - 1] + ' teilen', function () { huRechnung(Object.assign({}, g, { titel: 'Eier ' + HU_MON[huRM - 1] + ' ' + huJahr + (huRS ? ' · ' + huRS : ''), msg: 'huvMsg', monat: HU_MON[huRM - 1] })); }]]));
+    });
+    if (gr.length > 1) { var t = gr.reduce(function (x, g) { return r2(x + g.eur); }, 0), s2 = el('div', 'sum'); s2.appendChild(el('span', null, 'Summe ' + HU_MON[huRM - 1])); s2.appendChild(el('span', null, fmt(t, 2) + ' €')); card.appendChild(s2); }
+    return card;
   }
   function huKundeRename(alt) {
     var n = huAll('verkauf').filter(function (e) { return e.kunde === alt; }).length;
@@ -3485,13 +3519,15 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
   }
   function huRechnung(k) {
-    var r; try { r = huRechnungPages(k); } catch (e) { showMsg('huoMsg', 'PDF konnte nicht erstellt werden.', false); return; }
-    sharePdfFile(r, ('Rechnung Eier ' + k.name).replace(/[^\w äöüÄÖÜß.-]/g, '') + ' ' + today() + '.pdf', 'huoMsg');
+    var mid = k.msg || 'huoMsg', r; try { r = huRechnungPages(k); } catch (e) { showMsg(mid, 'PDF konnte nicht erstellt werden.', false); return; }
+    sharePdfFile(r, ('Rechnung Eier ' + (k.monat ? k.monat + ' ' : '') + k.name).replace(/[^\w äöüÄÖÜß.-]/g, '') + ' ' + today() + '.pdf', mid);
   }
   function huRechnungPages(k) {
     var W = 1240, H = 1754, M = 100, RH = 46, perPage = 19, pages = [], idx = 0, rows = [{ h: 'Leistungen' }];
     k.items.forEach(function (e) { rows.push({ d: e.datum, t: 'Eier ' + e.sparte + ', ' + huMenge(e.stueck) + ' × ' + fmt(e.preis, 2) + ' €', v: fmt(e.betrag, 2) + ' €' }); });
     rows.push({ s: 'Summe Leistungen', v: fmt(k.eur, 2) + ' €' });
+    if (k.bezahlt > 0) rows.push({ s: 'Bereits bezahlt', v: '− ' + fmt(k.bezahlt, 2) + ' €' });
+    var zu = k.bezahlt > 0 ? k.zahlen : k.eur;
     do {
       var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
@@ -3500,7 +3536,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       g.font = 'bold 36px ' + SANS; g.fillStyle = '#1d2a1f'; g.fillText(k.name, M, y + 80);
       g.font = '26px ' + SANS; g.fillStyle = '#44524a'; g.textAlign = 'right'; g.fillText('Tschagguns, ' + deDate(today()), W - M, y + 80); g.textAlign = 'left';
       g.font = 'bold 40px ' + SERIF; g.fillStyle = '#1f4d2b'; g.fillText('Rechnung', M, y + 160);
-      g.font = '26px ' + SANS; g.fillStyle = '#44524a'; g.fillText('Eier', M, y + 200); y += 220;
+      g.font = '26px ' + SANS; g.fillStyle = '#44524a'; g.fillText(k.titel || 'Eier', M, y + 200); y += 220;
       rows.slice(idx, idx + perPage).forEach(function (r) {
         y += RH;
         if (r.h) { g.font = 'bold 30px Arial, Helvetica, sans-serif'; g.fillStyle = '#1f4d2b'; g.fillText(r.h, M, y); return; }
