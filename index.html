@@ -68,7 +68,7 @@ input[type=date],input[type=text],input[type=password],input[type=url]{width:100
 .e .s{font-size:13px;color:#456}
 .e .p{font-size:12px;color:#8a6100;font-weight:700}
 .e .rt{text-align:right}
-.hint{font-size:13px;color:#456;margin:6px 0 0}.hint.hb{background:#fff;color:#123;border-radius:12px;padding:10px 12px;margin:8px 0}table.ft{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:14px}table.ft th,table.ft td{padding:6px 5px;border-bottom:1px solid #dde;text-align:right}table.ft th:first-child,table.ft td:first-child{text-align:left;font-weight:700}.hint.dbl{font-weight:700;color:#234}
+.hint{font-size:13px;color:#456;margin:6px 0 0}.hint.hb{background:#fff;color:#123;border-radius:12px;padding:10px 12px;margin:8px 0}table.ft{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:14px}table.ft th,table.ft td{padding:6px 5px;border-bottom:1px solid #dde;text-align:right}table.ft th:first-child,table.ft td:first-child{text-align:left;font-weight:700}.hint.dbl{font-weight:700;color:#234}input.badnum{outline:2px solid #b3261e!important;background:#fff0ef!important}.numhint{background:#fff;color:#b3261e;border-radius:10px;padding:6px 10px;margin:4px 0;font-size:13px;font-weight:700}
 .noperm{display:none!important}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
 .kpi>div{background:#f2f6ef;border:1px solid #dbe5d5;border-radius:14px;padding:10px 6px;text-align:center}
@@ -1027,10 +1027,19 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   'use strict';
   var LS = { menubr: 'hof.menubr', cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var MIN_VERSION = 45;
+  var MIN_VERSION = 46;
 
   function rd(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
-  function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  var speicherVoll = false;
+  function wr(k, v) {
+    var t; try { t = JSON.stringify(v); } catch (e) { return false; }
+    try { localStorage.setItem(k, t); if (k === LS.queue) speicherVoll = false; return true; } catch (e) { /* voll */ }
+    if (k === LS.queue) {
+      // Warteschlange hat Vorrang: der Zwischenspeicher kommt beim Abgleich wieder vom Server
+      try { localStorage.removeItem(LS.cache); localStorage.setItem(k, t); speicherVoll = false; return true; } catch (e2) { speicherVoll = true; try { setStatus(); } catch (e3) { /* Seite noch nicht fertig */ } }
+    }
+    return false;
+  }
   function $(i) { return document.getElementById(i); }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function fmt(n, d) { var x = Number(n); if (!isFinite(x)) return '–'; return x.toLocaleString('de-AT', { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -1049,6 +1058,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   var cfg = rd(LS.cfg, { url: '', code: '', eama: 'https://www.eama.at' });
   var cache = rd(LS.cache, {});
+  var rejMsg = ''; try { rejMsg = localStorage.getItem('hof.rej') || ''; } catch (x) { /* egal */ }
+  function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) { /* nicht unterstützt */ }
   if (!cache.huehner || typeof cache.huehner !== 'object') cache.huehner = { verkauf: [], ausgaben: [], sparten: [], arten: [] };
   ['maschinen', 'fmaschinen', 'kunden', 'lohn', 'ausgaben', 'arten', 'verkaeufe', 'varten', 'artikel', 'bestellungen', 'termine', 'anlagen', 'wartungen', 'kasse', 'zaehlungen', 'wartarten', 'chargen'].forEach(function (k) { if (!Array.isArray(cache[k])) cache[k] = []; })
   if (!cache.brunst || typeof cache.brunst !== 'object') cache.brunst = { kuehe: [], ereignisse: [], aufgaben: [] };
@@ -1405,9 +1417,11 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
           varten: j.varten || [], artikel: j.artikel || [], bestellungen: j.bestellungen || [], termine: j.termine || [], anlagen: j.anlagen || [], wartungen: j.wartungen || [], kasse: j.kasse || [], zaehlungen: j.zaehlungen || [], alpe: j.alpe || cache.alpe, huehner: j.huehner || cache.huehner, wartarten: j.wartarten || [],
           anfSatz: (typeof j.anfahrtSatz === 'number') ? j.anfahrtSatz : 40
         };
+        cache.stand = Date.now(); cache.warn = Array.isArray(j.warnungen) ? j.warnungen : [];
         applyPending(); wr(LS.cache, cache); lastErr = rej;
+        if (rej) { rejMsg = rej + ' (' + hhmm(new Date()) + ')'; try { localStorage.setItem('hof.rej', rejMsg); } catch (x) { /* egal */ } }
       })
-      .catch(function (e) { if (e && e.startcode) { showSetCode(); lastErr = ''; return; } lastErr = (e && e.name === 'AbortError') ? 'Das Google-Skript antwortet zu langsam' : (e && e.message === 'Failed to fetch') ? 'Keine Verbindung' : ((e && e.message) || 'Fehler'); })
+      .catch(function (e) { if (e && e.startcode) { showSetCode(); lastErr = ''; return; } lastErr = (e && e.name === 'AbortError') ? 'Das Google-Skript antwortet zu langsam' : (e && e.message === 'Failed to fetch') ? 'Keine Verbindung' : ((queue.length ? 'Nicht gesendet: ' : '') + ((e && e.message) || 'Fehler')); })
       .then(function () {
         syncing = false; setStatus(); renderAll();
         if (!lastErr && queue.length) sync();
@@ -1417,11 +1431,61 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function setStatus() {
     var s = $('status'); s.className = 'status';
     if (!configured()) { s.textContent = '⚙ Bitte zuerst in den Einstellungen verbinden'; s.classList.add('bad'); return; }
+    if (speicherVoll) { s.textContent = '⚠ Handy-Speicher voll: neue Einträge werden nicht gesichert. Bitte unter Einstellungen den Hintergrund zurücksetzen und mit Internet abgleichen.'; s.classList.add('bad'); return; }
     if (syncing) { s.textContent = '⏳ Synchronisiere …'; s.classList.add('wait'); return; }
-    if (lastErr) { s.textContent = '⚠ ' + lastErr + (queue.length ? ' · ' + queue.length + ' ausstehend' : ''); s.classList.add('bad'); return; }
-    if (queue.length) { s.textContent = '⏳ ' + queue.length + ' ausstehend'; s.classList.add('wait'); return; }
-    s.textContent = '✓ Synchronisiert'; s.classList.add('ok');
+    var st = cache && cache.stand ? ' · Stand ' + hhmm(new Date(cache.stand)) : '';
+    var wn = cache && Array.isArray(cache.warn) ? cache.warn : [];
+    if (wn.length && !lastErr) { s.textContent = '⚠ Im Google-Sheet nicht lesbar: ' + wn.join(' | ') + ' · bitte „einrichten“ im Skript ausführen oder die Tabelle prüfen' + st; s.classList.add('bad'); return; }
+    if (lastErr) { s.textContent = '⚠ ' + lastErr + (queue.length ? ' · ' + queue.length + (queue.length === 1 ? ' Eintrag wartet' : ' Einträge warten') : '') + st; s.classList.add('bad'); return; }
+    if (queue.length) { s.textContent = '⏳ ' + queue.length + (queue.length === 1 ? ' Eintrag wartet' : ' Einträge warten') + ' auf den Abgleich' + st; s.classList.add('wait'); return; }
+    if (rejMsg) { s.textContent = '⚠ Abgelehnt: ' + rejMsg.replace(/^Ein Eintrag wurde abgelehnt: /, '') + ' · Antippen zum Ausblenden'; s.classList.add('bad'); return; }
+    s.textContent = '✓ Synchronisiert' + st; s.classList.add('ok');
   }
+
+  /* ---------- Eingabeschutz: strenge Zahlen, Datum-Rückfrage, Speichern nur einmal ---------- */
+  function pnum(v) {
+    var t = String(v == null ? '' : v).trim();
+    if (!/^-?\d+([.,]\d+)?$/.test(t) || /^-?\d{1,3}\.\d{3}$/.test(t)) return NaN;   // "1.500" ist missverständlich: Punkt als Tausender oder Komma?
+    return parseFloat(t.replace(',', '.'));
+  }
+  var NUM_DEC = ['huaBetrag', 'flfPkKg', 'flfPkPreis', 'flfNPPreis', 'flpPreis', 'flgBetrag', 'fagPreis', 'neuMSatz', 'anfCustom', 'stdCustom', 'aBetrag', 'lfNeuMSatz', 'lfAnfC', 'lfStdC', 'kBetrag', 'kGezaehlt', 'akBetrag', 'asNeuPreis', 'fcpPreis'];
+  var NUM_INT = ['huvLagen', 'huvStueck', 'huzGelegt', 'huzPick', 'hugLagen', 'hugStueck'];
+  document.addEventListener('input', function (ev) {
+    var t = ev.target, id = t && t.id, dec = NUM_DEC.indexOf(id) >= 0, ganz = NUM_INT.indexOf(id) >= 0;
+    if (!dec && !ganz) return;
+    var v = t.value.trim(), bad = v !== '' && (dec ? isNaN(pnum(v)) : !/^\d+$/.test(v));
+    t.classList.toggle('badnum', bad);
+    var h = t.nextElementSibling && t.nextElementSibling.classList.contains('numhint') ? t.nextElementSibling : null;
+    if (bad && !h) { h = el('div', 'numhint', dec ? 'Bitte nur eine Zahl eingeben, z. B. 1500 oder 1500,50 (ohne Punkt als Tausender).' : 'Bitte nur ganze Zahlen eingeben, z. B. 30.'); t.parentNode.insertBefore(h, t.nextSibling); }
+    else if (!bad && h) h.remove();
+  });
+  var DATUM_SPEICHERN = { huvSave: 'huvDatum', huaSave: 'huaDatum', huzSave: 'huzDatum', hugSave: 'hugDatum', saveBtn: 'datum', aSave: 'aDatum', lfSave: 'lfDatum', kSave: 'kDatum', abSave: 'abDatum', avSave: 'avDatum', akSave: 'akDatum', brevOk: 'brevDatum' };
+  var NUR_EINMAL = Object.keys(DATUM_SPEICHERN).concat(['oSave', 'tSave', 'wSave', 'kZaehlOk', 'flfOk', 'flaOk', 'fleOk', 'flgOk']);
+  var savedBtn = null, qvor = 0;
+  function dayDiff(iso) { var a = today().split('-'), b = String(iso).split('-'); if (b.length !== 3) return 0; return Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000); }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || NUR_EINMAL.indexOf(b.id) < 0) return;
+    var di = DATUM_SPEICHERN[b.id] ? $(DATUM_SPEICHERN[b.id]) : null;
+    if (di && di.value) {
+      var dd = dayDiff(di.value);
+      if (Math.abs(dd) > 60 && !window.confirm('Das Datum ' + deDate(di.value) + ' liegt ' + (dd > 0 ? dd + ' Tage in der Zukunft' : (-dd) + ' Tage in der Vergangenheit') + '.\n\nTrotzdem speichern?')) { ev.stopImmediatePropagation(); ev.preventDefault(); return; }
+    }
+    qvor = queue.length;
+  }, true);
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || NUR_EINMAL.indexOf(b.id) < 0) return;
+    if (queue.length > qvor) { if (savedBtn && savedBtn !== b) savedBtn.style.display = ''; savedBtn = b; b.style.display = 'none'; }
+  });
+  function nochmalSpeichern() { if (savedBtn) { savedBtn.style.display = ''; savedBtn = null; } }
+  ['input', 'change'].forEach(function (n) { document.addEventListener(n, nochmalSpeichern); });
+  document.addEventListener('click', function (ev) {
+    if (!savedBtn) return;
+    var t = ev.target && ev.target.closest ? ev.target.closest('.chip, [data-go], input, select, textarea') : null;
+    if (t) nochmalSpeichern();
+  });
+  $('status').onclick = function () { if (rejMsg) { rejMsg = ''; try { localStorage.removeItem('hof.rej'); } catch (x) { /* egal */ } setStatus(); } };
 
   /* ---------- Navigation ---------- */
   var views = ['home', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'hueigen', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
@@ -1538,13 +1602,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('anfCustom').addEventListener('input', function () {
     var t = this.value.trim().replace(',', '.');
     if (t === '') { selA = 0; }
-    else { var v = parseFloat(t); selA = (v >= 0 && v <= 24) ? v : null; }
+    else { var v = pnum(t); selA = (v >= 0 && v <= 24) ? v : null; }
     renderChips(); calc();
   });
   $('stdCustom').addEventListener('input', function () {
     var t = this.value.trim().replace(',', '.');
     if (t === '') { selS = null; }
-    else { var v = parseFloat(t); selS = (v > 0 && v <= 99) ? v : null; }
+    else { var v = pnum(t); selS = (v > 0 && v <= 99) ? v : null; }
     renderChips(); calc();
   });
   function calc() {
@@ -1596,7 +1660,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('neuMCancel').onclick = closeMEdit;
   $('neuMOk').onclick = function () {
     var v = $('neuMName').value.trim();
-    var satz = parseFloat($('neuMSatz').value.replace(',', '.'));
+    var satz = pnum($('neuMSatz').value);
     if (!v) return;
     if (!(satz >= 0 && satz < 100000)) { showMsg('msg', 'Bitte einen Stundensatz in € eingeben (z. B. 48 oder 48,50).', false); return; }
     if (editM) {
@@ -1733,7 +1797,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   $('aSave').onclick = function () {
     var F = FK[fk];
-    var betrag = parseFloat(($('aBetrag').value || '').trim().replace(',', '.'));
+    var betrag = pnum($('aBetrag').value);
     if (selAb == null || selAN == null || !(betrag > 0 && betrag < 10000000) || !$('aDatum').value) { showMsg('aMsg', 'Bitte Bezeichnung, Name, Betrag und Datum angeben.', false); return; }
     if (!editIdA && !selBA) { showMsg('aMsg', 'Bitte wählen: Buchhaltung, Ja oder Nein.', false); return; }
     var wasEdit = !!editIdA;
@@ -1781,12 +1845,12 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   $('lfAnfC').addEventListener('input', function () {
     var t = this.value.trim().replace(',', '.');
-    if (t === '') lfA = 0; else { var v = parseFloat(t); lfA = (v >= 0 && v <= 24) ? v : null; }
+    if (t === '') lfA = 0; else { var v = pnum(t); lfA = (v >= 0 && v <= 24) ? v : null; }
     lfRender(); lfCalc();
   });
   $('lfStdC').addEventListener('input', function () {
     var t = this.value.trim().replace(',', '.');
-    if (t === '') lfS = null; else { var v = parseFloat(t); lfS = (v > 0 && v <= 99) ? v : null; }
+    if (t === '') lfS = null; else { var v = pnum(t); lfS = (v > 0 && v <= 99) ? v : null; }
     lfRender(); lfCalc();
   });
   function lfClear() {
@@ -1797,7 +1861,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function lfCloseM() { lfEditM = null; $('lfNeuMBox').hidden = true; $('lfNeuMName').value = ''; $('lfNeuMSatz').value = ''; $('lfNeuMOk').textContent = 'OK'; $('lfNeuMCancel').hidden = true; }
   $('lfNeuMCancel').onclick = lfCloseM;
   $('lfNeuMOk').onclick = function () {
-    var v = $('lfNeuMName').value.trim(), satz = parseFloat($('lfNeuMSatz').value.replace(',', '.'));
+    var v = $('lfNeuMName').value.trim(), satz = pnum($('lfNeuMSatz').value);
     if (!v) return;
     if (!(satz >= 0 && satz < 100000)) { showMsg('lfMsg', 'Bitte einen Stundensatz in € eingeben (z. B. 48 oder 48,50).', false); return; }
     var low = v.toLowerCase();
@@ -2576,7 +2640,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     c.appendChild(card);
   }
   var kAlle = false;
-  function parseEuro(v) { var x = parseFloat(String(v || '').trim().replace(/\s/g, '').replace(',', '.')); return isFinite(x) ? x : NaN; }
+  function parseEuro(v) { return pnum(v); }
   $('kSave').onclick = function () {
     var b = parseEuro($('kBetrag').value), bt = $('kBetreff').value.trim(), dt = $('kDatum').value || today();
     if (!(b > 0)) { showMsg('kMsg', 'Bitte einen Betrag größer 0 eingeben (Vorzeichen wählst du oben).', false); return; }
@@ -2639,7 +2703,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var alpJahr = String(new Date().getFullYear()), alpEdit = { bezug: null, verkauf: null, kosten: null }, alpAsk = '';
   function kgTxt(n) { return Number(n).toLocaleString('de-AT', { minimumFractionDigits: 0, maximumFractionDigits: 3 }) + ' kg'; }
   function r3(n) { return Math.round(n * 1000) / 1000; }
-  function parseKg(v) { var t = String(v || '').trim(); if (t === '') return 0; var x = parseFloat(t.replace(/\s/g, '').replace(',', '.')); return (isFinite(x) && x >= 0 && x <= 100000) ? r3(x) : NaN; }
+  function parseKg(v) { var t = String(v || '').trim(); if (t === '') return 0; var x = pnum(t); return (isFinite(x) && x >= 0 && x <= 100000) ? r3(x) : NaN; }
   function allAlpe(art) {
     var base = (cache.alpe && Array.isArray(cache.alpe[art])) ? cache.alpe[art] : [];
     var out = base.map(function (e) { return Object.assign({}, e, { pending: false }); });
@@ -3785,15 +3849,17 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (!us.length) c0.appendChild(el('p', 'hint', 'Noch keine weitere Person. Mit „＋ Neue Person“ legst du eine an.'));
     l.appendChild(c0);
     us.forEach(function (u) {
-      var card = el('div', 'card'), h = el('div', 'sum'); h.appendChild(el('span', null, u.name)); h.appendChild(el('span', null, u.aktiv ? (u.start ? 'Startcode offen' : 'aktiv') : 'gesperrt')); card.appendChild(h);
-      var ru = u.rechte && !Array.isArray(u.rechte) ? u.rechte : {}, zeilen = 0;
-      Object.keys(RG).forEach(function (g) {
-        RG[g].forEach(function (x) {
-          if (ru[x[0]] === undefined) return;
-          var t = ru[x[0]].split('').map(function (ch) { return BNK[ch]; }).join(', ') || 'nur eigene ansehen';
-          card.appendChild(el('div', 's', (RG[g].length > 1 ? RG_NAME[g] + ' · ' : '') + x[1] + ': ' + t)); zeilen++;
+      var card = el('div', 'card'), h = el('div', 'sum'); h.appendChild(el('span', null, String(u.name || 'Person'))); h.appendChild(el('span', null, u.aktiv ? (u.start ? 'Startcode offen' : 'aktiv') : 'gesperrt')); card.appendChild(h);
+      var ru = u.rechte && typeof u.rechte === 'object' && !Array.isArray(u.rechte) ? u.rechte : {}, zeilen = 0;
+      try {
+        Object.keys(RG).forEach(function (g) {
+          RG[g].forEach(function (x) {
+            if (ru[x[0]] === undefined || ru[x[0]] === null) return;
+            var t = String(ru[x[0]]).split('').map(function (ch) { return BNK[ch] || ''; }).filter(Boolean).join(', ') || 'nur eigene ansehen';
+            card.appendChild(el('div', 's hb', (RG[g].length > 1 ? (RG_NAME[g] || g) + ' · ' : '') + x[1] + ': ' + t)); zeilen++;
+          });
         });
-      });
+      } catch (e) { card.appendChild(el('div', 's hb', 'Rechte konnten nicht angezeigt werden.')); zeilen++; }
       if (!zeilen) card.appendChild(el('div', 's', 'keine Freigabe'));
       card.appendChild(btns([
         ['✎ Rechte', function () { bnOpenForm(u); }],
@@ -4259,7 +4325,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
   function brQ(o) {
     queue.push(o);
-    if (!wr(LS.queue, queue)) { queue.pop(); return false; }
+    if (!wr(LS.queue, queue)) {
+      try { localStorage.removeItem(LS.cache); } catch (e) { /* kommt beim Abgleich wieder vom Server */ }
+      if (!wr(LS.queue, queue)) { queue.pop(); lastErr = 'Speichern am Handy nicht möglich (Speicher voll). Bitte unter Einstellungen den Hintergrund zurücksetzen.'; setStatus(); return false; }
+    }
     renderAll(); setStatus(); sync(); return true;
   }
   function kuhTitel(k) { return k.name + (k.ohr ? ' · ' + k.ohr : ''); }
@@ -4909,8 +4978,9 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
             var lab = el('label'); lab.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:6px';
             var cb = el('input'); cb.type = 'checkbox'; cb.style.cssText = 'width:22px;height:22px';
             var sch = schon(k);
+            var zb = flHist(s, k.name).filter(function (h) { return h.sorte === flHistSorte(kindNow); })[0];
             cb.checked = keep.hasOwnProperty(k.name) ? keep[k.name] : (g !== 'C' && passt(k) && !sch);
-            lab.appendChild(cb); lab.appendChild(el('span', null, k.name + (k.ort ? ' · ' + k.ort : '') + (k.uk ? ' (+' + k.uk + ')' : '') + (passt(k) ? '' : ' · sonst nicht') + (sch ? ' · schon genommen (' + sch + ')' : ''))); bx.appendChild(lab); checks.push([cb, k]); grp.push(cb);
+            lab.appendChild(cb); lab.appendChild(el('span', null, k.name + (k.ort ? ' · ' + k.ort : '') + (k.uk ? ' (+' + k.uk + ')' : '') + (passt(k) ? '' : ' · sonst nicht') + (sch ? ' · schon genommen (' + sch + ')' : '') + (zb ? ' · zuletzt ' + deDate(zb.datum) : ''))); bx.appendChild(lab); checks.push([cb, k]); grp.push(cb);
           });
         } else bx.appendChild(el('div', 's', 'keine'));
       });
@@ -5106,6 +5176,17 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     });
     return st;
   }
+  /* Zuletzt bestellt (Verlauf aus dem Google Sheet, bleibt auch nach dem Löschen alter Chargen erhalten) */
+  var HIST_ORDER = ['Rindfleisch', 'Kalbfleisch', 'Rindwürste', 'Kalbwürste', 'Würste'];
+  function flHist(s, name) {
+    var l = (s.hist || []).filter(function (h) { return nm(h.kunde) === nm(name); });
+    l.sort(function (x, y) { return HIST_ORDER.indexOf(x.sorte) - HIST_ORDER.indexOf(y.sorte); });
+    return l;
+  }
+  function flHistText(s, name) {
+    return flHist(s, name).map(function (h) { return h.sorte + ' ' + deDate(h.datum); }).join(' · ');
+  }
+  function flHistSorte(kind) { return kind === 'wr' ? 'Rindwürste' : kind === 'wk' ? 'Kalbwürste' : kind === 'Kalbfleisch' ? 'Kalbfleisch' : kind === 'Rindfleisch' ? 'Rindfleisch' : 'Würste'; }
   var flKFilt = '', flKAbc = 'C';
   function flKAbcChips() { var b = $('flkAbc'); b.textContent = ''; ['A', 'B', 'C'].forEach(function (x) { chip(b, x, flKAbc === x, function () { flKAbc = x; flKAbcChips(); }); }); }
   function flKFill(k) {
@@ -5113,7 +5194,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     $('flkRf').checked = k ? k.rf : false; $('flkRh').checked = k ? k.rh : false; $('flkKa').checked = k ? k.ka : false; $('flkWr').checked = k ? k.wr : false; $('flkWk').checked = k ? k.wk : false;
     var nnl = k ? k.nn.split(',') : []; $('flkNnRi').checked = nnl.indexOf('ri') >= 0; $('flkNnKa').checked = nnl.indexOf('ka') >= 0; $('flkNnWu').checked = nnl.indexOf('wu') >= 0;
     $('flkUk').value = k ? String(k.uk) : '0'; flKAbc = k ? k.abc : 'C'; flKAbcChips();
-    $('flkInfo').textContent = k && k.lb ? 'Bisher in ' + k.lb + ' Listen, zuletzt ' + k.ll + '.' : '';
+    var zt2 = k ? flHistText(fst(), k.name) : '';
+    $('flkInfo').textContent = ((k && k.lb ? 'Bisher in ' + k.lb + ' Listen, zuletzt ' + k.ll + '.' : '') + (zt2 ? ' Zuletzt bestellt: ' + zt2 + '.' : '')).trim();
     $('flkMsg').textContent = '';
   }
   function renderFlkund() {
@@ -5139,6 +5221,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       var sorte = [k.rf ? 'Rind Frühjahr' : '', k.rh ? 'Rind Herbst' : '', k.ka ? 'Kalb' : '', k.wr ? 'Rindwürste' : '', k.wk ? 'Kalbwürste' : ''].filter(Boolean).join(', ');
       a.appendChild(el('div', 's', [k.ort, k.tel, sorte, k.uk ? k.uk + ' Unterkunde' + (k.uk > 1 ? 'n' : '') : ''].filter(Boolean).join(' · ') || 'noch ohne Angaben'));
       a.appendChild(el('div', 's', o ? o.n + (o.n === 1 ? ' Bestellung' : ' Bestellungen') + ' in der App · ' + fmt(o.kg, o.kg % 1 ? 1 : 0) + ' kg Pakete · ' + Object.keys(o.mon).sort(function (x, y) { return o.mon[y] - o.mon[x]; }).slice(0, 6).join(', ') : (k.lb ? 'bisher ' + k.lb + ' Listen, zuletzt ' + k.ll : 'noch nichts bestellt')));
+      var zt = flHistText(s, k.name); if (zt) a.appendChild(el('div', 's', 'Zuletzt bestellt: ' + zt));
       r.appendChild(a);
       r.appendChild(btns([['✎ Ändern', function () { flKEdit = k.name; flKFill(k); $('flkTitle').textContent = 'Kunde ändern'; renderFlkund(); window.scrollTo(0, 0); }]]));
       box.appendChild(r);
