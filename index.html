@@ -244,6 +244,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-mk="huoffen" data-go="huoffen"><span class="ic">📮</span><span>Offene Rechnungen<br><small id="hHuoffen">wer hat noch offen</small></span><span class="bdg" id="bdHuoffen" hidden></span></button>
     <button class="big wide" data-mk="hueier" data-go="hueier"><span class="ic">🔢</span><span>Eier zählen<br><small id="hHueier">gelegt und angepickt</small></span></button>
     <button class="big wide" data-mk="hueigen" data-go="hueigen"><span class="ic">🏠</span><span>Eigenverbrauch<br><small id="hHueigen">Eier für den Haushalt</small></span></button>
+    <button class="big wide" data-mk="hueibest" data-go="hueibest"><span class="ic">📋</span><span>Eierbestellung<br><small id="hHueibest">Kunde möchte Eier</small></span></button>
     <button class="big wide" data-mk="hukasse" data-go="hukasse"><span class="ic">🧮</span><span>Kassazählung<br><small id="hHukasse">Bargeld und Online</small></span></button>
     <button class="big wide" data-mk="huaufg" data-go="wber:Hühner"><span class="ic">📝</span><span>Aufgaben<br><small id="wk-Hühner">mit Kalender-Erinnerung</small></span><span class="bdg" id="bdw-Hühner" hidden></span></button>
     <button class="big wide" data-mk="hubest" data-go="bkat:Hühner"><span class="ic">🛒</span><span>Bestellung<br><small id="hk-Hühner">Futter, Einstreu …</small></span><span class="bdg" id="bdb-Hühner" hidden></span></button>
@@ -327,6 +328,37 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   <p class="msg" id="hugMsg" role="status"></p>
   <div class="chips" id="huj7" style="margin:10px 0"></div>
   <div id="hugListe"></div>
+</section>
+
+<section id="v-hueibest" hidden>
+  <div class="top"><button class="back" data-go="huehner" aria-label="Zurück">←</button><h2 id="hubTitle">Hühner · Eierbestellung</h2></div>
+  <div class="card" id="hubErlBox" hidden>
+    <h3 id="hubErlTitel">Bestellung erledigt</h3>
+    <p class="hint" id="hubErlInfo"></p>
+    <input type="date" id="hubErlDatum">
+    <h3 style="margin-top:12px">Sparte</h3>
+    <div class="chips" id="hubErlSparte"></div>
+    <h3 style="margin-top:12px">Zahlung</h3>
+    <div class="chips" id="hubErlZahl"></div>
+    <p class="hint">Daraus wird ein Eierverkauf mit dem Preis der Sparte.</p>
+    <button class="save" id="hubErlOk">Erledigt: in den Verkauf eintragen</button>
+    <div class="inl"><button class="ghost" id="hubErlCancel" style="flex:1">Abbrechen</button></div>
+    <p class="msg" id="hubErlMsg" role="status"></p>
+  </div>
+  <div class="card">
+    <input type="date" id="hubDatum">
+    <input type="text" id="hubKunde" placeholder="Wer möchte Eier?" maxlength="60" autocomplete="off" style="margin-top:8px">
+    <div class="chips" id="hubChips" style="margin-top:8px"></div>
+    <h3 style="margin-top:12px">Menge</h3>
+    <p class="hint">Lagen und/oder Stück (1 Lage = 30 Stück).</p>
+    <div class="inl" style="align-items:center;margin-top:0"><span style="flex:0 0 120px">Lagen (à 30)</span><input type="text" id="hubLagen" inputmode="numeric" autocomplete="off"></div>
+    <div class="inl" style="align-items:center"><span style="flex:0 0 120px">Stück</span><input type="text" id="hubStueck" inputmode="numeric" autocomplete="off"></div>
+    <input type="text" id="hubBem" placeholder="Bemerkung, z. B. Abholung Samstag (freiwillig)" maxlength="120" autocomplete="off" style="margin-top:8px">
+  </div>
+  <button class="save" id="hubSave">Bestellung speichern</button>
+  <div class="inl" id="hubCancelRow" hidden><button class="ghost" id="hubCancel" style="flex:1">Abbrechen</button></div>
+  <p class="msg" id="hubMsg" role="status"></p>
+  <div id="hubListe"></div>
 </section>
 
 <section id="v-hukasse" hidden>
@@ -1297,9 +1329,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'fcpreis': return { action: 'fcpreis', eintrag: q.eintrag };
       case 'alpezahlung': return { action: 'alpezahlung', ids: q.ids, zahl: q.zahl };
       case 'alpeonline': return { action: 'alpeonline', ids: q.ids, ok: q.ok };
-      case 'hueintrag': return { action: q.art === 'verkauf' ? 'huverkauf' : q.art === 'eier' ? 'hueier' : q.art === 'eigen' ? 'hueigen' : 'huausgabe', eintrag: q.eintrag };
-      case 'hueaendern': return { action: q.art === 'verkauf' ? 'huverkaufaendern' : q.art === 'eier' ? 'hueieraendern' : q.art === 'eigen' ? 'hueigenaendern' : 'huausgabeaendern', eintrag: q.eintrag };
-      case 'hueweg': return { action: q.art === 'verkauf' ? 'huverkaufweg' : q.art === 'eier' ? 'hueierweg' : q.art === 'eigen' ? 'hueigenweg' : 'huausgabeweg', id: q.id, grund: q.grund || '' };
+      case 'hueintrag': return { action: q.art === 'verkauf' ? 'huverkauf' : q.art === 'eier' ? 'hueier' : q.art === 'eigen' ? 'hueigen' : q.art === 'bestell' ? 'hubestellung' : 'huausgabe', eintrag: q.eintrag };
+      case 'hubestfertig': return { action: 'hubestellungfertig', id: q.id, eintrag: q.eintrag };
+      case 'hueaendern': return { action: q.art === 'verkauf' ? 'huverkaufaendern' : q.art === 'eier' ? 'hueieraendern' : q.art === 'eigen' ? 'hueigenaendern' : q.art === 'bestell' ? 'hubestellungaendern' : 'huausgabeaendern', eintrag: q.eintrag };
+      case 'hueweg': return { action: q.art === 'verkauf' ? 'huverkaufweg' : q.art === 'eier' ? 'hueierweg' : q.art === 'eigen' ? 'hueigenweg' : q.art === 'bestell' ? 'hubestellungweg' : 'huausgabeweg', id: q.id, grund: q.grund || '' };
       case 'huonline': return { action: 'huonline', ids: q.ids, ok: q.ok };
       case 'huzahlung': return { action: 'huzahlung', ids: q.ids, zahl: q.zahl };
       case 'hukundeaendern': return { action: 'hukundeaendern', alt: q.alt, name: q.name };
@@ -1449,7 +1482,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     return parseFloat(t.replace(',', '.'));
   }
   var NUM_DEC = ['huaBetrag', 'flfPkKg', 'flfPkPreis', 'flfNPPreis', 'flpPreis', 'flgBetrag', 'fagPreis', 'neuMSatz', 'anfCustom', 'stdCustom', 'aBetrag', 'lfNeuMSatz', 'lfAnfC', 'lfStdC', 'kBetrag', 'kGezaehlt', 'akBetrag', 'asNeuPreis', 'fcpPreis'];
-  var NUM_INT = ['huvLagen', 'huvStueck', 'huzGelegt', 'huzPick', 'hugLagen', 'hugStueck'];
+  var NUM_INT = ['huvLagen', 'huvStueck', 'huzGelegt', 'huzPick', 'hugLagen', 'hugStueck', 'hubLagen', 'hubStueck'];
   document.addEventListener('input', function (ev) {
     var t = ev.target, id = t && t.id, dec = NUM_DEC.indexOf(id) >= 0, ganz = NUM_INT.indexOf(id) >= 0;
     if (!dec && !ganz) return;
@@ -1459,7 +1492,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (bad && !h) { h = el('div', 'numhint', dec ? 'Bitte nur eine Zahl eingeben, z. B. 1500 oder 1500,50 (ohne Punkt als Tausender).' : 'Bitte nur ganze Zahlen eingeben, z. B. 30.'); t.parentNode.insertBefore(h, t.nextSibling); }
     else if (!bad && h) h.remove();
   });
-  var DATUM_SPEICHERN = { huvSave: 'huvDatum', huaSave: 'huaDatum', huzSave: 'huzDatum', hugSave: 'hugDatum', saveBtn: 'datum', aSave: 'aDatum', lfSave: 'lfDatum', kSave: 'kDatum', abSave: 'abDatum', avSave: 'avDatum', akSave: 'akDatum', brevOk: 'brevDatum' };
+  var DATUM_SPEICHERN = { huvSave: 'huvDatum', huaSave: 'huaDatum', huzSave: 'huzDatum', hugSave: 'hugDatum', hubSave: 'hubDatum', hubErlOk: 'hubErlDatum', saveBtn: 'datum', aSave: 'aDatum', lfSave: 'lfDatum', kSave: 'kDatum', abSave: 'abDatum', avSave: 'avDatum', akSave: 'akDatum', brevOk: 'brevDatum' };
   var NUR_EINMAL = Object.keys(DATUM_SPEICHERN).concat(['oSave', 'tSave', 'wSave', 'kZaehlOk', 'flfOk', 'flaOk', 'fleOk', 'flgOk']);
   var savedBtn = null, qvor = 0;
   function dayDiff(iso) { var a = today().split('-'), b = String(iso).split('-'); if (b.length !== 3) return 0; return Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000); }
@@ -1488,7 +1521,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('status').onclick = function () { if (rejMsg) { rejMsg = ''; try { localStorage.removeItem('hof.rej'); } catch (x) { /* egal */ } setStatus(); } };
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'hueigen', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'hueigen', 'hueibest', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -1527,6 +1560,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (v === 'huverk' && !$('huvDatum').value) $('huvDatum').value = today();
     if (v === 'hueier' && !$('huzDatum').value) $('huzDatum').value = today();
     if (v === 'hueigen' && !$('hugDatum').value) { $('hugDatum').value = today(); hugLive(); }
+    if (v === 'hueibest' && !$('hubDatum').value) $('hubDatum').value = today();
     if (v === 'huausg' && !$('huaDatum').value) $('huaDatum').value = today();
     if (v === 'wber') { $('wberTitle').textContent = (wb === 'Hühner' ? 'Aufgaben · ' : 'Wartung · ') + wb; $('wAnlName').placeholder = wb === 'Hühner' ? 'z. B. Hühnerstall (zuerst anlegen)' : 'z. B. Melkanlage, Traktor, Heizung'; }
     if (v === 'wanl') { var an = anlById(wa); $('wanlTitle').textContent = an ? an.name : 'Anlage'; $('wRenBox').hidden = true; }
@@ -3202,8 +3236,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 
   /* ============ Hühner: Eierverkauf, Ausgaben, Offene Rechnungen, Übersicht, Preise ============ */
   var HU_STD = [{ name: 'Gasthaus', preis: 0.35 }, { name: 'Privat', preis: 0.5 }], HU_ARTEN = ['Futter', 'Tierarzt', 'Einstreu', 'Neue Hühner', 'Sonstiges'];
-  var huJahr = String(new Date().getFullYear()), huEdit = { verkauf: null, ausgaben: null, eier: null, eigen: null }, huZ = '', huSp = '', huSel = '', huAEdit = null, huArtSel = '', huAsk = '', huRM = 0, huRS = '';
-  function huC() { var h = cache.huehner; return (h && typeof h === 'object') ? h : { verkauf: [], ausgaben: [], eier: [], eigen: [], sparten: [], arten: [] }; }
+  var huJahr = String(new Date().getFullYear()), huEdit = { verkauf: null, ausgaben: null, eier: null, eigen: null, bestell: null }, huZ = '', huSp = '', huSel = '', huAEdit = null, huArtSel = '', huAsk = '', huRM = 0, huRS = '';
+  function huC() { var h = cache.huehner; return (h && typeof h === 'object') ? h : { verkauf: [], ausgaben: [], eier: [], eigen: [], bestell: [], sparten: [], arten: [] }; }
   // Lagen: 1 Lage = 30 Stück
   function huLagenTxt(n) { var l = Math.floor(n / 30), s = n - l * 30, t = []; if (l) t.push(l + (l === 1 ? ' Lage' : ' Lagen')); if (s || !l) t.push(s + ' Stk'); return t.join(' '); }
   function huMenge(n) { n = Number(n) || 0; return n + ' Stk'; }
@@ -3231,6 +3265,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       if (q.type === 'hueintrag' && q.art === art) { if (!out.some(function (x) { return x.id === q.eintrag.id; })) out.push(fix(Object.assign({}, q.eintrag, { pending: true }))); }
       else if (q.type === 'hueaendern' && q.art === art) out = out.map(function (x) { return x.id === q.eintrag.id ? fix(Object.assign({}, x, q.eintrag, { pending: true })) : x; });
       else if (q.type === 'hueweg' && q.art === art) out = out.filter(function (x) { return x.id !== q.id; });
+      else if (q.type === 'hubestfertig' && art === 'bestell') out = out.map(function (x) { return x.id === q.id ? Object.assign({}, x, { erledigt: true, pending: true }) : x; });
+      else if (q.type === 'hubestfertig' && art === 'verkauf') { if (!out.some(function (x) { return x.id === q.eintrag.id; })) out.push(fix(Object.assign({}, q.eintrag, { pending: true }))); }
       else if (q.type === 'huonline' && art === 'verkauf') out = out.map(function (x) { return q.ids.indexOf(x.id) >= 0 ? Object.assign({}, x, { onlineOk: q.ok, pending: true }) : x; });
       else if (q.type === 'huzahlung' && art === 'verkauf') out = out.map(function (x) { return q.ids.indexOf(x.id) >= 0 ? Object.assign({}, x, { zahl: q.zahl, pending: true }) : x; });
       else if (q.type === 'hukundeaendern' && art === 'verkauf') out = out.map(function (x) { return x.kunde === q.alt ? Object.assign({}, x, { kunde: q.name }) : x; });
@@ -3306,10 +3342,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       $('hHuoffen').textContent = off.length ? fmt(r2(off.reduce(function (s, k) { return s + k.eur; }, 0)), 2) + ' € offen' : 'alles bezahlt';
       $('hHubil').textContent = 'Bilanz ' + fmt(bil.ohne, 2) + ' €';
     }
-    var any = ['huehner', 'huverk', 'huausg', 'huoffen', 'hueier', 'hueigen', 'hukasse', 'hubil', 'hustamm'].some(function (v) { return !$('v-' + v).hidden; });
+    var any = ['huehner', 'huverk', 'huausg', 'huoffen', 'hueier', 'hueigen', 'hueibest', 'hukasse', 'hubil', 'hustamm'].some(function (v) { return !$('v-' + v).hidden; });
     if (!any) return;
     ['huj0', 'huj1', 'huj2', 'huj4', 'huj5', 'huj6', 'huj7'].forEach(huJahrChips);
-    huVerkaufRender(); huAusgabenRender(); huOffenRender(off); huBilRender(bil); huStammRender(); huEierRender(); huEigenRender(); huKasseRender();
+    huVerkaufRender(); huAusgabenRender(); huOffenRender(off); huBilRender(bil); huStammRender(); huEierRender(); huEigenRender(); huBestRender(); huKasseRender();
   }
   /* --- Eierverkauf --- */
   function huSumLive() {
@@ -3396,6 +3432,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       $('huvKunde').value = e.kunde; huSp = e.sparte; huZ = e.zahl || 'offen';
       var l = Math.floor(e.stueck / 30); $('huvLagen').value = l ? String(l) : ''; $('huvStueck').value = (e.stueck - l * 30) ? String(e.stueck - l * 30) : '';
       $('huvMsg').textContent = '';
+    } else if (art === 'bestell') {
+      go('hueibest');
+      $('hubDatum').value = e.datum; $('hubCancelRow').hidden = false; $('hubTitle').textContent = 'Bestellung ändern'; $('hubSave').textContent = 'Änderung speichern';
+      $('hubKunde').value = e.kunde; var lb = Math.floor(e.stueck / 30); $('hubLagen').value = lb ? String(lb) : ''; $('hubStueck').value = (e.stueck - lb * 30) ? String(e.stueck - lb * 30) : ''; $('hubBem').value = e.bem || ''; $('hubMsg').textContent = '';
     } else if (art === 'eigen') {
       go('hueigen');
       $('hugDatum').value = e.datum; $('hugCancelRow').hidden = false; $('hugTitle').textContent = 'Eigenverbrauch ändern'; $('hugSave').textContent = 'Änderung speichern';
@@ -3532,6 +3572,79 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   };
   $('hugCancel').onclick = function () { hugClear(); $('hugMsg').textContent = ''; renderAll(); };
   ['hugLagen', 'hugStueck'].forEach(function (i) { $(i).addEventListener('input', hugLive); });
+  /* --- Eierbestellung (nur Kunde und Menge; "Erledigt" trägt den Verkauf ein) --- */
+  var huBErl = null, huBSp = '', huBZ = '';
+  function hubClear() { huEdit.bestell = null; $('hubDatum').value = today(); $('hubKunde').value = ''; $('hubLagen').value = ''; $('hubStueck').value = ''; $('hubBem').value = ''; $('hubCancelRow').hidden = true; $('hubTitle').textContent = 'Hühner · Eierbestellung'; $('hubSave').textContent = 'Bestellung speichern'; }
+  function hubRow(e) {
+    var r = el('div', 'e'), a = el('div');
+    a.appendChild(el('b', null, e.kunde)); a.appendChild(el('div', 's', huMenge(e.stueck) + ' · bestellt am ' + deDate(e.datum) + (e.bem ? ' · ' + e.bem : ''))); r.appendChild(a);
+    var b = el('div', 'rt'); if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
+    b.appendChild(btns([['✔ Erledigt', function () { huBErl = e.id; huBSp = ''; huBZ = ''; var l = huAll('verkauf').filter(function (x) { return nm(x.kunde) === nm(e.kunde); }).sort(function (x, y) { return x.datum < y.datum ? 1 : -1; })[0]; if (l) huBSp = l.sparte; $('hubErlDatum').value = today(); $('hubErlMsg').textContent = ''; renderAll(); window.scrollTo(0, 0); }],
+      ['✎ Ändern', function () { huEditStart('bestell', e); }],
+      ['✕ Entfernen', function () {
+        askRemove('Bestellung entfernen?', function (g) {
+          var pend = queue.some(function (q) { return q.type === 'hueintrag' && q.art === 'bestell' && q.eintrag.id === e.id; }) && !((huC().bestell || []).some(function (x) { return x.id === e.id; }));
+          if (pend) queue = queue.filter(function (q) { return !(q.art === 'bestell' && q.eintrag && q.eintrag.id === e.id); });
+          else queue.push({ type: 'hueweg', art: 'bestell', id: e.id, grund: g });
+          wr(LS.queue, queue); renderAll(); setStatus(); sync();
+        }, [e.kunde + ' · ' + huMenge(e.stueck)]);
+      }, 'warn']]));
+    r.appendChild(b); return r;
+  }
+  function huBestRender() {
+    var alle = huAll('bestell'), offen = alle.filter(function (e) { return !e.erledigt; }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
+    var fertig = alle.filter(function (e) { return e.erledigt; }).sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
+    if ($('hHueibest')) $('hHueibest').textContent = offen.length ? offen.length + (offen.length === 1 ? ' Bestellung offen' : ' Bestellungen offen') : 'Kunde möchte Eier';
+    if ($('v-hueibest').hidden) return;
+    var ks = {}; huKaeufer().forEach(function (n) { ks[n.toLowerCase()] = n; }); alle.forEach(function (e) { var n = String(e.kunde || '').trim(); if (n) ks[n.toLowerCase()] = n; });
+    var vc = $('hubChips'); vc.textContent = '';
+    sortDe(Object.keys(ks).map(function (k) { return ks[k]; })).forEach(function (n) { chip(vc, n, nm($('hubKunde').value) === nm(n), function () { $('hubKunde').value = n; renderAll(); }); });
+    // Erledigt-Feld
+    var cur = huBErl ? offen.filter(function (e) { return e.id === huBErl; })[0] : null;
+    if (huBErl && !cur) huBErl = null;
+    $('hubErlBox').hidden = !cur;
+    if (cur) {
+      $('hubErlTitel').textContent = 'Erledigt: ' + cur.kunde;
+      $('hubErlInfo').textContent = huMenge(cur.stueck) + ' bestellt am ' + deDate(cur.datum) + '. Wähle Sparte und Zahlung, dann wird der Verkauf eingetragen.';
+      var sc = $('hubErlSparte'); sc.textContent = '';
+      huSparten().forEach(function (sp) { chip(sc, sp.name + ' · ' + fmt(sp.preis, 2) + ' €', huBSp === sp.name, function () { huBSp = sp.name; renderAll(); }); });
+      var zc = $('hubErlZahl'); zc.textContent = '';
+      [['bezahlt', 'Bezahlt'], ['online', 'Online'], ['offen', 'Offen'], ['gratis', 'Gratis']].forEach(function (z) { chip(zc, z[1], huBZ === z[0], function () { huBZ = z[0]; renderAll(); }); });
+    }
+    var l = $('hubListe'); l.textContent = '';
+    var card = el('div', 'card'); card.appendChild(el('h3', null, 'Offene Bestellungen (' + offen.length + ')'));
+    if (!offen.length) card.appendChild(el('p', 'hint', 'Keine offene Bestellung.'));
+    offen.forEach(function (e) { card.appendChild(hubRow(e)); });
+    l.appendChild(card);
+    if (fertig.length) {
+      var c2 = el('div', 'card'); c2.appendChild(el('h3', null, 'Erledigt (' + fertig.length + ')'));
+      fertig.slice(0, 15).forEach(function (e) { var r = el('div', 'e'), a = el('div'); a.appendChild(el('b', null, e.kunde)); a.appendChild(el('div', 's', huMenge(e.stueck) + ' · bestellt am ' + deDate(e.datum) + ' · im Verkauf eingetragen')); r.appendChild(a); if (e.pending) { var b = el('div', 'rt'); b.appendChild(el('div', 'p', 'ausstehend')); r.appendChild(b); } c2.appendChild(r); });
+      if (fertig.length > 15) c2.appendChild(el('p', 'hint', 'Die älteren stehen im Google-Sheet.'));
+      l.appendChild(c2);
+    }
+  }
+  $('hubSave').onclick = function () {
+    var dt = $('hubDatum').value || today(), k = $('hubKunde').value.trim(), n = huStueckAus('hubLagen', 'hubStueck');
+    if (!k) { showMsg('hubMsg', 'Bitte angeben, wer Eier möchte.', false); return; }
+    if (isNaN(n)) { showMsg('hubMsg', 'Bitte ganze Zahlen eingeben (z. B. 2 Lagen und 5 Stück).', false); return; }
+    if (n <= 0) { showMsg('hubMsg', 'Bitte eine Menge eingeben (Lagen oder Stück).', false); return; }
+    var edit = huEdit.bestell, ein = { id: edit || uid(), datum: dt, kunde: k, stueck: n, bem: $('hubBem').value.trim() };
+    if (!huQ({ type: edit ? 'hueaendern' : 'hueintrag', art: 'bestell', eintrag: ein }, 'hubMsg', edit ? '✓ Änderung gespeichert' : '✓ Bestellung gespeichert')) return;
+    var msg = $('hubMsg').textContent, cls = $('hubMsg').className; hubClear(); renderAll(); $('hubMsg').textContent = msg; $('hubMsg').className = cls;
+  };
+  $('hubCancel').onclick = function () { hubClear(); $('hubMsg').textContent = ''; renderAll(); };
+  $('hubErlCancel').onclick = function () { huBErl = null; renderAll(); };
+  $('hubErlOk').onclick = function () {
+    var cur = huAll('bestell').filter(function (e) { return e.id === huBErl && !e.erledigt; })[0];
+    if (!cur) { huBErl = null; renderAll(); return; }
+    if (!huBSp) { showMsg('hubErlMsg', 'Bitte die Sparte wählen (Gasthaus oder Privat).', false); return; }
+    if (!huBZ) { showMsg('hubErlMsg', 'Bitte wählen: Bezahlt, Online, Offen oder Gratis.', false); return; }
+    var dt = $('hubErlDatum').value || today();
+    var vk = { id: uid(), datum: dt, kunde: cur.kunde, sparte: huBSp, stueck: cur.stueck, preis: r2(huPreisVon(huBSp)), zahl: huBZ };
+    var id = cur.id; huBErl = null;
+    huJahr = dt.slice(0, 4);
+    huQ({ type: 'hubestfertig', id: id, eintrag: vk }, 'hubMsg', '✓ Erledigt und im Verkauf eingetragen');
+  };
   /* --- Kassazählung --- */
   function huKasseRender() {
     var vk = huYear('verkauf'), bar = vk.filter(function (e) { return e.zahl === 'bezahlt'; }), on = vk.filter(function (e) { return e.zahl === 'online'; }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
@@ -3764,7 +3877,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     einn: [['einLohn', 'Lohnarbeit'], ['einVerk', 'Verkauf']], ausg: [['ausLohn', 'Lohnarbeit'], ['ausAusg', 'Ausgabe']], ueb: [['ueb', 'Übersicht (wer schuldet wem)']],
     best: [['bStall', 'Stall'], ['bGarage', 'Garage'], ['bMaschinen', 'Maschinen'], ['bHaushalt', 'Haushalt'], ['bSonstiges', 'Sonstiges']], kasse: [['kasse', 'Kasse']],
     wart: [['wStall', 'Stall'], ['wGarage', 'Garage'], ['wMaschinen', 'Maschinen'], ['wHaushalt', 'Haushalt'], ['wSonstiges', 'Sonstiges']],
-    huehner: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hueigen', 'Eigenverbrauch'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht'], ['hustamm', 'Einstellungen / Preise']],
+    huehner: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hueigen', 'Eigenverbrauch'], ['hueibest', 'Eierbestellung'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht'], ['hustamm', 'Einstellungen / Preise']],
     alpe: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['apreis', 'Preise'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['akasse', 'Kassazählung'], ['abil', 'Übersicht']],
     brunst: [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']],
     fleisch: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']]
@@ -3780,7 +3893,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function viewKeys(v) {
     var m = {
       links: ['links'], einn: grpKeys('einn'), ausg: grpKeys('ausg'), ueb: ['ueb'], kasse: ['kasse'], huehner: grpKeys('huehner'), alpe: grpKeys('alpe'), brunst: grpKeys('brunst'), fleisch: grpKeys('fleisch'),
-      huverk: ['huverk'], huausg: ['huausg'], huoffen: ['huoffen'], hueier: ['hueier'], hueigen: ['hueigen'], hukasse: ['hukasse'], hubil: ['hubil'], hustamm: ['hustamm'],
+      huverk: ['huverk'], huausg: ['huausg'], huoffen: ['huoffen'], hueier: ['hueier'], hueigen: ['hueigen'], hueibest: ['hueibest'], hukasse: ['hukasse'], hubil: ['hubil'], hustamm: ['hustamm'],
       abezug: ['abezug'], averk: ['averk'], akost: ['akost'], abil: ['abil'], aoffen: ['aoffen'], akasse: ['akasse'], apreis: ['apreis'], alstamm: ['apreis'],
       brerin: ['brerin'], brein: ['brerin'], bruebs: ['bruebs'], brkuh: ['brkuh'], brev: ['laeufig', 'besamt', 'gekalbt'],
       flanteil: ['flB1'], flbest: ['flB2'], flausg: ['flB3'], fleigen: ['flB4'], flopen: ['flB5'], flkund: ['flB6'], flcpreis: ['flB7'], flgew: ['flB8'], flangebot: ['flB9'],
@@ -5531,7 +5644,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     wart: { ls: 'hof.menu.wart', items: KAT5, grid: '#v-wart .grid', view: 'wart' },
     alpe: { ls: 'hof.menu.alpe', items: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['apreis', 'Preise'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['akasse', 'Kassazählung'], ['abil', 'Übersicht']], grid: '#v-alpe .grid', view: 'alpe' },
     einn: { ls: 'hof.menu.einn', items: [['lohn', 'Lohnarbeit (erfassen und Übersicht)'], ['verk', 'Verkauf (erfassen und Übersicht)']], grid: '#v-einn .grid', view: 'einn' },
-    huehner: { ls: 'hof.menu.huehner', items: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hueigen', 'Eigenverbrauch'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht']], grid: '#v-huehner .grid', view: 'huehner' },
+    huehner: { ls: 'hof.menu.huehner', items: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hueigen', 'Eigenverbrauch'], ['hueibest', 'Eierbestellung'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht']], grid: '#v-huehner .grid', view: 'huehner' },
     fleisch: { ls: 'hof.menu.fleisch', items: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']], grid: '#flGrid', view: 'fleisch' },
     ausg: { ls: 'hof.menu.ausg', items: [['lohn', 'Lohnarbeit (erfassen und Übersicht)'], ['ausg', 'Ausgabe (erfassen und Übersicht)']], grid: '#v-ausg .grid', view: 'ausg' }
   };
