@@ -25,6 +25,22 @@ h1{margin:10px 0 6px;font-size:27px;line-height:1.15;color:var(--g1);text-shadow
 .big .ic{font-size:36px;line-height:1}
 .bdg{position:absolute;top:8px;right:10px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#d11;color:#fff;font:700 15px/26px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .bdg[hidden]{display:none}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mgrid .wt{text-align:center;font-weight:700;font-size:13px;color:#456}
+.md{position:relative;border:1px solid #cfd8dc;border-radius:8px;background:#fff;color:#123;padding:2px 0 9px;min-height:60px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;touch-action:manipulation;cursor:pointer}
+.md .n{font-size:12px;font-weight:700}
+.md .s{font-size:22px;line-height:1.15}
+.md .a{font-size:10px;color:#456}
+.md .pt{position:absolute;bottom:2px;left:3px;right:3px;display:flex;gap:2px}
+.md .pt i{height:5px;flex:1;border-radius:3px}
+.md.heute{border:2px solid #111}
+.md.sel{background:#fff8e1;outline:2px solid #f9a825}
+.md.leer{visibility:hidden}
+.mdot{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:6px;vertical-align:middle}
+.mwarn{color:#b71c1c;font-weight:700;margin:6px 0}
+.mfen{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.mfen select{width:auto}
 .chip{position:relative}
 .chip .bdg{top:50%;transform:translateY(-50%);right:12px}
 .big small{font-weight:600;color:#1d3a25;font-size:12px}
@@ -164,7 +180,41 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <button class="big wide" data-go="brunst"><span class="ic">🐄</span><span>Brunst<br><small id="hBrunst">Läufig, Besamung, Abkalben</small></span><span class="bdg" id="bdBrunst" hidden></span></button>
     <button class="big wide" data-go="huehner"><span class="ic">🐔</span><span>Hühner<br><small id="hHuehner">Eier, Ausgaben, Übersicht</small></span><span class="bdg" id="bdHuehner" hidden></span></button>
     <button class="big wide" data-go="fleisch"><span class="ic">🥩</span><span>Fleisch / Würste<br><small id="hFleisch">Chargen, Anteile, Bestellungen</small></span><span class="bdg" id="bdFleisch" hidden></span></button>
+    <button class="big wide" data-go="mond"><span class="ic">🌙</span><span>Mondkalender<br><small id="hMond">Mondphase und Vorhaben</small></span><span class="bdg" id="bdMond" hidden></span></button>
     <button class="big wide" data-go="wart"><span class="ic">🔧</span><span>Wartung / Reparatur<br><small id="hWart">Anlagen und Termine</small></span><span class="bdg" id="bdWart" hidden></span></button>
+  </div>
+</section>
+
+<!-- MONDKALENDER -->
+<section id="v-mond" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>🌙 Mondkalender</h2></div>
+  <div class="card" id="mdHeute"></div>
+  <div class="card" id="mdWarn" hidden></div>
+  <div class="card">
+    <div class="mnav"><button class="edit" id="mdPrev" type="button">← Zurück</button><b id="mdMonat"></b><button class="edit" id="mdNext" type="button">Weiter →</button></div>
+    <div class="mgrid" id="mdGrid"></div>
+    <div id="mdTag" style="margin-top:10px"></div>
+    <p class="hint">🌑 Neumond · 🌓 zunehmender Halbmond · 🌕 Vollmond · 🌗 abnehmender Halbmond · ▲ aufsteigender Mond · ▼ absteigender Mond. Die farbigen Balken zeigen, wann ein Vorhaben passt. Der Mondstand ist auf den Tag genau, nicht auf die Stunde.</p>
+  </div>
+  <div class="card">
+    <h3>Meine Vorhaben</h3>
+    <div id="mdRegeln"></div>
+    <button class="ghost" id="mdNeu" type="button" style="width:100%;margin-top:8px">+ Neues Vorhaben</button>
+  </div>
+  <div class="card" id="mdForm" hidden>
+    <h3 id="mdFormTitel">Vorhaben</h3>
+    <input type="text" id="mdName" placeholder="Name, z. B. Miststreuen" maxlength="40" autocomplete="off">
+    <h3 style="margin-top:12px">Mond</h3>
+    <div class="chips" id="mdChA"></div>
+    <div class="chips" id="mdChB" style="margin-top:8px"></div>
+    <div class="chips" id="mdChC" style="margin-top:8px"></div>
+    <h3 style="margin-top:12px">Zeiträume</h3>
+    <p class="hint">Gilt jedes Jahr. Ohne Zeitraum gilt das ganze Jahr.</p>
+    <div id="mdFen"></div>
+    <button class="ghost" id="mdFenNeu" type="button" style="width:100%">+ Zeitraum</button>
+    <button class="save" id="mdSave" type="button">Vorhaben speichern</button>
+    <div class="inl"><button class="ghost" id="mdCancel" type="button" style="flex:1">Abbrechen</button></div>
+    <p class="msg" id="mdMsg" role="status"></p>
   </div>
 </section>
 
@@ -1057,7 +1107,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <script>
 (function () {
   'use strict';
-  var LS = { menubr: 'hof.menubr', cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu' };
+  var LS = { menubr: 'hof.menubr', cfg: 'hof.cfg', cache: 'hof.cache', queue: 'hof.queue', bg: 'hof.bg', menu: 'hof.menu', mond: 'hof.mond' };
   var URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
   var MIN_VERSION = 46;
 
@@ -1521,7 +1571,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('status').onclick = function () { if (rejMsg) { rejMsg = ''; try { localStorage.removeItem('hof.rej'); } catch (x) { /* egal */ } setStatus(); } };
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'hueigen', 'hueibest', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'mond', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'hueigen', 'hueibest', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -1561,6 +1611,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (v === 'hueier' && !$('huzDatum').value) $('huzDatum').value = today();
     if (v === 'hueigen' && !$('hugDatum').value) { $('hugDatum').value = today(); hugLive(); }
     if (v === 'hueibest' && !$('hubDatum').value) $('hubDatum').value = today();
+    if (v === 'mond') { var hd = new Date(); mdY = hd.getFullYear(); mdM = hd.getMonth(); mdSel = null; mdEdit = null; }
     if (v === 'huausg' && !$('huaDatum').value) $('huaDatum').value = today();
     if (v === 'wber') { $('wberTitle').textContent = (wb === 'Hühner' ? 'Aufgaben · ' : 'Wartung · ') + wb; $('wAnlName').placeholder = wb === 'Hühner' ? 'z. B. Hühnerstall (zuerst anlegen)' : 'z. B. Melkanlage, Traktor, Heizung'; }
     if (v === 'wanl') { var an = anlById(wa); $('wanlTitle').textContent = an ? an.name : 'Anlage'; $('wRenBox').hidden = true; }
@@ -3645,6 +3696,212 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     huJahr = dt.slice(0, 4);
     huQ({ type: 'hubestfertig', id: id, eintrag: vk }, 'hubMsg', '✓ Erledigt und im Verkauf eingetragen');
   };
+  /* --- Mondkalender: Mondstand wird im Handy gerechnet (ohne Internet). Genau genug für Tage, nicht für Stunden. --- */
+  var RAD = Math.PI / 180;
+  function sinD(x) { return Math.sin(x * RAD); }
+  function mondLagen(date) {
+    var T = (date.getTime() / 86400000 + 2440587.5 - 2451545.0) / 36525;
+    var Lm = 218.3164477 + 481267.88123421 * T, D = 297.8501921 + 445267.1114034 * T, M = 357.5291092 + 35999.0502909 * T,
+        Mm = 134.9633964 + 477198.8675055 * T, F = 93.2720950 + 483202.0175233 * T;
+    var mond = Lm + 6.289 * sinD(Mm) + 1.274 * sinD(2 * D - Mm) + 0.658 * sinD(2 * D) + 0.214 * sinD(2 * Mm) - 0.186 * sinD(M) - 0.114 * sinD(2 * F)
+      + 0.059 * sinD(2 * D - 2 * Mm) + 0.057 * sinD(2 * D - M - Mm) + 0.053 * sinD(2 * D + Mm) + 0.046 * sinD(2 * D - M) + 0.041 * sinD(Mm - M)
+      - 0.035 * sinD(D) - 0.031 * sinD(M + Mm) - 0.015 * sinD(2 * F - 2 * D) + 0.011 * sinD(Mm - 4 * D);
+    var L0 = 280.46646 + 36000.76983 * T, sonne = L0 + 1.914602 * sinD(M) + 0.019993 * sinD(2 * M);
+    function n(x) { x = x % 360; return x < 0 ? x + 360 : x; }
+    return { mond: n(mond), sonne: n(sonne), elong: n(mond - sonne) };
+  }
+  var mondCache = {};
+  // Ein Kalendertag (Ortszeit); Stand um 12 Uhr. Die Viertel zählen an dem Tag, an dem sie eintreten.
+  function mondTag(y, m, d) {
+    var key = y + '-' + m + '-' + d; if (mondCache[key]) return mondCache[key];
+    var a = mondLagen(new Date(y, m, d, 0, 0)).elong, b = mondLagen(new Date(y, m, d + 1, 0, 0)).elong, mit = mondLagen(new Date(y, m, d, 12, 0));
+    var delta = (b - a + 360) % 360, ph = -1;
+    [0, 90, 180, 270].forEach(function (t) { var rel = (t - a + 360) % 360; if (rel > 0 && rel <= delta) ph = t; });
+    var e = mit.elong, q = Math.floor(e / 90), sym, txt;
+    if (ph === 0) { sym = '🌑'; txt = 'Neumond'; }
+    else if (ph === 90) { sym = '🌓'; txt = 'Zunehmender Halbmond'; }
+    else if (ph === 180) { sym = '🌕'; txt = 'Vollmond'; }
+    else if (ph === 270) { sym = '🌗'; txt = 'Abnehmender Halbmond'; }
+    else { sym = ['🌒', '🌔', '🌖', '🌘'][q]; txt = ['Zunehmend, Sichel', 'Zunehmend, fast voll', 'Abnehmend, fast voll', 'Abnehmend, Sichel'][q]; }
+    var r = { sym: sym, txt: txt, phase: ph, zu: e < 180, auf: mit.mond >= 270 || mit.mond < 90 };
+    mondCache[key] = r; return r;
+  }
+  var MOND_FARBEN = ['#2e7d32', '#1565c0', '#ef6c00', '#8e24aa', '#00838f', '#c62828'];
+  var MONATE = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  var WTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  // Passt ein Tag zu einem Vorhaben? (ab/auf = absteigend/aufsteigend, zu = zunehmend/abnehmend)
+  function mondPasst(r, t) {
+    if (r.ab === 'ab' && t.auf) return false;
+    if (r.ab === 'auf' && !t.auf) return false;
+    if (r.zu === 'zu' && !t.zu) return false;
+    if (r.zu === 'ab' && t.zu) return false;
+    if (r.meiden && (t.phase === 0 || t.phase === 180)) return false;
+    return true;
+  }
+  function mondRegelTxt(r) {
+    var l = [];
+    if (r.ab === 'ab') l.push('absteigender Mond'); else if (r.ab === 'auf') l.push('aufsteigender Mond');
+    if (r.zu === 'zu') l.push('zunehmender Mond'); else if (r.zu === 'ab') l.push('abnehmender Mond');
+    var s = l.join(' und ') || 'jeder Mond';
+    return s.charAt(0).toUpperCase() + s.slice(1) + (r.meiden ? ', Neu- und Vollmond ausgenommen' : '');
+  }
+  // Ein Zeitraum [tag1, monat1, tag2, monat2] (Monat 1 bis 12) im Jahr y: Anfang und Ende als Datum; geht er über den Jahreswechsel, endet er im Folgejahr.
+  function mondFenster(f, y) {
+    var a = new Date(y, f[1] - 1, f[0]), b = new Date(y, f[3] - 1, f[2]);
+    if (b < a) b = new Date(y + 1, f[3] - 1, f[2]);
+    return [a, b];
+  }
+  function mondTage(a, b, fn) { for (var x = new Date(a.getFullYear(), a.getMonth(), a.getDate()); x <= b; x = new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1)) fn(x); }
+  // Passende Zeiten (zusammenhängende Tage) eines Vorhabens in einem Zeitraum
+  function mondZeiten(r, f, y, ab) {
+    var w = mondFenster(f, y), a = ab && ab > w[0] ? ab : w[0], out = [], cur = null;
+    mondTage(a, w[1], function (x) {
+      var ok = mondPasst(r, mondTag(x.getFullYear(), x.getMonth(), x.getDate()));
+      if (ok) { if (cur) cur[1] = x; else { cur = [x, x]; out.push(cur); } } else cur = null;
+    });
+    return { fenster: w, zeiten: out };
+  }
+  function mondKurz(x) { return x.getDate() + '.' + (x.getMonth() + 1) + '.'; }
+
+  // ---- Vorhaben (nur auf diesem Handy gespeichert) ----
+  var mondSt = rd(LS.mond, null), mdY = new Date().getFullYear(), mdM = new Date().getMonth(), mdSel = null, mdEdit = null, mdMemo = '';
+  if (!mondSt || !Array.isArray(mondSt.regeln)) mondSt = { regeln: [{ id: 'mist', name: 'Miststreuen', ab: 'ab', zu: '', meiden: false, fenster: [[1, 3, 10, 4], [1, 10, 15, 11]] }] };
+  function mondSpeichern() { wr(LS.mond, mondSt); mdMemo = ''; }
+  function mdFensterTxt(f) { return f[0] + '.' + f[1] + '.–' + f[2] + '.' + f[3] + '.'; }
+  function mdImFenster(r, x) {
+    if (!r.fenster || !r.fenster.length) return true;
+    return r.fenster.some(function (f) {
+      var w = mondFenster(f, x.getFullYear()), w0 = mondFenster(f, x.getFullYear() - 1);
+      return (x >= w[0] && x <= w[1]) || (x >= w0[0] && x <= w0[1]);
+    });
+  }
+  function mdRangeTxt(z) { return z.map(function (r) { return r[0].getTime() === r[1].getTime() ? mondKurz(r[0]) : mondKurz(r[0]) + '–' + mondKurz(r[1]); }).join(', '); }
+  // Für jedes Vorhaben und jeden Zeitraum: das laufende oder nächste Mal (ab heute), mit den passenden Zeiten
+  function mdAuswertung() {
+    var h = new Date(), heute = new Date(h.getFullYear(), h.getMonth(), h.getDate()), key = heute.getTime() + JSON.stringify(mondSt.regeln);
+    if (mdMemo && mdMemo.key === key) return mdMemo.val;
+    var out = mondSt.regeln.map(function (r) {
+      var fe = (r.fenster || []).map(function (f) {
+        var y = heute.getFullYear(), w = mondFenster(f, y);
+        if (w[1] < heute) { y++; w = mondFenster(f, y); }
+        var z = mondZeiten(r, f, y, heute);
+        return { f: f, fenster: w, zeiten: z.zeiten, leer: !z.zeiten.length, laeuft: w[0] <= heute };
+      });
+      return { r: r, fe: fe };
+    });
+    mdMemo = { key: key, val: out }; return out;
+  }
+  function mdWarnungen() {
+    var l = [];
+    mdAuswertung().forEach(function (a) { a.fe.forEach(function (x) { if (x.leer) l.push({ r: a.r, x: x }); }); });
+    return l;
+  }
+  function mondRender() {
+    var h = new Date(), t = mondTag(h.getFullYear(), h.getMonth(), h.getDate());
+    if ($('hMond')) $('hMond').textContent = t.sym + ' ' + t.txt + ' · ' + (t.auf ? 'aufsteigend' : 'absteigend');
+    var heute = new Date(h.getFullYear(), h.getMonth(), h.getDate()), bald = mdWarnungen().filter(function (w) { return w.x.fenster[0] - heute <= 60 * 86400000; });
+    if ($('bdMond')) { $('bdMond').hidden = !bald.length; $('bdMond').textContent = '!'; }
+    if ($('v-mond').hidden) return;
+    // Heute
+    var hb = $('mdHeute'); hb.textContent = '';
+    var kopf = el('div'); kopf.style.cssText = 'display:flex;align-items:center;gap:12px';
+    var sy = el('div', null, t.sym); sy.style.fontSize = '44px'; kopf.appendChild(sy);
+    var tx = el('div'); tx.appendChild(el('b', null, 'Heute, ' + WTAGE[(h.getDay() + 6) % 7] + ' ' + h.getDate() + '.' + (h.getMonth() + 1) + '.' + h.getFullYear()));
+    tx.appendChild(el('div', null, t.txt)); tx.appendChild(el('div', null, t.auf ? '▲ Aufsteigender Mond' : '▼ Absteigender Mond')); kopf.appendChild(tx); hb.appendChild(kopf);
+    mdAuswertung().forEach(function (a, i) {
+      var p = mondPasst(a.r, t), im = mdImFenster(a.r, heute), z = el('div', 's'); z.style.marginTop = '6px';
+      var dot = el('span', 'mdot'); dot.style.background = MOND_FARBEN[i % MOND_FARBEN.length]; z.appendChild(dot);
+      z.appendChild(document.createTextNode(a.r.name + ': ' + (!im ? 'heute nicht im Zeitraum' : p ? 'heute passt ✔' : 'heute passt nicht')));
+      hb.appendChild(z);
+    });
+    // Warnungen
+    var wb = $('mdWarn'), ws = mdWarnungen(); wb.hidden = !ws.length; wb.textContent = '';
+    ws.forEach(function (w) {
+      wb.appendChild(el('div', 'mwarn', '⚠ ' + w.r.name + ': Im Zeitraum ' + mdFensterTxt(w.x.f) + ' ' + w.x.fenster[1].getFullYear() + (w.x.laeuft ? ' (Rest)' : '') + ' gibt es keinen passenden Tag (' + mondRegelTxt(w.r) + '). Bitte darauf achten und rechtzeitig umplanen.'));
+    });
+    // Monat
+    $('mdMonat').textContent = MONATE[mdM] + ' ' + mdY;
+    var g = $('mdGrid'); g.textContent = '';
+    WTAGE.forEach(function (w) { g.appendChild(el('div', 'wt', w)); });
+    var erster = (new Date(mdY, mdM, 1).getDay() + 6) % 7, tage = new Date(mdY, mdM + 1, 0).getDate();
+    for (var i = 0; i < erster; i++) g.appendChild(el('div', 'md leer'));
+    for (var d = 1; d <= tage; d++) (function (d) {
+      var tt = mondTag(mdY, mdM, d), x = new Date(mdY, mdM, d), b = el('button', 'md' + (x.getTime() === heute.getTime() ? ' heute' : '') + (mdSel && mdSel.d === d && mdSel.m === mdM && mdSel.y === mdY ? ' sel' : ''));
+      b.type = 'button'; b.appendChild(el('span', 'n', String(d))); b.appendChild(el('span', 's', tt.sym)); b.appendChild(el('span', 'a', tt.auf ? '▲' : '▼'));
+      var pt = el('span', 'pt');
+      mondSt.regeln.forEach(function (r, i) { if (mdImFenster(r, x) && mondPasst(r, tt) && (r.fenster && r.fenster.length)) { var q = el('i'); q.style.background = MOND_FARBEN[i % MOND_FARBEN.length]; pt.appendChild(q); } });
+      b.appendChild(pt); b.onclick = function () { mdSel = { y: mdY, m: mdM, d: d }; mondRender(); }; g.appendChild(b);
+    })(d);
+    // Tag
+    var tb = $('mdTag'); tb.textContent = '';
+    if (mdSel && mdSel.y === mdY && mdSel.m === mdM) {
+      var ts = mondTag(mdY, mdM, mdSel.d), xs = new Date(mdY, mdM, mdSel.d);
+      tb.appendChild(el('b', null, WTAGE[(xs.getDay() + 6) % 7] + ' ' + mdSel.d + '.' + (mdM + 1) + '.' + mdY + ': ' + ts.sym + ' ' + ts.txt + ' · ' + (ts.auf ? 'aufsteigend' : 'absteigend')));
+      mondSt.regeln.forEach(function (r, i) {
+        var z = el('div', 's'), dot = el('span', 'mdot'); dot.style.background = MOND_FARBEN[i % MOND_FARBEN.length]; z.appendChild(dot);
+        z.appendChild(document.createTextNode(r.name + ': ' + (!mdImFenster(r, xs) ? 'nicht im Zeitraum' : mondPasst(r, ts) ? 'passt ✔' : 'passt nicht'))); tb.appendChild(z);
+      });
+    }
+    // Vorhaben
+    var rb = $('mdRegeln'); rb.textContent = '';
+    if (!mdAuswertung().length) rb.appendChild(el('p', 'hint', 'Noch kein Vorhaben. Lege zum Beispiel „Miststreuen“ an.'));
+    mdAuswertung().forEach(function (a, i) {
+      var e = el('div', 'e'), aa = el('div'), bz = el('b'), dot = el('span', 'mdot'); dot.style.background = MOND_FARBEN[i % MOND_FARBEN.length]; bz.appendChild(dot); bz.appendChild(document.createTextNode(a.r.name)); aa.appendChild(bz);
+      aa.appendChild(el('div', 's', mondRegelTxt(a.r)));
+      if (!a.fe.length) aa.appendChild(el('div', 's', 'Ganzes Jahr'));
+      a.fe.forEach(function (x) {
+        aa.appendChild(el('div', 's', mdFensterTxt(x.f) + ' ' + x.fenster[1].getFullYear() + (x.leer ? ': kein passender Tag ⚠' : ': ' + mdRangeTxt(x.zeiten))));
+      });
+      e.appendChild(aa);
+      var rt = el('div', 'rt');
+      rt.appendChild(btns([['✎ Ändern', function () { mdEdit = JSON.parse(JSON.stringify(a.r)); mdForm(); }],
+        ['✕ Löschen', function () { if (!window.confirm('Vorhaben „' + a.r.name + '“ löschen?')) return; mondSt.regeln = mondSt.regeln.filter(function (r) { return r.id !== a.r.id; }); mondSpeichern(); mondRender(); }, 'warn']]));
+      e.appendChild(rt); rb.appendChild(e);
+    });
+    mdFormRender();
+  }
+  function mdForm() { $('mdMsg').textContent = ''; $('mdName').value = mdEdit.name; mondRender(); $('mdForm').scrollIntoView && $('mdForm').scrollIntoView({ block: 'start' }); }
+  function mdFormRender() {
+    $('mdForm').hidden = !mdEdit;
+    if (!mdEdit) return;
+    $('mdFormTitel').textContent = mdEdit.neu ? 'Neues Vorhaben' : 'Vorhaben ändern';
+    function gruppe(id, opts, key) {
+      var c = $(id); c.textContent = '';
+      opts.forEach(function (o) { chip(c, o[1], mdEdit[key] === o[0], function () { mdEdit[key] = mdEdit[key] === o[0] ? '' : o[0]; mdFormRender(); }); });
+    }
+    gruppe('mdChA', [['ab', '▼ Absteigender Mond'], ['auf', '▲ Aufsteigender Mond']], 'ab');
+    gruppe('mdChB', [['zu', 'Zunehmender Mond'], ['ab', 'Abnehmender Mond']], 'zu');
+    var c = $('mdChC'); c.textContent = ''; chip(c, 'Neumond- und Vollmondtag auslassen', !!mdEdit.meiden, function () { mdEdit.meiden = !mdEdit.meiden; mdFormRender(); });
+    var fb = $('mdFen'); fb.textContent = '';
+    mdEdit.fenster.forEach(function (f, i) {
+      var row = el('div', 'mfen');
+      function sel(n, von, bis, labels) {
+        var s2 = el('select'); for (var k = von; k <= bis; k++) { var o = el('option', null, labels ? labels[k - 1] : String(k)); o.value = String(k); if (f[n] === k) o.selected = true; s2.appendChild(o); }
+        s2.onchange = function () { f[n] = Number(s2.value); }; return s2;
+      }
+      row.appendChild(sel(0, 1, 31)); row.appendChild(sel(1, 1, 12, MONATE)); row.appendChild(document.createTextNode(' bis ')); row.appendChild(sel(2, 1, 31)); row.appendChild(sel(3, 1, 12, MONATE));
+      var x = el('button', 'edit warn', '✕'); x.type = 'button'; x.onclick = function () { mdEdit.fenster.splice(i, 1); mdFormRender(); }; row.appendChild(x);
+      fb.appendChild(row);
+    });
+  }
+  $('mdPrev').onclick = function () { mdM--; if (mdM < 0) { mdM = 11; mdY--; } mdSel = null; mondRender(); };
+  $('mdNext').onclick = function () { mdM++; if (mdM > 11) { mdM = 0; mdY++; } mdSel = null; mondRender(); };
+  $('mdNeu').onclick = function () { mdEdit = { id: uid(), neu: true, name: '', ab: 'ab', zu: '', meiden: false, fenster: [] }; mdForm(); };
+  $('mdFenNeu').onclick = function () { if (mdEdit) { mdEdit.fenster.push([1, 3, 30, 4]); mdFormRender(); } };
+  $('mdCancel').onclick = function () { mdEdit = null; mondRender(); };
+  $('mdSave').onclick = function () {
+    var n = $('mdName').value.trim();
+    if (!n) { showMsg('mdMsg', 'Bitte einen Namen eingeben.', false); return; }
+    if (!mdEdit.ab && !mdEdit.zu) { showMsg('mdMsg', 'Bitte mindestens eine Mondart wählen, zum Beispiel „Absteigender Mond“.', false); return; }
+    for (var i = 0; i < mdEdit.fenster.length; i++) {
+      var f = mdEdit.fenster[i];
+      if (new Date(2024, f[1] - 1, f[0]).getMonth() !== f[1] - 1 || new Date(2024, f[3] - 1, f[2]).getMonth() !== f[3] - 1) { showMsg('mdMsg', 'Ein Zeitraum hat ein Datum, das es nicht gibt (zum Beispiel 31. April).', false); return; }
+    }
+    var r = { id: mdEdit.id, name: n, ab: mdEdit.ab, zu: mdEdit.zu, meiden: !!mdEdit.meiden, fenster: mdEdit.fenster };
+    var gefunden = false; mondSt.regeln = mondSt.regeln.map(function (x) { if (x.id === r.id) { gefunden = true; return r; } return x; });
+    if (!gefunden) mondSt.regeln.push(r);
+    mondSpeichern(); mdEdit = null; mondRender();
+  };
   /* --- Kassazählung --- */
   function huKasseRender() {
     var vk = huYear('verkauf'), bar = vk.filter(function (e) { return e.zahl === 'bezahlt'; }), on = vk.filter(function (e) { return e.zahl === 'online'; }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
@@ -5634,7 +5891,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   Object.keys(FLB).forEach(function (id) { $(id).onclick = function () { if (id === 'flB3') { flgSel = ''; flAEdit = null; flgClose(); $('flgBetrag').value = ''; $('flgMsg').textContent = ''; } if (id === 'flB6') flKEdit = null; if (id === 'flB7') fcpFormReset(); if (id === 'flB9') { flAgEdit = null; flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; } if (id === 'flB2') flTyp = chArt(flCharge()) === 'Würste' ? 'Wurst' : 'Fleisch'; if (id === 'flB1') flAnVals = null; if (id === 'flB4') flEiVals = null; go(FLB[id]); }; });
 
   /* ============ Hauptmenü: Reihenfolge und Ausblenden ============ */
-  var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['huehner', 'Hühner'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur']];
+  var MENU = [['links', 'Portale'], ['gruppe', 'Einnahmen / Ausgaben / Übersicht'], ['best', 'Bestellungen'], ['kasse', 'Kasse'], ['alpe', 'Alpe'], ['brunst', 'Brunst'], ['huehner', 'Hühner'], ['fleisch', 'Fleisch / Würste'], ['wart', 'Wartung / Reparatur'], ['mond', 'Mondkalender']];
   var MENU_BR = [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']];
   var KAT5 = [['Stall', 'Stall'], ['Garage', 'Garage'], ['Maschinen', 'Maschinen'], ['Haushalt', 'Haushalt'], ['Sonstiges', 'Sonstiges']];
   var SC = {
@@ -5687,7 +5944,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   Array.prototype.forEach.call(document.querySelectorAll('[data-ms]'), function (b) { b.onclick = function () { menuScope = b.getAttribute('data-ms'); go('menu'); }; });
   $('menuBack').onclick = function () { go(SC[menuScope].view); };
   $('menuReset').onclick = function () { menuSave({ order: menuDef().items.map(function (x) { return x[0]; }), hide: [] }); };
-  function renderAll() { permApply(); if ($('v-benutzer') && !$('v-benutzer').hidden) bnListeRender(); erTexte();  if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderHuehner(); renderBrunst(); renderFleisch(); menuRender(); renderUeb(); renderBeleg(); calc(); hints(); }
+  function renderAll() { permApply(); if ($('v-benutzer') && !$('v-benutzer').hidden) bnListeRender(); erTexte();  if (!$('v-lform').hidden) lfRender(); renderLinks(); renderBuch(); renderChips(); renderChipsA(); renderOffen('lohn'); renderOffen('ausg'); renderOffen('lohna'); renderOffen('verk'); renderBform(); renderBliste(); renderTermin(); renderWart(); renderKasse(); renderAlpe(); renderHuehner(); renderBrunst(); renderFleisch(); mondRender(); menuRender(); renderUeb(); renderBeleg(); calc(); hints(); }
   function begin() { setStatus(); renderAll(); sync(); }
   function boot() {
     // Bitte den Browser, die gespeicherten Einstellungen (Verbindung) nicht von selbst zu löschen
