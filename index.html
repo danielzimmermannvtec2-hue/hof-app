@@ -442,6 +442,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
 <!-- FLEISCH / WÜRSTE -->
 <section id="v-fleisch" hidden>
   <div class="top"><button class="back" data-go="home" aria-label="Zurück">←</button><h2>Fleisch / Würste</h2><button class="back" id="flGear" aria-label="Stammdaten Preise" title="Stammdaten Preise">⚙️</button><button class="back" data-ms="fleisch" aria-label="Menü ordnen" title="Menü ordnen">☰</button><button class="back" id="reloadFl" aria-label="Aktualisieren">↻</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px"><button class="big wide" id="flB10"><span class="ic">💬</span><span>Kundenanfragen<br><small id="hFlanfr">Was ein Kunde haben möchte</small></span></button></div>
   <div class="chips" id="flChips" style="margin-bottom:12px"></div>
   <div id="flChipsAbg" hidden style="margin-bottom:12px"></div>
   <p class="hint hb" id="flLeer">Lege oben mit „＋ Neue Charge“ die erste Charge an.</p>
@@ -534,11 +535,24 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkNnRi" style="width:22px;height:22px"><span>Kein Rindfleisch mehr</span></label>
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkNnKa" style="width:22px;height:22px"><span>Kein Kalbfleisch mehr</span></label>
     <label style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="checkbox" id="flkNnWu" style="width:22px;height:22px"><span>Keine Würste mehr</span></label>
-    <label for="flkUk" style="margin-top:10px">Unterkunden (weitere Zeilen in der Bestellliste)</label><input type="number" id="flkUk" min="0" max="9" value="0" inputmode="numeric">
-    <p class="hint" id="flkInfo"></p>
     <div class="inl" style="margin-top:10px"><button class="ghost" id="flkOk" style="flex:1">Speichern</button><button class="ghost" id="flkCancel">Abbrechen</button></div>
     <p class="msg" id="flkMsg" role="status"></p></div>
   <div id="flkListe" style="margin-top:12px"></div>
+</section>
+<section id="v-flanfr" hidden>
+  <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="fanTitle">Kundenanfragen</h2></div>
+  <p class="hint hb">Hier notierst du, was ein Kunde haben möchte (zum Beispiel Hüftsteak oder Leber). Das hat mit keiner Charge zu tun und geht nicht in den Verkauf. Ist es erledigt, hakst du es ab.</p>
+  <div class="card">
+    <input type="date" id="fanDatum">
+    <input type="text" id="fanKunde" placeholder="Wer fragt?" maxlength="60" autocomplete="off" style="margin-top:8px">
+    <div class="chips" id="fanChips" style="margin-top:8px"></div>
+    <input type="text" id="fanWunsch" placeholder="Was möchte er? z. B. 2 kg Hüftsteak" maxlength="200" autocomplete="off" style="margin-top:8px">
+    <input type="text" id="fanBem" placeholder="Bemerkung (freiwillig)" maxlength="120" autocomplete="off" style="margin-top:8px">
+  </div>
+  <button class="save" id="fanSave">Anfrage speichern</button>
+  <div class="inl" id="fanCancelRow" hidden><button class="ghost" id="fanCancel" style="flex:1">Abbrechen</button></div>
+  <p class="msg" id="fanMsg" role="status"></p>
+  <div id="fanListe"></div>
 </section>
 <section id="v-flpreis" hidden>
   <div class="top"><button class="back" data-go="fleisch" aria-label="Zurück">←</button><h2 id="flpTitle">Stammdaten · Preise</h2></div>
@@ -1426,6 +1440,10 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       case 'fmenge': return { action: 'fmenge', eintrag: q.eintrag };
       case 'feigen': return { action: 'feigen', eintrag: q.eintrag };
       case 'fangebot': return { action: 'fangebot', eintrag: q.eintrag };
+      case 'fanfrage': return { action: 'fanfrage', eintrag: q.eintrag };
+      case 'fanfrageaendern': return { action: 'fanfrageaendern', eintrag: q.eintrag };
+      case 'fanfrageweg': return { action: 'fanfrageweg', id: q.id, grund: q.grund || '' };
+      case 'fanfragefertig': return { action: 'fanfragefertig', id: q.id, ok: q.ok !== false };
       case 'fangebotweg': return { action: 'fangebotweg', id: q.id, grund: q.grund || '' };
       case 'fausg': return { action: 'fausg', eintrag: q.eintrag };
       case 'fausgweg': return { action: 'fausgweg', id: q.id, grund: q.grund || '' };
@@ -1571,7 +1589,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('status').onclick = function () { if (rejMsg) { rejMsg = ''; try { localStorage.removeItem('hof.rej'); } catch (x) { /* egal */ } setStatus(); } };
 
   /* ---------- Navigation ---------- */
-  var views = ['home', 'mond', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'hueigen', 'hueibest', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
+  var views = ['home', 'mond', 'benutzer', 'links', 'alpe', 'abezug', 'averk', 'akost', 'abil', 'aoffen', 'akasse', 'huehner', 'hueigen', 'hueibest', 'huverk', 'huausg', 'huoffen', 'hueier', 'hukasse', 'hubil', 'hustamm', 'kasse', 'wart', 'wber', 'wanl', 'wform', 'wprot', 'menu', 'brunst', 'brein', 'eein', 'brev', 'brerin', 'bruebs', 'brkuh', 'fleisch', 'flbest', 'flliste', 'flangebot', 'flform', 'flopen', 'flkund', 'flanfr', 'flpreis', 'flcpreis', 'apreis', 'alstamm', 'flanteil', 'fleigen', 'flausg', 'flgew', 'einn', 'ausg', 'lohn', 'lform', 'liste', 'aform', 'aliste', 'vliste', 'laliste', 'best', 'bkat', 'bform', 'bliste', 'termin', 'ueb', 'beleg', 'set'];
   // Android-Zurück-Taste: jede Ansicht ist ein Verlaufseintrag, Zurück geht zur vorigen Ansicht, auf dem Hauptmenü schließt es die App.
   var nav = ['home'], skipPop = 0;
   try { history.replaceState({ hof: 1 }, ''); } catch (x) { /* ohne Verlauf weiter */ }
@@ -1611,6 +1629,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (v === 'hueier' && !$('huzDatum').value) $('huzDatum').value = today();
     if (v === 'hueigen' && !$('hugDatum').value) { $('hugDatum').value = today(); hugLive(); }
     if (v === 'hueibest' && !$('hubDatum').value) $('hubDatum').value = today();
+    if (v === 'flanfr' && !$('fanDatum').value) $('fanDatum').value = today();
     if (v === 'mond') { var hd = new Date(); mdY = hd.getFullYear(); mdM = hd.getMonth(); mdSel = null; mdEdit = null; }
     if (v === 'huausg' && !$('huaDatum').value) $('huaDatum').value = today();
     if (v === 'wber') { $('wberTitle').textContent = (wb === 'Hühner' ? 'Aufgaben · ' : 'Wartung · ') + wb; $('wAnlName').placeholder = wb === 'Hühner' ? 'z. B. Hühnerstall (zuerst anlegen)' : 'z. B. Melkanlage, Traktor, Heizung'; }
@@ -4137,7 +4156,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     huehner: [['huverk', 'Eierverkauf'], ['huausg', 'Ausgaben'], ['huoffen', 'Offene Rechnungen'], ['hueier', 'Eier zählen'], ['hueigen', 'Eigenverbrauch'], ['hueibest', 'Eierbestellung'], ['hukasse', 'Kassazählung'], ['huaufg', 'Aufgaben'], ['hubest', 'Bestellung'], ['hubil', 'Übersicht'], ['hustamm', 'Einstellungen / Preise']],
     alpe: [['abezug', 'Bezug von der Alpe'], ['averk', 'Verkauf'], ['apreis', 'Preise'], ['akost', 'Alpkosten'], ['aoffen', 'Offene Rechnungen'], ['akasse', 'Kassazählung'], ['abil', 'Übersicht']],
     brunst: [['brerin', 'Erinnerungen'], ['laeufig', 'Läufig eintragen'], ['besamt', 'Besamt eintragen'], ['gekalbt', 'Gekalbt eintragen'], ['bruebs', 'Übersicht'], ['brkuh', 'Kühe']],
-    fleisch: [['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']]
+    fleisch: [['flB10', 'Kundenanfragen'], ['flB1', 'Berechnung Anteil'], ['flB2', 'Bestellliste'], ['flB3', 'Ausgaben'], ['flB4', 'Eigenbedarf'], ['flB5', 'Offene Rechnung'], ['flB6', 'Kunden'], ['flB7', 'Preise'], ['flB9', 'Zusatzprodukte'], ['flB8', 'Gewinn']]
   };
   var RG_NAME = { links: 'Portale', einn: 'Einnahmen', ausg: 'Ausgaben (allgemein)', ueb: 'Übersicht', best: 'Bestellungen', kasse: 'Kasse', wart: 'Wartung', huehner: 'Hühner', alpe: 'Alpe', brunst: 'Brunst', fleisch: 'Fleisch / Würste' };
   function ich() { var i = cache.ich; return (i && typeof i === 'object') ? i : { admin: true }; }
@@ -4153,7 +4172,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
       huverk: ['huverk'], huausg: ['huausg'], huoffen: ['huoffen'], hueier: ['hueier'], hueigen: ['hueigen'], hueibest: ['hueibest'], hukasse: ['hukasse'], hubil: ['hubil'], hustamm: ['hustamm'],
       abezug: ['abezug'], averk: ['averk'], akost: ['akost'], abil: ['abil'], aoffen: ['aoffen'], akasse: ['akasse'], apreis: ['apreis'], alstamm: ['apreis'],
       brerin: ['brerin'], brein: ['brerin'], bruebs: ['bruebs'], brkuh: ['brkuh'], brev: ['laeufig', 'besamt', 'gekalbt'],
-      flanteil: ['flB1'], flbest: ['flB2'], flausg: ['flB3'], fleigen: ['flB4'], flopen: ['flB5'], flkund: ['flB6'], flcpreis: ['flB7'], flgew: ['flB8'], flangebot: ['flB9'],
+      flanteil: ['flB1'], flbest: ['flB2'], flausg: ['flB3'], fleigen: ['flB4'], flopen: ['flB5'], flkund: ['flB6'], flanfr: ['flB10'], flcpreis: ['flB7'], flgew: ['flB8'], flangebot: ['flB9'],
       best: grpKeys('best'), bkat: [bKey(bk)], bform: [bKey(bk)], bliste: [bKey(bk)],
       wart: grpKeys('wart'), wber: [wKey(wb)], wanl: [wKey(wb)], wform: [wKey(wb)], wprot: [wKey(wb)]
     };
@@ -5027,6 +5046,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   var flArtSel = 'Rindfleisch';
   function flLabel() { var c = flSel && brFind(flList(), flSel); return c ? c.name + ' ' + c.monat : ''; }
   function renderFleisch() {
+    renderFlanfr(); $('flB10').hidden = !can('flB10');
     renderFlbest(); renderFlliste(); renderFlangebot(); renderFlopen(); renderFlkund(); renderFlpreis(); renderFlcpreis(); renderFlanteil(); renderFleigen(); renderFlausg(); renderFlgew();
     if ($('v-fleisch').hidden) return;
     var l = flList(), c = $('flChips'); c.textContent = '';
@@ -5086,7 +5106,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   function fupsert(l, test, obj) { for (var i = 0; i < l.length; i++) if (test(l[i])) { Object.keys(obj).forEach(function (k) { l[i][k] = obj[k]; }); return; } l.push(obj); }
   function kNorm(k) {
     k.ort = k.ort || ''; k.tel = k.tel || ''; k.bem = k.bem || ''; k.abc = k.abc === 'A' || k.abc === 'B' ? k.abc : 'C';
-    k.rf = !!k.rf; k.rh = !!k.rh; k.ka = !!k.ka; k.wu = !!k.wu; k.wr = !!k.wr; k.wk = !!k.wk; if (k.wu && !k.wr && !k.wk) { k.wr = true; k.wk = true; } k.wu = k.wr || k.wk; k.uk = Math.max(0, Number(k.uk) || 0); k.lb = Number(k.lb) || 0; k.ll = k.ll || '';
+    k.rf = !!k.rf; k.rh = !!k.rh; k.ka = !!k.ka; k.wu = !!k.wu; k.wr = !!k.wr; k.wk = !!k.wk; if (k.wu && !k.wr && !k.wk) { k.wr = true; k.wk = true; } k.wu = k.wr || k.wk; k.uk = 0; k.lb = Number(k.lb) || 0; k.ll = k.ll || '';
     k.nn = (Array.isArray(k.nn) ? k.nn : String(k.nn || '').split(',')).map(function (x) { return String(x).trim(); }).filter(function (x) { return x === 'ri' || x === 'ka' || x === 'wu'; }).join(',');
     return k;
   }
@@ -5300,24 +5320,13 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   $('flbStamm').onclick = function () {
     var s = fst(), ch = flCharge(), art = chArt(ch), mo = ch ? Number(ch.monat.slice(0, 2)) : 3;
     var have = {}; s.best.forEach(function (b) { if (b.charge === flSel && b.typ === flTyp) have[nm(b.kunde)] = 1; });
-    var perNow = flPeriode(ch, flTyp), kindNow = flTyp === 'Wurst' ? flWurstArt(ch) : art;
+    var kindNow = flTyp === 'Wurst' ? flWurstArt(ch) : art;
     function nein(k) {
       var l = k.nn ? k.nn.split(',') : [];
       if (flTyp === 'Wurst') return l.indexOf('wu') >= 0;
       if (art === 'Kalbfleisch') return l.indexOf('ka') >= 0;
       if (art === 'Rindfleisch') return l.indexOf('ri') >= 0;
       return l.indexOf('ri') >= 0 && l.indexOf('ka') >= 0;
-    }
-    function schon(k) {
-      if (!perNow) return '';
-      var f = '';
-      s.best.forEach(function (b) {
-        if (f || b.charge === flSel || b.typ !== flTyp || nm(b.kunde) !== nm(k.name) || !b.best || !b.pos.length) return;
-        var c2 = brFind(flList(), b.charge); if (!c2) return;
-        if ((flTyp === 'Wurst' ? flWurstArt(c2) : chArt(c2)) === kindNow && flPeriode(c2, flTyp) === perNow) f = c2.name + ' ' + c2.monat;
-      });
-      if (!f && k.ll) { var mm = /^(.*) (\d\d\/\d\d)$/.exec(k.ll); if (mm) { var pc = { name: mm[1], monat: mm[2] }; if (flTyp === 'Wurst' ? (/w[uü]rst/i.test(mm[1]) && flWurstArt(pc) === kindNow) : chArt(pc) === kindNow) { if (flPeriode(pc, flTyp) === perNow) f = k.ll; } } }
-      return f;
     }
     function passt(k) {
       if (flTyp === 'Wurst') return kindNow === 'wr' ? k.wr : kindNow === 'wk' ? k.wk : k.wu;
@@ -5333,7 +5342,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     function build() {
       bx.textContent = ''; checks = [];
       bx.appendChild(el('b', null, 'Liste aufbauen · ' + passtT));
-      bx.appendChild(el('div', 's', 'Zuerst die A-Kunden, dann B. C-Kunden hakst du bei Bedarf an. Vorgewählt sind A und B, die diese Sorte nehmen und in dieser Periode noch nichts genommen haben (Kalbfleisch: Dezember bis Juni, Rind: Frühjahr oder Herbst). Jeder kommt als „noch nachfragen“ in die Liste, Unterkunden mit eigener Zeile.'));
+      bx.appendChild(el('div', 's', 'Zuerst die A-Kunden, dann B. C-Kunden hakst du bei Bedarf an. Vorgewählt sind A und B, die diese Sorte nehmen. Jeder kommt als „noch nachfragen“ in die Liste.'));
       var tg = el('label'); tg.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:8px';
       var tc = el('input'); tc.type = 'checkbox'; tc.checked = alle; tc.style.cssText = 'width:22px;height:22px'; tc.onchange = function () { keepState(); alle = tc.checked; build(); };
       tg.appendChild(tc); tg.appendChild(el('span', null, 'Auch Kunden zeigen, die diese Sorte sonst nicht nehmen')); bx.appendChild(tg);
@@ -5347,10 +5356,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
           cand.forEach(function (k) {
             var lab = el('label'); lab.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:6px';
             var cb = el('input'); cb.type = 'checkbox'; cb.style.cssText = 'width:22px;height:22px';
-            var sch = schon(k);
-            var zb = flHist(s, k.name).filter(function (h) { return h.sorte === flHistSorte(kindNow); })[0];
-            cb.checked = keep.hasOwnProperty(k.name) ? keep[k.name] : (g !== 'C' && passt(k) && !sch);
-            lab.appendChild(cb); lab.appendChild(el('span', null, k.name + (k.ort ? ' · ' + k.ort : '') + (k.uk ? ' (+' + k.uk + ')' : '') + (passt(k) ? '' : ' · sonst nicht') + (sch ? ' · schon genommen (' + sch + ')' : '') + (zb ? ' · zuletzt ' + deDate(zb.datum) : ''))); bx.appendChild(lab); checks.push([cb, k]); grp.push(cb);
+            cb.checked = keep.hasOwnProperty(k.name) ? keep[k.name] : (g !== 'C' && passt(k));
+            lab.appendChild(cb); lab.appendChild(el('span', null, k.name + (k.ort ? ' · ' + k.ort : '') + (passt(k) ? '' : ' · sonst nicht'))); bx.appendChild(lab); checks.push([cb, k]); grp.push(cb);
           });
         } else bx.appendChild(el('div', 's', 'keine'));
       });
@@ -5360,7 +5367,7 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
         var n = 0;
         checks.forEach(function (c) {
           if (!c[0].checked) return;
-          for (var i = 0; i <= c[1].uk; i++) { n++; queue.push({ type: 'fbest', eintrag: { id: uid(), charge: flSel, typ: flTyp, kunde: c[1].name, ort: c[1].ort, bem: '', vakuum: false, best: flTyp === 'Wurst', pos: [], merke: flMerke(flTyp) } }); }
+          n++; queue.push({ type: 'fbest', eintrag: { id: uid(), charge: flSel, typ: flTyp, kunde: c[1].name, ort: c[1].ort, bem: '', vakuum: false, best: flTyp === 'Wurst', pos: [], merke: flMerke(flTyp) } });
         });
         close(); if (n) { wr(LS.queue, queue); renderAll(); setStatus(); sync(); }
       }]]));
@@ -5535,50 +5542,23 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
   }
 
   /* --- Kunden --- */
-  function flKundenStats(s) {
-    var ids = flChargeIds(), ch = {}; flList().forEach(function (c) { ch[c.id] = c; });
-    var st = {};
-    s.best.forEach(function (b) {
-      if (!ids[b.charge] || !b.best) return;
-      var o = st[nm(b.kunde)] = st[nm(b.kunde)] || { n: 0, kg: 0, mon: {}, last: 0 };
-      o.n++; b.pos.forEach(function (p) { if (p.art === 'Fleischpakete') o.kg += p.menge; });
-      var m = ch[b.charge].monat, key = Number(m.slice(3)) * 100 + Number(m.slice(0, 2)); o.mon[m] = key; if (key > o.last) o.last = key;
-    });
-    return st;
-  }
-  /* Zuletzt bestellt (Verlauf aus dem Google Sheet, bleibt auch nach dem Löschen alter Chargen erhalten) */
-  var HIST_ORDER = ['Rindfleisch', 'Kalbfleisch', 'Rindwürste', 'Kalbwürste', 'Würste'];
-  function flHist(s, name) {
-    var l = (s.hist || []).filter(function (h) { return nm(h.kunde) === nm(name); });
-    l.sort(function (x, y) { return HIST_ORDER.indexOf(x.sorte) - HIST_ORDER.indexOf(y.sorte); });
-    return l;
-  }
-  function flHistText(s, name) {
-    return flHist(s, name).map(function (h) { return h.sorte + ' ' + deDate(h.datum); }).join(' · ');
-  }
-  function flHistSorte(kind) { return kind === 'wr' ? 'Rindwürste' : kind === 'wk' ? 'Kalbwürste' : kind === 'Kalbfleisch' ? 'Kalbfleisch' : kind === 'Rindfleisch' ? 'Rindfleisch' : 'Würste'; }
   var flKFilt = '', flKAbc = 'C';
   function flKAbcChips() { var b = $('flkAbc'); b.textContent = ''; ['A', 'B', 'C'].forEach(function (x) { chip(b, x, flKAbc === x, function () { flKAbc = x; flKAbcChips(); }); }); }
   function flKFill(k) {
     $('flkName').value = k ? k.name : ''; $('flkOrt').value = k ? k.ort : ''; $('flkTel').value = k ? k.tel : ''; $('flkBem').value = k ? k.bem : '';
     $('flkRf').checked = k ? k.rf : false; $('flkRh').checked = k ? k.rh : false; $('flkKa').checked = k ? k.ka : false; $('flkWr').checked = k ? k.wr : false; $('flkWk').checked = k ? k.wk : false;
     var nnl = k ? k.nn.split(',') : []; $('flkNnRi').checked = nnl.indexOf('ri') >= 0; $('flkNnKa').checked = nnl.indexOf('ka') >= 0; $('flkNnWu').checked = nnl.indexOf('wu') >= 0;
-    $('flkUk').value = k ? String(k.uk) : '0'; flKAbc = k ? k.abc : 'C'; flKAbcChips();
-    var zt2 = k ? flHistText(fst(), k.name) : '';
-    $('flkInfo').textContent = ((k && k.lb ? 'Bisher in ' + k.lb + ' Listen, zuletzt ' + k.ll + '.' : '') + (zt2 ? ' Zuletzt bestellt: ' + zt2 + '.' : '')).trim();
+    flKAbc = k ? k.abc : 'C'; flKAbcChips();
     $('flkMsg').textContent = '';
   }
   function renderFlkund() {
     if ($('v-flkund').hidden) return;
-    var s = fst(), st = flKundenStats(s), sb = $('flkSort'); sb.textContent = '';
-    [['abc', 'A, B, C'], ['az', 'A bis Z'], ['kg', 'Meiste kg'], ['zuletzt', 'Zuletzt']].forEach(function (x) { chip(sb, x[1], flKSort === x[0], function () { flKSort = x[0]; renderFlkund(); }); });
+    var s = fst(), sb = $('flkSort'); sb.textContent = '';
+    [['abc', 'A, B, C'], ['az', 'A bis Z']].forEach(function (x) { chip(sb, x[1], flKSort === x[0], function () { flKSort = x[0]; renderFlkund(); }); });
     var fb = $('flkFilt'); fb.textContent = '';
     [['', 'Alle (' + s.kunden.length + ')'], ['A', 'A'], ['B', 'B'], ['C', 'C']].forEach(function (x) { chip(fb, x[1], flKFilt === x[0], function () { flKFilt = x[0]; renderFlkund(); }); });
     var l = s.kunden.filter(function (k) { return !flKFilt || k.abc === flKFilt; });
     l.sort(function (a, b) {
-      var A = st[nm(a.name)] || { n: 0, kg: 0, last: 0 }, B = st[nm(b.name)] || { n: 0, kg: 0, last: 0 };
-      if (flKSort === 'kg' && B.kg !== A.kg) return B.kg - A.kg;
-      if (flKSort === 'zuletzt' && B.last !== A.last) return B.last - A.last;
       if (flKSort === 'abc' && a.abc !== b.abc) return a.abc < b.abc ? -1 : 1;
       return nm(a.name) < nm(b.name) ? -1 : nm(a.name) > nm(b.name) ? 1 : 0;
     });
@@ -5586,12 +5566,8 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     var box = $('flkListe'); box.textContent = '';
     if (!l.length) box.appendChild(hb('Keine Kunden in dieser Auswahl. Neue entstehen mit „＋ Neuer Kunde“ oder automatisch bei der ersten Bestellung.'));
     l.forEach(function (k) {
-      var o = st[nm(k.name)], r = el('div', 'e'), a = el('div');
+      var r = el('div', 'e'), a = el('div');
       a.appendChild(el('b', null, k.abc + ' · ' + k.name));
-      var sorte = [k.rf ? 'Rind Frühjahr' : '', k.rh ? 'Rind Herbst' : '', k.ka ? 'Kalb' : '', k.wr ? 'Rindwürste' : '', k.wk ? 'Kalbwürste' : ''].filter(Boolean).join(', ');
-      a.appendChild(el('div', 's', [k.ort, k.tel, sorte, k.uk ? k.uk + ' Unterkunde' + (k.uk > 1 ? 'n' : '') : ''].filter(Boolean).join(' · ') || 'noch ohne Angaben'));
-      a.appendChild(el('div', 's', o ? o.n + (o.n === 1 ? ' Bestellung' : ' Bestellungen') + ' in der App · ' + fmt(o.kg, o.kg % 1 ? 1 : 0) + ' kg Pakete · ' + Object.keys(o.mon).sort(function (x, y) { return o.mon[y] - o.mon[x]; }).slice(0, 6).join(', ') : (k.lb ? 'bisher ' + k.lb + ' Listen, zuletzt ' + k.ll : 'noch nichts bestellt')));
-      var zt = flHistText(s, k.name); if (zt) a.appendChild(el('div', 's', 'Zuletzt bestellt: ' + zt));
       r.appendChild(a);
       r.appendChild(btns([['✎ Ändern', function () { flKEdit = k.name; flKFill(k); $('flkTitle').textContent = 'Kunde ändern'; renderFlkund(); window.scrollTo(0, 0); }]]));
       box.appendChild(r);
@@ -5604,10 +5580,81 @@ select{width:100%;padding:12px;border:2px solid #c5d3c0;border-radius:10px;backg
     if (!name) { showMsg('flkMsg', 'Bitte einen Namen eintragen.', false); return; }
     var ex = flFindName(s.kunden, name);
     if (ex && ex.name !== flKEdit) { showMsg('flkMsg', 'Den Namen „' + name + '“ gibt es schon. Es wird nichts zusammengeführt.', false); return; }
-    var e = { name: name, ort: $('flkOrt').value.trim(), tel: $('flkTel').value.trim(), bem: $('flkBem').value.trim(), abc: flKAbc, rf: $('flkRf').checked, rh: $('flkRh').checked, ka: $('flkKa').checked, wu: $('flkWr').checked || $('flkWk').checked, wr: $('flkWr').checked, wk: $('flkWk').checked, uk: Math.max(0, Math.min(9, Math.floor(Number($('flkUk').value) || 0))), nn: [$('flkNnRi').checked ? 'ri' : '', $('flkNnKa').checked ? 'ka' : '', $('flkNnWu').checked ? 'wu' : ''].filter(Boolean).join(',') };
+    var e = { name: name, ort: $('flkOrt').value.trim(), tel: $('flkTel').value.trim(), bem: $('flkBem').value.trim(), abc: flKAbc, rf: $('flkRf').checked, rh: $('flkRh').checked, ka: $('flkKa').checked, wu: $('flkWr').checked || $('flkWk').checked, wr: $('flkWr').checked, wk: $('flkWk').checked, uk: 0, nn: [$('flkNnRi').checked ? 'ri' : '', $('flkNnKa').checked ? 'ka' : '', $('flkNnWu').checked ? 'wu' : ''].filter(Boolean).join(',') };
     if (flKEdit) brQ({ type: 'fkundeaendern', alt: flKEdit, eintrag: e }); else brQ({ type: 'fkunde', eintrag: e });
     flKEdit = null; renderFlkund();
   };
+
+  /* --- Kundenanfragen (ohne Charge, geht nie in den Verkauf) --- */
+  var fanEdit = null;
+  function flAnfAll() {
+    var out = ((cache.fleisch && cache.fleisch.anfragen) || []).map(function (e) { return Object.assign({}, e, { pending: false }); });
+    queue.forEach(function (q) {
+      if (q.type === 'fanfrage') { if (!out.some(function (x) { return x.id === q.eintrag.id; })) out.push(Object.assign({}, q.eintrag, { erledigt: false, pending: true })); }
+      else if (q.type === 'fanfrageaendern') out = out.map(function (x) { return x.id === q.eintrag.id ? Object.assign({}, x, q.eintrag, { pending: true }) : x; });
+      else if (q.type === 'fanfrageweg') out = out.filter(function (x) { return x.id !== q.id; });
+      else if (q.type === 'fanfragefertig') out = out.map(function (x) { return x.id === q.id ? Object.assign({}, x, { erledigt: q.ok !== false, pending: true }) : x; });
+    });
+    return out;
+  }
+  function fanClear() { fanEdit = null; $('fanDatum').value = today(); $('fanKunde').value = ''; $('fanWunsch').value = ''; $('fanBem').value = ''; $('fanCancelRow').hidden = true; $('fanTitle').textContent = 'Kundenanfragen'; $('fanSave').textContent = 'Anfrage speichern'; }
+  function fanRow(e, fertig) {
+    var r = el('div', 'e'), a = el('div');
+    a.appendChild(el('b', null, e.kunde));
+    a.appendChild(el('div', 's', e.wunsch + ' · ' + deDate(e.datum) + (e.bem ? ' · ' + e.bem : '')));
+    r.appendChild(a);
+    var b = el('div', 'rt'); if (e.pending) b.appendChild(el('div', 'p', 'ausstehend'));
+    var bl = [];
+    if (fertig) bl.push(['↩ Wieder offen', function () { brQ({ type: 'fanfragefertig', id: e.id, ok: false }); }]);
+    else {
+      bl.push(['✔ Erledigt', function () { brQ({ type: 'fanfragefertig', id: e.id, ok: true }); }]);
+      bl.push(['✎ Ändern', function () { fanEdit = e.id; $('fanDatum').value = e.datum; $('fanKunde').value = e.kunde; $('fanWunsch').value = e.wunsch; $('fanBem').value = e.bem || ''; $('fanCancelRow').hidden = false; $('fanTitle').textContent = 'Anfrage ändern'; $('fanSave').textContent = 'Änderung speichern'; $('fanMsg').textContent = ''; renderAll(); window.scrollTo(0, 0); }]);
+    }
+    bl.push(['✕ Entfernen', function () {
+      askRemove('Anfrage entfernen?', function (g) {
+        var pend = queue.some(function (q) { return q.type === 'fanfrage' && q.eintrag.id === e.id; }) && !(((cache.fleisch && cache.fleisch.anfragen) || []).some(function (x) { return x.id === e.id; }));
+        if (pend) queue = queue.filter(function (q) { return !((q.type === 'fanfrage' || q.type === 'fanfrageaendern' || q.type === 'fanfragefertig') && ((q.eintrag && q.eintrag.id === e.id) || q.id === e.id)); });
+        else queue.push({ type: 'fanfrageweg', id: e.id, grund: g });
+        wr(LS.queue, queue); if (fanEdit === e.id) fanClear(); renderAll(); setStatus(); sync();
+      }, [e.kunde + ' · ' + e.wunsch]);
+    }, 'warn']);
+    b.appendChild(btns(bl)); r.appendChild(b); return r;
+  }
+  function renderFlanfr() {
+    var alle = flAnfAll();
+    var offen = alle.filter(function (e) { return !e.erledigt; }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
+    var fertig = alle.filter(function (e) { return e.erledigt; }).sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
+    $('hFlanfr').textContent = offen.length ? offen.length + (offen.length === 1 ? ' Anfrage offen' : ' Anfragen offen') : 'Was ein Kunde haben möchte';
+    if ($('v-flanfr').hidden) return;
+    var c = $('fanChips'); c.textContent = '';
+    var t = nm($('fanKunde').value), s = cache.fleisch || { kunden: [] };
+    if (t) {
+      var treffer = (s.kunden || []).map(function (k) { return k.name; }).filter(function (n) { return nm(n).indexOf(t) >= 0 && nm(n) !== t; });
+      sortDe(treffer).slice(0, 8).forEach(function (n) { chip(c, n, false, function () { $('fanKunde').value = n; renderAll(); }); });
+    }
+    var l = $('fanListe'); l.textContent = '';
+    var card = el('div', 'card'); card.appendChild(el('h3', null, 'Offene Anfragen (' + offen.length + ')'));
+    if (!offen.length) card.appendChild(el('p', 'hint', 'Keine offene Anfrage.'));
+    offen.forEach(function (e) { card.appendChild(fanRow(e, false)); });
+    l.appendChild(card);
+    if (fertig.length) {
+      var c2 = el('div', 'card'); c2.appendChild(el('h3', null, 'Erledigt (' + fertig.length + ')'));
+      fertig.slice(0, 15).forEach(function (e) { c2.appendChild(fanRow(e, true)); });
+      if (fertig.length > 15) c2.appendChild(el('p', 'hint', 'Die älteren stehen im Google-Sheet.'));
+      l.appendChild(c2);
+    }
+  }
+  $('fanKunde').addEventListener('input', function () { renderFlanfr(); });
+  $('fanSave').onclick = function () {
+    var dt = $('fanDatum').value || today(), k = $('fanKunde').value.trim(), w = $('fanWunsch').value.trim();
+    if (!k) { showMsg('fanMsg', 'Bitte eintragen, wer gefragt hat.', false); return; }
+    if (!w) { showMsg('fanMsg', 'Bitte eintragen, was er möchte.', false); return; }
+    var edit = fanEdit, ein = { id: edit || uid(), datum: dt, kunde: k, wunsch: w, bem: $('fanBem').value.trim() };
+    if (!huQ({ type: edit ? 'fanfrageaendern' : 'fanfrage', eintrag: ein }, 'fanMsg', edit ? '✓ Änderung gespeichert' : '✓ Anfrage gespeichert')) return;
+    var msg = $('fanMsg').textContent, cls = $('fanMsg').className; fanClear(); renderAll(); $('fanMsg').textContent = msg; $('fanMsg').className = cls;
+  };
+  $('fanCancel').onclick = function () { fanClear(); $('fanMsg').textContent = ''; renderAll(); };
+  $('flB10').onclick = function () { fanClear(); $('fanMsg').textContent = ''; go('flanfr'); };
 
   /* --- Preise (mit Datum, nie rückwirkend) --- */
   /* --- Preise dieser Charge (Kopie der Stammdaten, nur für diese Charge änderbar) --- */
